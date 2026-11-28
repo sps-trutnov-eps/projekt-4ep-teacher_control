@@ -15,20 +15,19 @@
 - **Popis funkcionality:** Návrh databázového schématu (tabulky pro absenci a náladu učitelů) a zprovoznění operací pro zápis a čtení těchto záznamů.
 - **Hotovo, když:** Databázové schéma je vytvořené a je možné spolehlivě zapsat i načíst data o absenci a náladě učitele (ověřeno dotazy / API endpointy).
 
-## Designová rozhodnutí
+## D4
 
-### 30minutové zamknutí učitele (cooldown)
-Po úspěšném zápisu pozdního příchodu (nebo nálady) je učitel pro daný typ zápisu **zamčený na 30 minut pro všechny studenty**. Další pokus od kohokoli server odmítne odpovědí `429 Too Many Requests` s hlavičkou `Retry-After` (zbývající sekundy) a českým varováním v těle: „Zápis pro tohoto učitele už byl v posledních 30 minutách odeslán. Zkus to prosím znovu za chvíli.“ Frontend ho zobrazuje jako varování, ne jako chybu.
+### 1. Sekce nálady a pozdních příchodů v profilu učitele (UI)
+- **Vlastník:** Novák
+- **Popis funkcionality:** Vytvoření a začlenění vizuální sekce pro zobrazení nálady a pozdních příchodů učitele do společného profilu učitele `/ucitel/<id>` v souladu se styly aplikace.
+- **Hotovo, když:** Přihlášený uživatel otevře na nasazené aplikaci profil vybraného učitele (`/ucitel/<id>`) a přímo na stránce profilu uvidí přehlednou, správně nastylovanou sekci s aktuální náladou a záznamy pozdních příchodů daného učitele (na desktopu i mobilu bez rozbitého rozvržení).
 
-**Proč je zámek na učiteli, a ne na jednotlivém studentovi:**
-- Pozdní příchody se u učitele za den **sčítají** (`LateArrivalMinutesToday`). Kdyby měl každý student vlastní prodlevu, mohlo by víc studentů současně nahlásit zpoždění téhož učitele a jedno reálné zpoždění by se započetlo opakovaně jako jedno velké.
-- Zamknutím učitele se jedno zpoždění započte jen jednou, bez ohledu na to, kolik studentů ho zároveň vidí a chce nahlásit. Ostatní studenti vidí už zapsanou hodnotu.
-- U nálady stejné pravidlo brání tomu, aby si studenti hodnotu učitele rychle přepisovali.
+### 2. Propojení s profilem učitele, hlášení prodlevy a skrytí pro nepřihlášené (Frontend)
+- **Vlastník:** Blažík
+- **Popis funkcionality:** Napojení sekce nálady a pozdních příchodů v profilu učitele `/ucitel/<id>` na reálná data, zobrazení srozumitelné hlášky při aktivní 30minutové prodlevě pro konkrétního žáka a zablokování zobrazení údajů o učitelích pro nepřihlášené uživatele.
+- **Hotovo, když:** Nepřihlášený uživatel otevře stránku s absencemi a neuvidí žádné údaje o učitelích (je přesměrován na přihlášení nebo uvidí výzvu k přihlášení). Přihlášený žák odešle zápis nálady nebo zpoždění, po otevření profilu učitele (`/ucitel/<id>`) uvidí aktualizované údaje a při pokusu o další zápis před uplynutím 30 minut se mu zobrazí upozornění o čekací lhůtě.
 
-**Chování:**
-- Pozdní příchod a nálada mají **nezávislé** zámky (jeden typ zápisu neblokuje druhý).
-- Zámek je per učitel: nahlášení zpoždění u učitele A nezamyká učitele B.
-- Čas posledního zápisu je uložen na učiteli (`Teachers.LastLateArrivalSubmissionAt`, `Teachers.LastMoodSubmissionAt`, UTC).
-- Zápis i čtení údajů o učitelích vyžadují přihlášení (nepřihlášený dostane `401`).
-
-**Důsledek pro UI:** hláška o prodlevě se zobrazuje každému studentovi, i když sám nic neodeslal — učitel je zamčený kvůli zápisu někoho jiného. Text hlášky proto nemá říkat „právě jsi odeslal“, ale např. „Zpoždění tohoto učitele už někdo nahlásil, další zápis bude možný za X minut.“
+### 3. 30minutové zamknutí učitele a ochrana API (Backend / DB)
+- **Vlastník:** Hudeček
+- **Popis funkcionality:** Úprava backendové logiky tak, aby se 30minutová prodleva mezi zápisy počítala pro každého učitele (zvlášť pro pozdní příchod a zvlášť pro náladu) a platila pro všechny žáky. Po úspěšném zápisu je učitel pro daný typ zápisu na 30 minut zamčený a další zápis od kohokoli server odmítne (`429` s hlavičkou `Retry-After` a varováním, že zápis už byl v posledních 30 minutách odeslán a ať to uživatel zkusí znovu za chvíli). Zamknutí je záměrné: brání tomu, aby víc žáků současně nahlásilo zpoždění téhož učitele a to se pak sečetlo jako jedno velké zpoždění. Zápis je atomický, takže ani souběžné požadavky neprojdou oba. Součástí je poskytování dat o náladě a pozdních příchodech pro profil `/ucitel/<id>` (včetně seznamu záznamů `GET /api/abstence/{id}/late-arrivals`) a zamítání neautorizovaných požadavků.
+- **Hotovo, když:** Žák A na nasazené aplikaci zapíše zpoždění nebo náladu učitele a jakýkoli další pokus o zápis téhož typu u stejného učitele během 30 minut (i od žáka B) server odmítne s varováním; zápis u jiného učitele projde a po uplynutí 30 minut je zápis opět možný. Nepřihlášený uživatel nedostane ze serveru žádná data o učitelích (`401`).
