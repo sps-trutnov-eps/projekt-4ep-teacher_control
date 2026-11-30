@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api'
-import type { LateArrivalBody, MoodBody, Teacher } from './types'
+import type { LateArrivalBody, LateArrivalRecord, MoodBody, Teacher } from './types'
 
 /**
  * Endpointy featury Abstence jsou ve vygenerovaném schématu (docs/api/TeacherControl.Api.json):
@@ -10,8 +10,8 @@ import type { LateArrivalBody, MoodBody, Teacher } from './types'
  * - POST /api/abstence/{teacherId}/mood          { value: 1–5 }
  *
  * Schéma zatím dokumentuje jen 200, ale backend posílá i 400/401/404 a u zápisů 429
- * (sdílený 30minutový cooldown per učitel, hlavička Retry-After). Proto se kontroluje
- * `response.ok` místo `error` z klienta.
+ * (30minutový cooldown zvlášť pro pozdní příchod a zvlášť pro náladu, hlavička Retry-After).
+ * Proto se kontroluje `response.ok` místo `error` z klienta.
  */
 
 /** Query key konvence: [featura, typ, ...parametry]. */
@@ -19,6 +19,7 @@ const abstenceKeys = {
   all: ['abstence'] as const,
   list: () => [...abstenceKeys.all, 'teachers'] as const,
   teacher: (teacherId: number) => ['abstence', 'teacher', teacherId] as const,
+  lateArrivals: (teacherId: number) => ['abstence', 'late-arrivals', teacherId] as const,
 }
 
 export class ApiError extends Error {
@@ -89,6 +90,24 @@ export function useTeacher(teacherId: number | null) {
       return data as Teacher
     },
     enabled: teacherId !== null,
+  })
+}
+
+export function useLateArrivals(teacherId: number) {
+  return useQuery({
+    queryKey: abstenceKeys.lateArrivals(teacherId),
+    queryFn: async ({ signal }) => {
+      const { data, response } = await api.GET('/api/abstence/{teacherId}/late-arrivals', {
+        params: { path: { teacherId } },
+        signal,
+      })
+
+      if (!response.ok || data === undefined) {
+        throw new ApiError(response.status)
+      }
+
+      return data as LateArrivalRecord[]
+    },
   })
 }
 

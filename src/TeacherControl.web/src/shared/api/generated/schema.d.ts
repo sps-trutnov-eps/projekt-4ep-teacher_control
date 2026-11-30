@@ -1506,6 +1506,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/abstence/{teacherId}/late-arrivals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LateArrivalRecordDto"][];
+                        "application/json": components["schemas"]["LateArrivalRecordDto"][];
+                        "text/json": components["schemas"]["LateArrivalRecordDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/abstence/{teacherId}": {
         parameters: {
             query?: never;
@@ -1708,6 +1747,12 @@ export interface components {
             date: string;
             /** Format: date-time */
             completedAt: string;
+        };
+        LateArrivalRecordDto: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            minutes: number | string;
         };
         LoginRequest: {
             email: string;

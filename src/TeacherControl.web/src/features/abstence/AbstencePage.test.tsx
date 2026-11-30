@@ -2,10 +2,12 @@ import { Notifications } from '@mantine/notifications'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { MockAuthProvider } from '@/shared/auth'
+import { AuthContext, MockAuthProvider, type AuthContextValue } from '@/shared/auth'
 import { AbstencePage } from './AbstencePage'
-import type { Teacher } from './types'
+import { TeacherProfilePage } from './TeacherProfilePage'
+import type { LateArrivalRecord, Teacher } from './types'
 
 /**
  * Netestujeme přes MSW — openapi-fetch staví `new Request('/api/...')`, což v Node (jsdom
@@ -40,7 +42,14 @@ const TEACHERS: Teacher[] = [
   },
 ]
 
+const LATE_ARRIVALS: LateArrivalRecord[] = [{ date: '2026-11-30', minutes: 15 }]
+
 const useTeachers = vi.fn().mockReturnValue({ data: TEACHERS, isPending: false, isError: false })
+const useLateArrivals = vi.fn().mockReturnValue({
+  data: LATE_ARRIVALS,
+  isPending: false,
+  isError: false,
+})
 const useTeacher = vi.fn().mockImplementation((id: number) => ({
   data: TEACHERS.find((teacher) => teacher.teacherId === id),
   isPending: false,
@@ -67,6 +76,7 @@ vi.mock('./api', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTeachers: () => useTeachers(),
   useTeacher: (id: number) => useTeacher(id),
+  useLateArrivals: (id: number) => useLateArrivals(id),
   useSubmitLateArrival: (id: number) => useSubmitLateArrival(id),
   useSubmitMood: (id: number) => useSubmitMood(id),
 }))
@@ -92,6 +102,27 @@ function renderPage() {
       <QueryClientProvider client={queryClient}>
         <MockAuthProvider>
           <AbstencePage />
+        </MockAuthProvider>
+      </QueryClientProvider>
+    </MantineProvider>,
+  )
+}
+
+function renderProfile(teacherId: string) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
+
+  return render(
+    <MantineProvider>
+      <Notifications />
+      <QueryClientProvider client={queryClient}>
+        <MockAuthProvider>
+          <MemoryRouter initialEntries={[`/ucitel/${teacherId}`]}>
+            <Routes>
+              <Route path="/ucitel/:teacherId" element={<TeacherProfilePage />} />
+            </Routes>
+          </MemoryRouter>
         </MockAuthProvider>
       </QueryClientProvider>
     </MantineProvider>,
@@ -124,6 +155,7 @@ beforeAll(() => {
 
 afterEach(() => {
   vi.clearAllMocks()
+  sessionStorage.clear()
 })
 
 describe('AbstencePage oproti návrhu', () => {
@@ -170,7 +202,7 @@ describe('AbstencePage oproti návrhu', () => {
 
     // Dnešní zpoždění na záložce Zobrazit (text je rozdělený do vnořených elementů).
     expect(screen.getByText(/Dnes nahlášeno/)).toBeTruthy()
-    expect(screen.getByText('15 min')).toBeTruthy()
+    expect(screen.getAllByText('15 min').length).toBeGreaterThan(0)
 
     // Metr nálady je na Zobrazit jen pro čtení — žádná tlačítka úrovní.
     expect(screen.queryByRole('button', { name: /Nastavit náladu/ })).toBeNull()
@@ -184,6 +216,12 @@ describe('AbstencePage oproti návrhu', () => {
 
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hodnotit', hidden: true }))
     expect(await screen.findByRole('button', { name: /Nastavit náladu na 1 z 5/ })).toBeTruthy()
+
+    // Historie pozdních příchodů se tahá z reálného endpointu přes useLateArrivals.
+    expect(screen.getByText('Historie pozdních příchodů')).toBeTruthy()
+    expect(screen.getByText('30. 11. 2026')).toBeTruthy()
+    expect(screen.getAllByText('15 min').length).toBeGreaterThan(0)
+    expect(useLateArrivals).toHaveBeenCalledWith(2)
   })
 
   it('Hodnotit: klik na úroveň v metru jen vybere, uloží se až tlačítkem Uložit', async () => {
@@ -272,6 +310,54 @@ describe('AbstencePage oproti návrhu', () => {
     })
     expect(submitLateArrivalMock).not.toHaveBeenCalled()
     expect(submitMoodMock).not.toHaveBeenCalled()
+  })
+
+  it('profil /ucitel/<id> načte učitele i historii a nabídne návrat na seznam', () => {
+    renderProfile('2')
+
+    expect(useTeacher).toHaveBeenLastCalledWith(2)
+    expect(useLateArrivals).toHaveBeenCalledWith(2)
+    expect(screen.getByText('Petr Svoboda')).toBeTruthy()
+    expect(screen.getByText('Profil učitele — zpoždění a nálada')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Zpět na seznam učitelů' })).toBeTruthy()
+    expect(screen.getByText('Historie pozdních příchodů')).toBeTruthy()
+  })
+
+  it('profil /ucitel/<id> s neplatným ID nezavolá API', () => {
+    renderProfile('abc')
+
+    expect(screen.getByText('Profil učitele nemá platné ID.')).toBeTruthy()
+    expect(useTeacher).toHaveBeenLastCalledWith(null)
+    expect(useLateArrivals).not.toHaveBeenCalled()
+  })
+
+  it('nepřihlášený uživatel nevidí žádná data o učitelích', () => {
+    const unauthenticated: AuthContextValue = {
+      user: null,
+      isAuthenticated: false,
+      roles: [],
+      hasRole: () => false,
+      login: async () => {},
+      logout: async () => {},
+    }
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    render(
+      <MantineProvider>
+        <Notifications />
+        <QueryClientProvider client={queryClient}>
+          <AuthContext value={unauthenticated}>
+            <AbstencePage />
+          </AuthContext>
+        </QueryClientProvider>
+      </MantineProvider>,
+    )
+
+    expect(screen.getByText('Pro zobrazení této stránky se musíš přihlásit.')).toBeTruthy()
+    expect(screen.queryByText('Jana Nováková')).toBeNull()
+    expect(useTeachers).not.toHaveBeenCalled()
   })
 
   it('mobil: řádek se rozklikne s detailem (varianta z mobilního návrhu)', async () => {

@@ -1,7 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { BingoPage } from '@/features/bingo'
 import { VzorPage } from '@/features/vzor'
-import { AbstencePage } from '@/features/abstence'
+import { AbstencePage, TeacherProfilePage } from '@/features/abstence'
 import { PololetiPage } from '@/features/pololeti'
 import { RatingPage } from '@/features/rating'
 import { LoginPage, RegisterPage } from '@/features/auth'
@@ -20,6 +20,7 @@ export const APP_ROUTES = [
   { path: '/rating', label: 'F2 Rating', element: <RatingPage /> },
   { path: '/recenze', label: 'F3 Recenze', element: <RecenzePage /> },
   { path: '/abstence', label: 'F4 Abstence', element: <AbstencePage /> },
+  { path: '/ucitel/:teacherId', element: <TeacherProfilePage /> },
   { path: '/pololeti', label: 'F5 Pololetí', element: <PololetiPage /> },
   { path: '/register', element: <RegisterPage /> },
   { path: '/user', label: 'Můj profil', element: <UserPage /> },

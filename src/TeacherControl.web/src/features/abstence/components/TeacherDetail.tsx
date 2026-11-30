@@ -5,6 +5,7 @@ import { useAuth } from '@/shared/auth'
 import { getMoodLevel } from '../mood'
 import type { Teacher } from '../types'
 import { DelayForm } from './DelayForm'
+import { LateArrivalHistory } from './LateArrivalHistory'
 import { ModeMenu, type DetailTab } from './ModeMenu'
 import { MoodMeter } from './MoodMeter'
 import { TeacherAvatar } from './TeacherAvatar'
@@ -74,6 +75,8 @@ export function TeacherDetail({ teacher }: TeacherDetailProps) {
           </Text>
         </Stack>
       )}
+
+      <LateArrivalHistory teacherId={teacher.teacherId} />
     </Stack>
   )
 }

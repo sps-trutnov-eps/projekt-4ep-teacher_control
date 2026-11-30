@@ -6,6 +6,7 @@ import type { components } from '@/shared/api'
  */
 
 type TeacherAbstenceDto = components['schemas']['TeacherAbstenceDto']
+type LateArrivalRecordDto = components['schemas']['LateArrivalRecordDto']
 
 /** Backend serializuje čísla jako JSON number; ve schématu mají kvůli strict OpenAPI i string tvar. */
 type AsNumber<T> = T extends string | number ? number : T
@@ -18,6 +19,12 @@ export interface Teacher {
   rating: AsNumber<TeacherAbstenceDto['rating']>
   mood: AsNumber<TeacherAbstenceDto['mood']>
   lateArrivalMinutesToday: AsNumber<TeacherAbstenceDto['lateArrivalMinutesToday']>
+}
+
+/** Jeden záznam pozdního příchodu z GET /api/abstence/{teacherId}/late-arrivals. */
+export interface LateArrivalRecord {
+  date: LateArrivalRecordDto['date']
+  minutes: AsNumber<LateArrivalRecordDto['minutes']>
 }
 
 export type MoodLevel = 'good' | 'neutral' | 'bad'
