@@ -1,5 +1,6 @@
 import { Box, Group, Stack, TextInput, Title } from '@mantine/core'
 import { useState } from 'react'
+import { RequireAuth } from '@/shared/auth'
 import { useTeacher } from './api'
 import { TeacherDetail } from './components/TeacherDetail'
 import { TeacherList } from './components/TeacherList'
@@ -9,6 +10,14 @@ import { TeacherList } from './components/TeacherList'
  * Mobil: rozbalovací řádky v seznamu (design 2) — řeší TeacherList přes expandedId.
  */
 export function AbstencePage() {
+  return (
+    <RequireAuth>
+      <AbstenceContent />
+    </RequireAuth>
+  )
+}
+
+function AbstenceContent() {
   const [nameFilter, setNameFilter] = useState('')
   const [selectedTeacherId, setSelectedTeacherId] = useState<number | null>(null)
 
