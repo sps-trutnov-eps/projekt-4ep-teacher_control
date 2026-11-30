@@ -4,7 +4,7 @@ import { VzorPage } from '@/features/vzor'
 import { AbstencePage } from '@/features/abstence'
 import { PololetiPage } from '@/features/pololeti'
 import { RatingPage } from '@/features/rating'
-import { LoginPage, RegisterPage } from '@/features/auth'
+import { ForgotPasswordPage, LoginPage, RegisterPage } from '@/features/auth'
 import { UserPage } from '@/features/user'
 import { RecenzePage } from '@/features/recenze'
 
@@ -22,6 +22,7 @@ export const APP_ROUTES = [
   { path: '/abstence', label: 'F4 Abstence', element: <AbstencePage /> },
   { path: '/pololeti', label: 'F5 Pololetí', element: <PololetiPage /> },
   { path: '/register', element: <RegisterPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/user', label: 'Můj profil', element: <UserPage /> },
   { path: '/profile', element: <UserPage /> },
   { path: '/login', element: <LoginPage /> },

@@ -24,7 +24,8 @@ export function App() {
   const [navbarOpened, { toggle: toggleNavbar, close: closeNavbar }] = useDisclosure()
 
   const navRoutes = APP_ROUTES.filter((route) => 'label' in route && route.label)
-  const isPublicRoute = pathname === '/login' || pathname === '/register'
+  const isPublicRoute =
+    pathname === '/login' || pathname === '/register' || pathname === '/forgot-password'
 
   return (
     <AppShell
