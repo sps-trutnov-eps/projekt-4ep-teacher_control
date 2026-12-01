@@ -14,11 +14,16 @@ namespace TeacherControl.Api.Features.Login.Controllers;
 public class LoginController : ControllerBase
 {
     private readonly LoginService _loginService;
+    private readonly ProfileActivityService _profileActivityService;
     private readonly ILogger<LoginController> _logger;
 
-    public LoginController(LoginService loginService, ILogger<LoginController> logger)
+    public LoginController(
+        LoginService loginService,
+        ProfileActivityService profileActivityService,
+        ILogger<LoginController> logger)
     {
         _loginService = loginService;
+        _profileActivityService = profileActivityService;
         _logger = logger;
     }
 
@@ -131,5 +136,21 @@ public class LoginController : ControllerBase
         }
 
         return Ok(user);
+    }
+
+    [HttpGet("me/activity")]
+    [Authorize]
+    [ProducesResponseType(typeof(UserActivityResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<UserActivityResponse>> GetCurrentUserActivity(CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var activity = await _profileActivityService.GetUserActivityAsync(userId, cancellationToken);
+        return Ok(activity);
     }
 }
