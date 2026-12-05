@@ -1789,6 +1789,55 @@
         }
       }
     },
+    "/api/auth/me/activity": {
+      "get": {
+        "tags": [
+          "Login"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserActivityResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserActivityResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserActivityResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/abstence": {
       "get": {
         "tags": [
@@ -3087,6 +3136,71 @@
           }
         }
       },
+      "UserActivityResponse": {
+        "required": [
+          "reviews",
+          "pololetiVotes",
+          "bingoQuotes"
+        ],
+        "type": "object",
+        "properties": {
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserReviewActivityDto"
+            }
+          },
+          "pololetiVotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserPololetiVoteActivityDto"
+            }
+          },
+          "bingoQuotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserBingoQuoteActivityDto"
+            }
+          }
+        }
+      },
+      "UserBingoQuoteActivityDto": {
+        "required": [
+          "id",
+          "teacherId",
+          "teacherName",
+          "quote",
+          "approvalStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teacherId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "approvalStatus": {
+            "type": "string"
+          }
+        }
+      },
       "UserBingoStatsDto": {
         "required": [
           "userId",
@@ -3141,6 +3255,103 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "UserPololetiVoteActivityDto": {
+        "required": [
+          "teacherTitleId",
+          "title",
+          "teacherId",
+          "teacherName",
+          "pololeti",
+          "pololetiText",
+          "votedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "teacherTitleId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "teacherId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "pololeti": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pololetiText": {
+            "type": "string"
+          },
+          "votedOn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UserReviewActivityDto": {
+        "required": [
+          "id",
+          "teacherId",
+          "teacherName",
+          "content",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teacherId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },

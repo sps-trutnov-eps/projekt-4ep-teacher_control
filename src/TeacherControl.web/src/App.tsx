@@ -24,8 +24,12 @@ export function App() {
   const [navbarOpened, { toggle: toggleNavbar, close: closeNavbar }] = useDisclosure()
 
   const navRoutes = APP_ROUTES.filter((route) => 'label' in route && route.label)
-  const isPublicRoute =
-    pathname === '/login' || pathname === '/register' || pathname === '/forgot-password'
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
+  const bypassRequireAuth =
+    normalizedPath === '/login' ||
+    normalizedPath === '/register' ||
+    normalizedPath === '/user' ||
+    normalizedPath === '/profile'
 
   return (
     <AppShell
@@ -110,7 +114,7 @@ export function App() {
       </AppShell.Navbar>
 
       <AppShell.Main>
-        {isPublicRoute ? (
+        {bypassRequireAuth ? (
           <AppRoutes />
         ) : (
           <RequireAuth>
