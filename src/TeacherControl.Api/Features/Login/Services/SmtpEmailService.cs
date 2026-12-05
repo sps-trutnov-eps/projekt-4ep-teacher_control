@@ -22,12 +22,38 @@ public class SmtpEmailService : IEmailService
         _logger = logger;
     }
 
-    public async Task SendConfirmationCodeAsync(string recipientEmail, string code, CancellationToken cancellationToken = default)
+    public Task SendConfirmationCodeAsync(string recipientEmail, string code, CancellationToken cancellationToken = default)
     {
-        const string subject = "Ověření e-mailu - Teacher Control";
+        return SendCodeEmailAsync(
+            recipientEmail,
+            code,
+            subject: "Ověření e-mailu - Teacher Control",
+            body: $"Váš potvrzovací kód je: {code}\n\nKód je platný 15 minut. Pokud jste o ověření nežádali, tento e-mail ignorujte.",
+            logTag: "EMAIL CONFIRMATION",
+            cancellationToken);
+    }
 
+    public Task SendPasswordResetCodeAsync(string recipientEmail, string code, CancellationToken cancellationToken = default)
+    {
+        return SendCodeEmailAsync(
+            recipientEmail,
+            code,
+            subject: "Obnovení hesla - Teacher Control",
+            body: $"Váš kód pro obnovení hesla je: {code}\n\nKód je platný 15 minut. Pokud jste o obnovení hesla nežádali, tento e-mail ignorujte.",
+            logTag: "PASSWORD RESET",
+            cancellationToken);
+    }
+
+    private async Task SendCodeEmailAsync(
+        string recipientEmail,
+        string code,
+        string subject,
+        string body,
+        string logTag,
+        CancellationToken cancellationToken)
+    {
         _logger.LogInformation("==================================================");
-        _logger.LogInformation("[EMAIL CONFIRMATION]");
+        _logger.LogInformation("[{LogTag}]", logTag);
         _logger.LogInformation("To:        {RecipientEmail}", recipientEmail);
         _logger.LogInformation("Subject:   {Subject}", subject);
         _logger.LogInformation("Code:      {Code}", code);
@@ -54,7 +80,7 @@ public class SmtpEmailService : IEmailService
             {
                 From = new MailAddress(fromAddress, _options.FromName),
                 Subject = subject,
-                Body = $"Váš potvrzovací kód je: {code}\n\nKód je platný 15 minut. Pokud jste o ověření nežádali, tento e-mail ignorujte.",
+                Body = body,
                 IsBodyHtml = false
             };
             message.To.Add(recipientEmail);
@@ -71,12 +97,12 @@ public class SmtpEmailService : IEmailService
             }
 
             await client.SendMailAsync(message, cancellationToken);
-            _logger.LogInformation("Confirmation email sent to {RecipientEmail}.", recipientEmail);
+            _logger.LogInformation("Email ({LogTag}) sent to {RecipientEmail}.", logTag, recipientEmail);
         }
         catch (Exception ex) when (ex is SmtpException or FormatException or OperationCanceledException or IOException)
         {
-            // The code is already in the log and the user can request a resend, so don't fail registration.
-            _logger.LogError(ex, "Failed to send confirmation email to {RecipientEmail}.", recipientEmail);
+            // The code is already in the log and the user can request a resend, so don't fail the operation.
+            _logger.LogError(ex, "Failed to send email ({LogTag}) to {RecipientEmail}.", logTag, recipientEmail);
         }
     }
 }

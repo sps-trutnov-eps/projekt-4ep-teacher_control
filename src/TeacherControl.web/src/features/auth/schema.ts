@@ -48,3 +48,34 @@ export const loginSchema = z.object({
 })
 
 export type LoginFormValues = z.infer<typeof loginSchema>
+
+/** Zapomenuté heslo – krok 1: zadání školního e-mailu */
+export const forgotPasswordSchema = z.object({
+  email: schoolEmailSchema,
+})
+
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>
+
+/** Zapomenuté heslo – krok 2: zadání kódu a nového hesla */
+export const resetPasswordSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .min(1, 'Potvrzovací kód je povinný')
+      .regex(/^\d{6}$/, 'Potvrzovací kód se skládá ze 6 číslic'),
+    newPassword: z
+      .string()
+      .min(8, 'Heslo musí mít alespoň 8 znaků')
+      .regex(/[a-z]/, 'Heslo musí obsahovat alespoň jedno malé písmeno')
+      .regex(/[A-Z]/, 'Heslo musí obsahovat alespoň jedno velké písmeno')
+      .regex(/[0-9]/, 'Heslo musí obsahovat alespoň jednu číslici')
+      .regex(/[^a-zA-Z0-9]/, 'Heslo musí obsahovat alespoň jeden speciální znak'),
+    confirmNewPassword: z.string().min(1, 'Zadej potvrzení hesla'),
+  })
+  .refine((data) => data.newPassword === data.confirmNewPassword, {
+    message: 'Hesla se neshodují',
+    path: ['confirmNewPassword'],
+  })
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>
