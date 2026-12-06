@@ -10,6 +10,7 @@ using TeacherControl.Api.Features.Login.Services;
 namespace TeacherControl.Api.Features.Login.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/auth")]
 public class LoginController : ControllerBase
 {
@@ -23,6 +24,7 @@ public class LoginController : ControllerBase
     }
 
     [HttpPost("register")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(RegisterResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<RegisterResponse>> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
@@ -45,6 +47,7 @@ public class LoginController : ControllerBase
     }
 
     [HttpPost("confirm-code")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ConfirmCodeResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ConfirmCodeResponse>> ConfirmCode([FromBody] ConfirmCodeRequest request)
@@ -72,6 +75,7 @@ public class LoginController : ControllerBase
     }
 
     [HttpPost("resend-code")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ResendCodeResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ResendCodeResponse>> ResendCode([FromBody] ResendCodeRequest request, CancellationToken cancellationToken)
@@ -94,6 +98,7 @@ public class LoginController : ControllerBase
     }
 
     [HttpPost("login")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
@@ -119,7 +124,6 @@ public class LoginController : ControllerBase
     }
 
     [HttpGet("me")]
-    [Authorize]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<UserDto>> GetCurrentUser()

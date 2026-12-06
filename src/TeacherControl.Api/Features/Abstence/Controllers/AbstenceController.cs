@@ -9,6 +9,7 @@ using TeacherControl.Api.Features.Abstence.Services;
 namespace TeacherControl.Api.Features.Abstence.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/abstence")]
 public class AbstenceController : ControllerBase
 {
@@ -42,7 +43,6 @@ public class AbstenceController : ControllerBase
 
     // Zápis vyžaduje přihlášení — potřebujeme StudentId k uložení a k cooldownu;
     // čtení (GetTeachers/GetTeacher výše) je úmyslně veřejné, přihlášení k tomu není potřeba.
-    [Authorize]
     [HttpPost("{teacherId:int}/late-arrival")]
     public async Task<ActionResult<TeacherAbstenceDto>> SubmitLateArrival(int teacherId, [FromBody] SubmitLateArrivalRequest request)
     {
@@ -62,8 +62,7 @@ public class AbstenceController : ControllerBase
         var result = await _abstenceService.SubmitLateArrivalAsync(teacherId, userId, request.Minutes);
         return MapResult(teacherId, userId, result);
     }
-
-    [Authorize]
+    
     [HttpPost("{teacherId:int}/mood")]
     public async Task<ActionResult<TeacherAbstenceDto>> SubmitMood(int teacherId, [FromBody] SubmitMoodRequest request)
     {

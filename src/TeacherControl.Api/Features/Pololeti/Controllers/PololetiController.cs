@@ -8,6 +8,7 @@ using TeacherControl.Api.Features.Pololeti.Services;
 
 namespace TeacherControl.Api.Features.Pololeti.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/pololeti")]
 public class PololetiController : ControllerBase
@@ -22,7 +23,7 @@ public class PololetiController : ControllerBase
         _pololetiService = pololetiService;
         _userManager = userManager;
     }
-
+    
     [HttpGet("teachers")]
     public async Task<ActionResult<List<PololetiTeacherDto>>> GetTeachers()
         => Ok(await _pololetiService.GetTeachersAsync());
@@ -40,8 +41,7 @@ public class PololetiController : ControllerBase
 
         return Ok(teacher);
     }
-
-    [Authorize]
+    
     [HttpPost("teachers/{teacherId:int}/votes")]
     public async Task<ActionResult<TeacherCardDto>> Vote(int teacherId, [FromBody] CastVoteRequest request)
     {
