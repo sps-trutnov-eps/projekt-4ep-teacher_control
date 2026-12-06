@@ -2,11 +2,10 @@ import { Notifications } from '@mantine/notifications'
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { AuthContext, MockAuthProvider, type AuthContextValue } from '@/shared/auth'
+import { MockAuthProvider } from '@/shared/auth'
 import { AbstencePage } from './AbstencePage'
-import { TeacherProfilePage } from './TeacherProfilePage'
+import { TeacherAbstenceSection } from './components/TeacherAbstenceSection'
 import type { LateArrivalRecord, Teacher } from './types'
 
 /**
@@ -108,7 +107,7 @@ function renderPage() {
   )
 }
 
-function renderProfile(teacherId: string) {
+function renderSection(teacherId: number) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -118,11 +117,7 @@ function renderProfile(teacherId: string) {
       <Notifications />
       <QueryClientProvider client={queryClient}>
         <MockAuthProvider>
-          <MemoryRouter initialEntries={[`/ucitel/${teacherId}`]}>
-            <Routes>
-              <Route path="/ucitel/:teacherId" element={<TeacherProfilePage />} />
-            </Routes>
-          </MemoryRouter>
+          <TeacherAbstenceSection teacherId={teacherId} />
         </MockAuthProvider>
       </QueryClientProvider>
     </MantineProvider>,
@@ -312,52 +307,15 @@ describe('AbstencePage oproti návrhu', () => {
     expect(submitMoodMock).not.toHaveBeenCalled()
   })
 
-  it('profil /ucitel/<id> načte učitele i historii a nabídne návrat na seznam', () => {
-    renderProfile('2')
+  it('sekce profilu ukáže náladu učitele a historii pozdních příchodů', () => {
+    renderSection(2)
 
     expect(useTeacher).toHaveBeenLastCalledWith(2)
     expect(useLateArrivals).toHaveBeenCalledWith(2)
-    expect(screen.getByText('Petr Svoboda')).toBeTruthy()
-    expect(screen.getByText('Profil učitele — zpoždění a nálada')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Zpět na seznam učitelů' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Nálada' })).toBeTruthy()
+    expect(screen.getByLabelText('Nálada učitele: Špatná nálada')).toBeTruthy()
     expect(screen.getByText('Historie pozdních příchodů')).toBeTruthy()
-  })
-
-  it('profil /ucitel/<id> s neplatným ID nezavolá API', () => {
-    renderProfile('abc')
-
-    expect(screen.getByText('Profil učitele nemá platné ID.')).toBeTruthy()
-    expect(useTeacher).toHaveBeenLastCalledWith(null)
-    expect(useLateArrivals).not.toHaveBeenCalled()
-  })
-
-  it('nepřihlášený uživatel nevidí žádná data o učitelích', () => {
-    const unauthenticated: AuthContextValue = {
-      user: null,
-      isAuthenticated: false,
-      roles: [],
-      hasRole: () => false,
-      login: async () => {},
-      logout: async () => {},
-    }
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-    })
-
-    render(
-      <MantineProvider>
-        <Notifications />
-        <QueryClientProvider client={queryClient}>
-          <AuthContext value={unauthenticated}>
-            <AbstencePage />
-          </AuthContext>
-        </QueryClientProvider>
-      </MantineProvider>,
-    )
-
-    expect(screen.getByText('Pro zobrazení této stránky se musíš přihlásit.')).toBeTruthy()
-    expect(screen.queryByText('Jana Nováková')).toBeNull()
-    expect(useTeachers).not.toHaveBeenCalled()
+    expect(screen.getByText('30. 11. 2026')).toBeTruthy()
   })
 
   it('mobil: řádek se rozklikne s detailem (varianta z mobilního návrhu)', async () => {

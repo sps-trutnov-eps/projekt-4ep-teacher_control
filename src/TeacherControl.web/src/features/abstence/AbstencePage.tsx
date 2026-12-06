@@ -1,6 +1,5 @@
 import { Box, Group, Stack, TextInput, Title } from '@mantine/core'
 import { useState } from 'react'
-import { RequireAuth } from '@/shared/auth'
 import { useTeacher } from './api'
 import { TeacherDetail } from './components/TeacherDetail'
 import { TeacherList } from './components/TeacherList'
@@ -8,16 +7,9 @@ import { TeacherList } from './components/TeacherList'
 /**
  * F4 Abstence. Desktop: seznam vlevo, detail vpravo (design 1).
  * Mobil: rozbalovací řádky v seznamu (design 2) — řeší TeacherList přes expandedId.
+ * Přihlášení řeší routing v `src/routes/index.tsx`, stránka se o něj nestará.
  */
 export function AbstencePage() {
-  return (
-    <RequireAuth>
-      <AbstenceContent />
-    </RequireAuth>
-  )
-}
-
-function AbstenceContent() {
   const [nameFilter, setNameFilter] = useState('')
   const [selectedTeacherId, setSelectedTeacherId] = useState<number | null>(null)
 

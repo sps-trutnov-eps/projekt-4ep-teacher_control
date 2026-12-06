@@ -1,2 +1,2 @@
 export { AbstencePage } from './AbstencePage'
-export { TeacherProfilePage } from './TeacherProfilePage'
+export { TeacherAbstenceSection } from './components/TeacherAbstenceSection'
