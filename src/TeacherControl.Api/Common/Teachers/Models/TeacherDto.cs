@@ -7,5 +7,5 @@ public class TeacherDto
     public string? PhotoUrl { get; set; }
     public string? LoginName { get; set; }
     public string Description { get; set; }
-    public float Mood  { get; set; }
+    public float Mood { get; set; }
 }

@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 using TeacherControl.Api.Entities;
 
@@ -51,12 +51,8 @@ public static class DatabaseSeeder
             if (await db.TeacherQuotes.AnyAsync(item => item.Teacher == teacher && item.Quote == quote)) continue;
             if (quote is not null)
             {
-                db.TeacherQuotes.Add(new TeacherQuoteEntity
-                {
-                    TeacherId = teacher.Id,
-                    Teacher = teacher,
-                    Quote = quote
-                });
+                db.TeacherQuotes.Add(
+                    new TeacherQuoteEntity { TeacherId = teacher.Id, Teacher = teacher, Quote = quote });
             }
         }
 
@@ -84,22 +80,19 @@ public static class DatabaseSeeder
             var roleResult = await roleManager.CreateAsync(new IdentityRole("Admin"));
             if (!roleResult.Succeeded)
                 throw new InvalidOperationException("Could not create Admin role: " +
-                    string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+                                                    string.Join("; ",
+                                                        roleResult.Errors.Select(error => error.Description)));
         }
 
         var admin = await userManager.FindByEmailAsync(adminEmail);
         if (admin is null)
         {
-            admin = new UserEntity
-            {
-                UserName = adminEmail.Trim(),
-                Email = adminEmail.Trim(),
-                EmailConfirmed = true
-            };
+            admin = new UserEntity { UserName = adminEmail.Trim(), Email = adminEmail.Trim(), EmailConfirmed = true };
             var createResult = await userManager.CreateAsync(admin, adminPassword);
             if (!createResult.Succeeded)
                 throw new InvalidOperationException("Could not create configured admin user: " +
-                    string.Join("; ", createResult.Errors.Select(error => error.Description)));
+                                                    string.Join("; ",
+                                                        createResult.Errors.Select(error => error.Description)));
         }
 
         if (!await userManager.IsInRoleAsync(admin, "Admin"))
@@ -107,7 +100,8 @@ public static class DatabaseSeeder
             var addRoleResult = await userManager.AddToRoleAsync(admin, "Admin");
             if (!addRoleResult.Succeeded)
                 throw new InvalidOperationException("Could not assign Admin role: " +
-                    string.Join("; ", addRoleResult.Errors.Select(error => error.Description)));
+                                                    string.Join("; ",
+                                                        addRoleResult.Errors.Select(error => error.Description)));
         }
     }
 }

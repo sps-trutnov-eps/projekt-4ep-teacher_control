@@ -8,7 +8,7 @@ namespace TeacherControl.Api.Common.Teachers.Services;
 public class TeacherService
 {
     private readonly AppDbContext _context;
-    
+
     public TeacherService(AppDbContext appDbContext)
     {
         _context = appDbContext;
@@ -31,11 +31,6 @@ public class TeacherService
             })
             .ToListAsync(cancellationToken);
 
-        return new TeacherListDto
-        {
-            PageNumber = pageNumber,
-            PageSize = pageSize,
-            Teachers = teachers
-        };
+        return new TeacherListDto { PageNumber = pageNumber, PageSize = pageSize, Teachers = teachers };
     }
 }

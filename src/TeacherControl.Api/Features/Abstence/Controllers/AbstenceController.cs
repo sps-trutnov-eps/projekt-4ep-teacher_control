@@ -13,11 +13,12 @@ namespace TeacherControl.Api.Features.Abstence.Controllers;
 [Route("api/abstence")]
 public class AbstenceController : ControllerBase
 {
-    private readonly ILogger<AbstenceController> _logger;
     private readonly AbstenceService _abstenceService;
+    private readonly ILogger<AbstenceController> _logger;
     private readonly UserManager<UserEntity> _userManager;
 
-    public AbstenceController(ILogger<AbstenceController> logger, AbstenceService abstenceService, UserManager<UserEntity> userManager)
+    public AbstenceController(ILogger<AbstenceController> logger, AbstenceService abstenceService,
+        UserManager<UserEntity> userManager)
     {
         _logger = logger;
         _abstenceService = abstenceService;
@@ -44,7 +45,8 @@ public class AbstenceController : ControllerBase
     // Zápis vyžaduje přihlášení — potřebujeme StudentId k uložení a k cooldownu;
     // čtení (GetTeachers/GetTeacher výše) je úmyslně veřejné, přihlášení k tomu není potřeba.
     [HttpPost("{teacherId:int}/late-arrival")]
-    public async Task<ActionResult<TeacherAbstenceDto>> SubmitLateArrival(int teacherId, [FromBody] SubmitLateArrivalRequest request)
+    public async Task<ActionResult<TeacherAbstenceDto>> SubmitLateArrival(int teacherId,
+        [FromBody] SubmitLateArrivalRequest request)
     {
         if (request.Minutes <= 0)
         {
@@ -55,14 +57,16 @@ public class AbstenceController : ControllerBase
         var userId = _userManager.GetUserId(User);
         if (userId is null)
         {
-            _logger.LogError("Zápis pozdního příchodu pro učitele {TeacherId} odmítnut — chybí identita přihlášeného uživatele", teacherId);
+            _logger.LogError(
+                "Zápis pozdního příchodu pro učitele {TeacherId} odmítnut — chybí identita přihlášeného uživatele",
+                teacherId);
             return Unauthorized();
         }
 
         var result = await _abstenceService.SubmitLateArrivalAsync(teacherId, userId, request.Minutes);
         return MapResult(teacherId, userId, result);
     }
-    
+
     [HttpPost("{teacherId:int}/mood")]
     public async Task<ActionResult<TeacherAbstenceDto>> SubmitMood(int teacherId, [FromBody] SubmitMoodRequest request)
     {
@@ -75,7 +79,8 @@ public class AbstenceController : ControllerBase
         var userId = _userManager.GetUserId(User);
         if (userId is null)
         {
-            _logger.LogError("Zápis nálady pro učitele {TeacherId} odmítnut — chybí identita přihlášeného uživatele", teacherId);
+            _logger.LogError("Zápis nálady pro učitele {TeacherId} odmítnut — chybí identita přihlášeného uživatele",
+                teacherId);
             return Unauthorized();
         }
 
@@ -93,14 +98,19 @@ public class AbstenceController : ControllerBase
                 _logger.LogError("Učitel {TeacherId} nebyl nalezen", teacherId);
                 return NotFound();
             case AbstenceWriteOutcome.TooSoon:
-                _logger.LogError("Odeslání pro učitele {TeacherId} přišlo dřív, než uplynul cooldown (zbývá {RetryAfter})", teacherId, result.RetryAfter);
+                _logger.LogError(
+                    "Odeslání pro učitele {TeacherId} přišlo dřív, než uplynul cooldown (zbývá {RetryAfter})",
+                    teacherId, result.RetryAfter);
                 return TooSoon(result.RetryAfter);
             case AbstenceWriteOutcome.InternalError:
                 // Přihlášený uživatel by v DB měl vždy existovat — pokud ne, je to chyba na naší straně, ne 404.
-                _logger.LogError("Přihlášený uživatel {StudentId} nebyl v DB nalezen při zápisu pro učitele {TeacherId}", studentId, teacherId);
+                _logger.LogError(
+                    "Přihlášený uživatel {StudentId} nebyl v DB nalezen při zápisu pro učitele {TeacherId}", studentId,
+                    teacherId);
                 return StatusCode(StatusCodes.Status500InternalServerError);
             default:
-                _logger.LogError("Neočekávaný výsledek zápisu {Outcome} pro učitele {TeacherId}", result.Outcome, teacherId);
+                _logger.LogError("Neočekávaný výsledek zápisu {Outcome} pro učitele {TeacherId}", result.Outcome,
+                    teacherId);
                 return StatusCode(StatusCodes.Status500InternalServerError);
         }
     }
