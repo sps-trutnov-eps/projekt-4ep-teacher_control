@@ -68,7 +68,10 @@ public class LoginService
         {
             var newUser = new UserEntity
             {
-                UserName = normalizedEmail, Email = normalizedEmail, EmailConfirmed = false, FinishedBingoCount = 0
+                UserName = normalizedEmail, 
+                Email = normalizedEmail, 
+                EmailConfirmed = false, 
+                FinishedBingoCount = 0
             };
 
             var createResult = await _userManager.CreateAsync(newUser, request.Password);
@@ -95,7 +98,8 @@ public class LoginService
 
         return new RegisterResponse
         {
-            Message = "Potvrzovací kód byl odeslán na váš školní e-mail.", Email = normalizedEmail
+            Message = "Potvrzovací kód byl odeslán na váš školní e-mail.", 
+            Email = normalizedEmail
         };
     }
 

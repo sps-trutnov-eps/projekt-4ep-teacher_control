@@ -31,7 +31,7 @@ public class TeacherService
         var query = _context.Teachers.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var term = search.Trim().ToLower();
+            var term = search.Trim().ToLowerInvariant();
             query = query.Where(t => t.Name.ToLower().Contains(term)
                                      || (t.LoginName != null && t.LoginName.ToLower().Contains(term)));
         }
@@ -45,7 +45,10 @@ public class TeacherService
 
         return new TeacherListDto
         {
-            PageNumber = pageNumber, PageSize = pageSize, TotalCount = totalCount, Teachers = teachers
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            Teachers = teachers
         };
     }
 

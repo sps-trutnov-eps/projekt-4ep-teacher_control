@@ -29,7 +29,7 @@ public class TeacherController : ControllerBase
     public async Task<ActionResult<TeacherListDto>> GetTeachers(
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 100,
-        [FromQuery] [StringLength(100)] string? search = null,
+        [FromQuery][StringLength(100)] string? search = null,
         CancellationToken cancellationToken = default)
     {
         if (pageNumber < 1 || pageSize is < 1 or > 100)
