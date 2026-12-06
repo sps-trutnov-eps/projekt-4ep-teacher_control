@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 using TeacherControl.Api.Entities;
 
@@ -31,7 +32,7 @@ public static class DatabaseSeeder
         "Největší sympaťák"
     ];
 
-    public static async Task SeedAsync(IServiceProvider services)
+    public static async Task SeedAsync(IServiceProvider services, IConfiguration configuration)
     {
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -68,5 +69,45 @@ public static class DatabaseSeeder
         }
 
         await db.SaveChangesAsync();
+
+        var adminEmail = configuration["AdminUser:Email"];
+        var adminPassword = configuration["AdminUser:Password"];
+        if (string.IsNullOrWhiteSpace(adminEmail) && string.IsNullOrWhiteSpace(adminPassword))
+            return;
+        if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+            throw new InvalidOperationException("Configure both AdminUser:Email and AdminUser:Password.");
+
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<UserEntity>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        if (!await roleManager.RoleExistsAsync("Admin"))
+        {
+            var roleResult = await roleManager.CreateAsync(new IdentityRole("Admin"));
+            if (!roleResult.Succeeded)
+                throw new InvalidOperationException("Could not create Admin role: " +
+                    string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+        }
+
+        var admin = await userManager.FindByEmailAsync(adminEmail);
+        if (admin is null)
+        {
+            admin = new UserEntity
+            {
+                UserName = adminEmail.Trim(),
+                Email = adminEmail.Trim(),
+                EmailConfirmed = true
+            };
+            var createResult = await userManager.CreateAsync(admin, adminPassword);
+            if (!createResult.Succeeded)
+                throw new InvalidOperationException("Could not create configured admin user: " +
+                    string.Join("; ", createResult.Errors.Select(error => error.Description)));
+        }
+
+        if (!await userManager.IsInRoleAsync(admin, "Admin"))
+        {
+            var addRoleResult = await userManager.AddToRoleAsync(admin, "Admin");
+            if (!addRoleResult.Succeeded)
+                throw new InvalidOperationException("Could not assign Admin role: " +
+                    string.Join("; ", addRoleResult.Errors.Select(error => error.Description)));
+        }
     }
 }

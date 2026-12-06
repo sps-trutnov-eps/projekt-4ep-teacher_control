@@ -46,4 +46,12 @@
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Common\Teachers\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Common\Teachers\" />
+    </ItemGroup>
+
 </Project>

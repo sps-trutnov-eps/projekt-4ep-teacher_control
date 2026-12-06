@@ -3,6 +3,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+using TeacherControl.Api.Common.Teachers.Services;
 using TeacherControl.Api.Data;
 using TeacherControl.Api.Entities;
 using TeacherControl.Api.Features.Abstence.Services;
@@ -87,6 +88,7 @@ public class Program
         builder.Services.AddScoped<ReviewsService>();
         builder.Services.AddScoped<VersionService>();
         builder.Services.AddScoped<PololetiService>();
+        builder.Services.AddScoped<TeacherService>();
 
         var app = builder.Build();
         var isOpenApiGeneration = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
@@ -101,7 +103,7 @@ public class Program
                 await db.Database.MigrateAsync();
             }
 
-            await DatabaseSeeder.SeedAsync(app.Services);
+            await DatabaseSeeder.SeedAsync(app.Services, app.Configuration);
         }
 
         app.MapOpenApi();

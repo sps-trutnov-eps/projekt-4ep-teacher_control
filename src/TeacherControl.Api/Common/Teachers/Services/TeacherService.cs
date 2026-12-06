@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 
-using TeacherControl.Api.Common.Models;
+using TeacherControl.Api.Common.Teachers.Models;
 using TeacherControl.Api.Data;
 
-namespace TeacherControl.Api.Common.Services;
+namespace TeacherControl.Api.Common.Teachers.Services;
 
 public class TeacherService
 {

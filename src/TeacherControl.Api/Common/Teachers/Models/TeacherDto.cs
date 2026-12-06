@@ -1,4 +1,4 @@
-namespace TeacherControl.Api.Common.Models;
+namespace TeacherControl.Api.Common.Teachers.Models;
 
 public class TeacherDto
 {

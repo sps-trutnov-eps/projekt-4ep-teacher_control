@@ -32,6 +32,8 @@ services:
       Email__Password: ${Email__Password:-}
       Email__From: ${Email__From:-}
       Email__EnableSsl: ${Email__EnableSsl:-true}
+      AdminUser__Email: ${ADMIN_EMAIL:-}
+      AdminUser__Password: ${ADMIN_PASSWORD:-}
       ConnectionStrings__DefaultConnection: Host=${POSTGRES_HOST:?Set POSTGRES_HOST in .env};Port=${POSTGRES_PORT:-5432};Database=${POSTGRES_DB:-teacher_control};Username=${POSTGRES_USER:-teacher_control};Password="${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}";SSL Mode=${POSTGRES_SSL_MODE:-Require};Trust Server Certificate=${POSTGRES_TRUST_SERVER_CERTIFICATE:-true}
     expose:
       - "8080"
