@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+using TeacherControl.Api.Common.Users;
 using TeacherControl.Api.Entities;
 
 namespace TeacherControl.Api.Data;
@@ -75,9 +76,9 @@ public static class DatabaseSeeder
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<UserEntity>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        if (!await roleManager.RoleExistsAsync("Admin"))
+        if (!await roleManager.RoleExistsAsync(UserRoles.Admin))
         {
-            var roleResult = await roleManager.CreateAsync(new IdentityRole("Admin"));
+            var roleResult = await roleManager.CreateAsync(new IdentityRole(UserRoles.Admin));
             if (!roleResult.Succeeded)
                 throw new InvalidOperationException("Could not create Admin role: " +
                                                     string.Join("; ",
@@ -95,9 +96,9 @@ public static class DatabaseSeeder
                                                         createResult.Errors.Select(error => error.Description)));
         }
 
-        if (!await userManager.IsInRoleAsync(admin, "Admin"))
+        if (!await userManager.IsInRoleAsync(admin, UserRoles.Admin))
         {
-            var addRoleResult = await userManager.AddToRoleAsync(admin, "Admin");
+            var addRoleResult = await userManager.AddToRoleAsync(admin, UserRoles.Admin);
             if (!addRoleResult.Succeeded)
                 throw new InvalidOperationException("Could not assign Admin role: " +
                                                     string.Join("; ",

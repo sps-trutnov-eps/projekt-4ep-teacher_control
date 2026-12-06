@@ -3,8 +3,8 @@ using System.Security.Cryptography;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Logging;
 
+using TeacherControl.Api.Common.Users;
 using TeacherControl.Api.Entities;
 using TeacherControl.Api.Features.Login.DTOs;
 using TeacherControl.Api.Features.Login.Models;
@@ -14,12 +14,12 @@ namespace TeacherControl.Api.Features.Login.Services;
 public class LoginService
 {
     private const string SchoolEmailDomain = "@spstrutnov.cz";
-    private readonly UserManager<UserEntity> _userManager;
-    private readonly SignInManager<UserEntity> _signInManager;
-    private readonly RoleManager<IdentityRole> _roleManager;
-    private readonly IMemoryCache _memoryCache;
     private readonly IEmailService _emailService;
     private readonly ILogger<LoginService> _logger;
+    private readonly IMemoryCache _memoryCache;
+    private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly SignInManager<UserEntity> _signInManager;
+    private readonly UserManager<UserEntity> _userManager;
 
     public LoginService(
         UserManager<UserEntity> userManager,
@@ -37,7 +37,8 @@ public class LoginService
         _logger = logger;
     }
 
-    public async Task<RegisterResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
+    public async Task<RegisterResponse> RegisterAsync(RegisterRequest request,
+        CancellationToken cancellationToken = default)
     {
         var normalizedEmail = NormalizeEmail(request.Email);
         ValidateSchoolEmail(normalizedEmail);
@@ -67,10 +68,7 @@ public class LoginService
         {
             var newUser = new UserEntity
             {
-                UserName = normalizedEmail,
-                Email = normalizedEmail,
-                EmailConfirmed = false,
-                FinishedBingoCount = 0
+                UserName = normalizedEmail, Email = normalizedEmail, EmailConfirmed = false, FinishedBingoCount = 0
             };
 
             var createResult = await _userManager.CreateAsync(newUser, request.Password);
@@ -97,8 +95,7 @@ public class LoginService
 
         return new RegisterResponse
         {
-            Message = "Potvrzovací kód byl odeslán na váš školní e-mail.",
-            Email = normalizedEmail
+            Message = "Potvrzovací kód byl odeslán na váš školní e-mail.", Email = normalizedEmail
         };
     }
 
@@ -109,7 +106,8 @@ public class LoginService
 
         if (!_memoryCache.TryGetValue<PendingCodeEntry>(cacheKey, out var entry) || entry is null)
         {
-            throw new KeyNotFoundException("Pro tento e-mail nebyla nalezena žádná čekající registrace nebo kód vypršel.");
+            throw new KeyNotFoundException(
+                "Pro tento e-mail nebyla nalezena žádná čekající registrace nebo kód vypršel.");
         }
 
         if (DateTime.UtcNow > entry.ExpiresAtUtc)
@@ -121,17 +119,19 @@ public class LoginService
         if (entry.AttemptCount >= 5)
         {
             _memoryCache.Remove(cacheKey);
-            throw new InvalidOperationException("Byl překročen maximální počet neúspěšných pokusů. Nechte si poslat nový kód.");
+            throw new InvalidOperationException(
+                "Byl překročen maximální počet neúspěšných pokusů. Nechte si poslat nový kód.");
         }
 
         if (entry.Code != request.Code.Trim())
         {
             entry.AttemptCount++;
-            throw new ArgumentException("Zadaný potvrzovací kód je nesprávný. Zkontrolujte e-mail nebo si nechte poslat nový.");
+            throw new ArgumentException(
+                "Zadaný potvrzovací kód je nesprávný. Zkontrolujte e-mail nebo si nechte poslat nový.");
         }
 
         var user = await _userManager.FindByEmailAsync(normalizedEmail)
-            ?? throw new KeyNotFoundException("Uživatel s tímto e-mailem nebyl nalezen.");
+                   ?? throw new KeyNotFoundException("Uživatel s tímto e-mailem nebyl nalezen.");
 
         user.EmailConfirmed = true;
         var updateResult = await _userManager.UpdateAsync(user);
@@ -155,11 +155,7 @@ public class LoginService
 
         await _signInManager.SignInAsync(user, isPersistent: false);
 
-        var roles = (await _userManager.GetRolesAsync(user)).ToList();
-        if (roles.Count == 0)
-        {
-            roles.Add("student");
-        }
+        var roles = UserRoles.ToApiRoles(await _userManager.GetRolesAsync(user), user.TeacherId);
 
         return new ConfirmCodeResponse
         {
@@ -174,7 +170,8 @@ public class LoginService
         };
     }
 
-    public async Task<ResendCodeResponse> ResendCodeAsync(ResendCodeRequest request, CancellationToken cancellationToken = default)
+    public async Task<ResendCodeResponse> ResendCodeAsync(ResendCodeRequest request,
+        CancellationToken cancellationToken = default)
     {
         var normalizedEmail = NormalizeEmail(request.Email);
         ValidateSchoolEmail(normalizedEmail);
@@ -209,10 +206,7 @@ public class LoginService
 
         await _emailService.SendConfirmationCodeAsync(normalizedEmail, code, cancellationToken);
 
-        return new ResendCodeResponse
-        {
-            Message = "Nový potvrzovací kód byl odeslán na váš školní e-mail."
-        };
+        return new ResendCodeResponse { Message = "Nový potvrzovací kód byl odeslán na váš školní e-mail." };
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
@@ -226,20 +220,19 @@ public class LoginService
 
         if (!user.EmailConfirmed)
         {
-            throw new UnauthorizedAccessException("E-mail nebyl ověřen. Před přihlášením prosím zadejte potvrzovací kód z e-mailu.");
+            throw new UnauthorizedAccessException(
+                "E-mail nebyl ověřen. Před přihlášením prosím zadejte potvrzovací kód z e-mailu.");
         }
 
-        var result = await _signInManager.PasswordSignInAsync(user, request.Password, isPersistent: false, lockoutOnFailure: true);
+        var result =
+            await _signInManager.PasswordSignInAsync(user, request.Password, false,
+                true);
         if (!result.Succeeded)
         {
             throw new UnauthorizedAccessException("Neplatný e-mail nebo heslo.");
         }
 
-        var roles = (await _userManager.GetRolesAsync(user)).ToList();
-        if (roles.Count == 0)
-        {
-            roles.Add("student");
-        }
+        var roles = UserRoles.ToApiRoles(await _userManager.GetRolesAsync(user), user.TeacherId);
 
         return new LoginResponse
         {
@@ -267,11 +260,7 @@ public class LoginService
             return null;
         }
 
-        var roles = (await _userManager.GetRolesAsync(user)).ToList();
-        if (roles.Count == 0)
-        {
-            roles.Add("student");
-        }
+        var roles = UserRoles.ToApiRoles(await _userManager.GetRolesAsync(user), user.TeacherId);
 
         return new UserDto
         {
