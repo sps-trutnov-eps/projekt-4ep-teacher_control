@@ -32,6 +32,8 @@ services:
       Email__Password: ${Email__Password:-}
       Email__From: ${Email__From:-}
       Email__EnableSsl: ${Email__EnableSsl:-true}
+      AdminUser__Email: ${ADMIN_EMAIL:-}
+      AdminUser__Password: ${ADMIN_PASSWORD:-}
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-teacher_control};Username=${POSTGRES_USER:-teacher_control};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify}
     depends_on:
       db:

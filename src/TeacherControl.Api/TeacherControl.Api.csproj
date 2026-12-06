@@ -47,7 +47,11 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Common\" />
+      <Folder Include="Common\Teachers\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Common\Teachers\" />
     </ItemGroup>
 
 </Project>

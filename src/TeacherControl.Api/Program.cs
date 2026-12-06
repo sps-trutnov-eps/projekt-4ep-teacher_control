@@ -3,6 +3,8 @@ using System.Reflection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+using TeacherControl.Api.Common.Teachers.Services;
+using TeacherControl.Api.Common.Users.Services;
 using TeacherControl.Api.Data;
 using TeacherControl.Api.Entities;
 using TeacherControl.Api.Features.Abstence.Services;
@@ -28,10 +30,11 @@ public class Program
         {
             options.AddDefaultPolicy(policy =>
             {
-                policy.WithOrigins("http://localhost:5173", "https://localhost:5173", "http://127.0.0.1:5173", "https://127.0.0.1:5173")
-                      .AllowAnyHeader()
-                      .AllowAnyMethod()
-                      .AllowCredentials();
+                policy.WithOrigins("http://localhost:5173", "https://localhost:5173", "http://127.0.0.1:5173",
+                        "https://127.0.0.1:5173")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials();
             });
         });
         builder.Services.AddDbContext<AppDbContext>(options =>
@@ -39,15 +42,15 @@ public class Program
                               ?? throw new InvalidOperationException(
                                   "Configure ConnectionStrings:DefaultConnection.")));
         builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
-        {
-            options.User.RequireUniqueEmail = true;
-            options.Password.RequiredLength = 8;
-            options.Password.RequireDigit = true;
-            options.Password.RequireLowercase = true;
-            options.Password.RequireUppercase = true;
-            options.Password.RequireNonAlphanumeric = true;
-            options.SignIn.RequireConfirmedEmail = true;
-        })
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+                options.SignIn.RequireConfirmedEmail = true;
+            })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
         builder.Services.AddMemoryCache();
@@ -87,6 +90,8 @@ public class Program
         builder.Services.AddScoped<ReviewsService>();
         builder.Services.AddScoped<VersionService>();
         builder.Services.AddScoped<PololetiService>();
+        builder.Services.AddScoped<TeacherService>();
+        builder.Services.AddScoped<UserService>();
 
         var app = builder.Build();
         var isOpenApiGeneration = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
@@ -101,7 +106,7 @@ public class Program
                 await db.Database.MigrateAsync();
             }
 
-            await DatabaseSeeder.SeedAsync(app.Services);
+            await DatabaseSeeder.SeedAsync(app.Services, app.Configuration);
         }
 
         app.MapOpenApi();

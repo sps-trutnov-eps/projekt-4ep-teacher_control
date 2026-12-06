@@ -38,3 +38,27 @@ Content-Type: application/json
 }
 
 ###
+
+### Common: stránkovaný seznam učitelů s vyhledáváním (authenticated)
+GET {{TeacherControl.Api_HostAddress}}/api/teachers?pageNumber=1&pageSize=20&search=jan
+Accept: application/json
+
+###
+
+### Common: detail učitele (authenticated)
+GET {{TeacherControl.Api_HostAddress}}/api/teachers/1
+Accept: application/json
+
+###
+
+### Common: veřejný profil uživatele (authenticated)
+GET {{TeacherControl.Api_HostAddress}}/api/users/{{userId}}
+Accept: application/json
+
+###
+
+### Common: seznam uživatelů (jen Admin)
+GET {{TeacherControl.Api_HostAddress}}/api/users?pageNumber=1&pageSize=20
+Accept: application/json
+
+###
