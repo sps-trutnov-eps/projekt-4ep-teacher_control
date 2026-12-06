@@ -110,9 +110,11 @@ public sealed class ReviewsService
     public async Task<ReviewWriteOutcome> DeleteReviewAsync(
         int reviewId, string userId, CancellationToken cancellationToken)
     {
-        var review = await _db.TextReviews.FindAsync([reviewId], cancellationToken);
+        var review = await _db.TextReviews
+            .Include(r => r.Author)
+            .SingleOrDefaultAsync(r => r.Id == reviewId, cancellationToken);
         if (review is null) return ReviewWriteOutcome.ReviewNotFound;
-        if (review.AuthorId != userId) return ReviewWriteOutcome.Forbidden;
+        if (review.AuthorId != userId) return ReviewWriteOutcome.Forbidden; // TODO: až budou oprávnění, tak povolit adminy
 
         _db.TextReviews.Remove(review);
         await _db.SaveChangesAsync(cancellationToken);
