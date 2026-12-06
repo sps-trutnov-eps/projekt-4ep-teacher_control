@@ -1,1 +1,0 @@
-export { TeacherProfilePage } from './TeacherProfilePage'
