@@ -6,7 +6,11 @@ using Microsoft.EntityFrameworkCore;
 using TeacherControl.Api.Data;
 using TeacherControl.Api.Entities;
 using TeacherControl.Api.Features.Abstence.Services;
+using TeacherControl.Api.Features.Login.Models;
+using TeacherControl.Api.Features.Login.Services;
+using TeacherControl.Api.Features.Pololeti.Services;
 using TeacherControl.Api.Features.Rating.Services;
+using TeacherControl.Api.Features.Reviews.Services;
 using TeacherControl.Api.Features.TeacherBingo.Services;
 using TeacherControl.Api.Features.Versioning.Services;
 
@@ -20,14 +24,33 @@ public class Program
 
         builder.Services.AddControllers();
         builder.Services.AddOpenApi();
+        builder.Services.AddCors(options =>
+        {
+            options.AddDefaultPolicy(policy =>
+            {
+                policy.WithOrigins("http://localhost:5173", "https://localhost:5173", "http://127.0.0.1:5173", "https://127.0.0.1:5173")
+                      .AllowAnyHeader()
+                      .AllowAnyMethod()
+                      .AllowCredentials();
+            });
+        });
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")
                               ?? throw new InvalidOperationException(
                                   "Configure ConnectionStrings:DefaultConnection.")));
         builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
-                options.User.RequireUniqueEmail = true)
+        {
+            options.User.RequireUniqueEmail = true;
+            options.Password.RequiredLength = 8;
+            options.Password.RequireDigit = true;
+            options.Password.RequireLowercase = true;
+            options.Password.RequireUppercase = true;
+            options.Password.RequireNonAlphanumeric = true;
+            options.SignIn.RequireConfirmedEmail = true;
+        })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
+        builder.Services.AddMemoryCache();
         builder.Services.ConfigureApplicationCookie(options =>
         {
             options.Cookie.HttpOnly = true;
@@ -46,7 +69,6 @@ public class Program
         });
         builder.Services.AddAuthorization();
 
-        builder.Services.AddMemoryCache();
         builder.Services.AddHttpClient("github", c =>
         {
             c.BaseAddress = new Uri("https://api.github.com/");
@@ -55,10 +77,16 @@ public class Program
         });
 
         // takhle si registrujte service soubory pro DependencyInjection
+        builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+        builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+        builder.Services.AddScoped<LoginService>();
         builder.Services.AddScoped<AbstenceService>();
         builder.Services.AddScoped<TeacherBingoService>();
+        builder.Services.AddScoped<IDailyBingoWinnerService, DailyBingoWinnerService>();
         builder.Services.AddScoped<RatingService>();
+        builder.Services.AddScoped<ReviewsService>();
         builder.Services.AddScoped<VersionService>();
+        builder.Services.AddScoped<PololetiService>();
 
         var app = builder.Build();
         var isOpenApiGeneration = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
@@ -83,13 +111,13 @@ public class Program
             {
                 await DevelopmentAuthentication.SeedAsync(app.Services, app.Configuration);
             }
-
-            app.MapDevelopmentAuthentication();
         }
 
         app.UseHttpsRedirection();
 
         app.UseRouting();
+
+        app.UseCors();
 
         app.UseAuthentication();
         app.UseAuthorization();
