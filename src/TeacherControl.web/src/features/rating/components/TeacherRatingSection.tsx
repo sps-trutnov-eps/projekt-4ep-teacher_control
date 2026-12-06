@@ -1,0 +1,87 @@
+import { Alert, Anchor, Box, Group, Loader, Rating, Stack, Text, Title } from '@mantine/core'
+import { Link } from 'react-router'
+import type { TeacherSectionProps } from '@/shared/teachers'
+import { useTeacherDetails, useTeachers } from '../api'
+
+/** Sekce Hodnocení v profilu učitele (`/ucitel/<id>`). */
+export function TeacherRatingSection({ teacherId }: TeacherSectionProps) {
+  const { data: details, isPending, isError } = useTeacherDetails(teacherId)
+  const { data: teachers } = useTeachers()
+
+  if (isPending) {
+    return <Loader size="sm" />
+  }
+
+  if (isError || !details) {
+    return (
+      <Alert color="red" title="Chyba">
+        Hodnocení učitele se nepodařilo načíst.
+      </Alert>
+    )
+  }
+
+  const teacherListItem = teachers?.find((t) => Number(t.id) === teacherId)
+  const reviewRating = Number(teacherListItem?.review) || 0
+
+  return (
+    <Stack gap="md">
+      {details.bio ? (
+        <Text size="md" style={{ lineHeight: 1.6 }}>
+          {details.bio}
+        </Text>
+      ) : null}
+
+      <Box maw={320}>
+        <Title order={3} mb="sm">
+          Přehled hodnocení
+        </Title>
+        <Group justify="space-between" mb="xs">
+          <Text size="sm" c="dimmed">
+            Recenze:
+          </Text>
+          <Rating value={reviewRating} readOnly fractions={2} />
+        </Group>
+        <Group justify="space-between" mb="xs">
+          <Text size="sm" c="dimmed">
+            Abstence:
+          </Text>
+          <Rating value={Number(details.abstention) || 0} readOnly fractions={2} />
+        </Group>
+        <Group justify="space-between">
+          <Text size="sm" c="dimmed">
+            Bingovost:
+          </Text>
+          <Rating value={Number(details.binginess) || 0} readOnly fractions={2} />
+        </Group>
+      </Box>
+
+      <Box maw={320}>
+        <Title order={3} mb="sm">
+          Ocenění z pololetí
+        </Title>
+        {details.awards.length > 0 ? (
+          <Stack gap="xs">
+            {details.awards.map((item, idx) => {
+              const yearNum = Number(item.year)
+              const displayYear = !Number.isNaN(yearNum)
+                ? yearNum < 1000
+                  ? 2026 + yearNum
+                  : yearNum
+                : null
+              return (
+                <Anchor key={idx} component={Link} to="/pololeti" size="md">
+                  {item.award}
+                  {displayYear !== null ? ` (${displayYear})` : ''}
+                </Anchor>
+              )
+            })}
+          </Stack>
+        ) : (
+          <Text size="sm" c="dimmed">
+            Žádná ocenění
+          </Text>
+        )}
+      </Box>
+    </Stack>
+  )
+}
