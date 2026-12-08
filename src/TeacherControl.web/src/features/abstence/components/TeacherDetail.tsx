@@ -2,13 +2,13 @@ import { Group, Stack, Text } from '@mantine/core'
 import { useState } from 'react'
 import { PageHeader } from '@/shared/ui'
 import { useAuth } from '@/shared/auth'
-import { getMoodLevel } from '../mood'
+import { TeacherAvatar } from '@/shared/teachers'
+import { MOOD_COLORS, MOOD_LABELS, getMoodLevel } from '../mood'
 import type { Teacher } from '../types'
 import { DelayForm } from './DelayForm'
 import { LateArrivalHistory } from './LateArrivalHistory'
 import { ModeMenu, type DetailTab } from './ModeMenu'
 import { MoodMeter } from './MoodMeter'
-import { TeacherAvatar } from './TeacherAvatar'
 import { TeacherStars } from './TeacherStars'
 
 interface TeacherDetailProps {
@@ -45,8 +45,10 @@ export function TeacherDetail({ teacher }: TeacherDetailProps) {
           <TeacherAvatar
             name={teacher.name}
             photoUrl={teacher.photoUrl}
-            moodLevel={moodLevel}
             size={96}
+            radius="xl"
+            color={MOOD_COLORS[moodLevel]}
+            aria-label={`Nálada učitele: ${MOOD_LABELS[moodLevel]}`}
           />
           <Stack gap={4} style={{ minWidth: 0 }}>
             {teacher.rating !== null ? <TeacherStars rating={teacher.rating} /> : null}
@@ -60,7 +62,7 @@ export function TeacherDetail({ teacher }: TeacherDetailProps) {
       </Group>
 
       {canRate ? (
-        <DelayForm teacherId={teacher.teacherId} mood={moodToSave} />
+        <DelayForm teacherId={teacher.id} mood={moodToSave} />
       ) : (
         <Stack gap="xs">
           <Text size="sm">
@@ -76,7 +78,7 @@ export function TeacherDetail({ teacher }: TeacherDetailProps) {
         </Stack>
       )}
 
-      <LateArrivalHistory teacherId={teacher.teacherId} />
+      <LateArrivalHistory teacherId={teacher.id} />
     </Stack>
   )
 }

@@ -36,52 +36,61 @@ function localDate(date = new Date()): string {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
-/** Druhá osoba v datech slouží jako „odběhnutý“ učitel pro testování cooldownu (429). */
-const teachers: MockTeacher[] = [
-  {
-    teacherId: 1,
-    name: 'Jana Nováková',
-    photoUrl: null,
-    rating: 4.5,
-    mood: 2,
-    lateArrivals: [],
-    lastLateArrivalAt: null,
-    lastMoodAt: null,
-  },
-  {
-    teacherId: 2,
-    name: 'Petr Svoboda',
-    photoUrl: null,
-    rating: 3,
-    mood: 4,
-    lateArrivals: [{ date: localDate(), minutes: 15 }],
-    lastLateArrivalAt: null,
-    lastMoodAt: null,
-  },
-  {
-    teacherId: 3,
-    name: 'Eva Dvořáková',
-    photoUrl: null,
-    rating: null,
-    mood: 3,
-    lateArrivals: [],
-    lastLateArrivalAt: null,
-    lastMoodAt: null,
-  },
-  {
-    teacherId: 4,
-    name: 'Martin Černý',
-    photoUrl: null,
-    rating: 2,
-    mood: 5,
-    lateArrivals: [
-      { date: localDate(), minutes: 10 },
-      { date: localDate(), minutes: 15 },
-    ],
-    lastLateArrivalAt: null,
-    lastMoodAt: null,
-  },
-]
+/** Výchozí data mocku; `resetAbstenceMocks()` je vrací před každým testem. */
+function createTeachers(): MockTeacher[] {
+  return [
+    {
+      teacherId: 1,
+      name: 'Jana Nováková',
+      photoUrl: null,
+      rating: 4.5,
+      mood: 2,
+      lateArrivals: [],
+      lastLateArrivalAt: null,
+      lastMoodAt: null,
+    },
+    {
+      teacherId: 2,
+      name: 'Petr Svoboda',
+      photoUrl: null,
+      rating: 3,
+      mood: 4,
+      lateArrivals: [{ date: localDate(), minutes: 15 }],
+      lastLateArrivalAt: null,
+      lastMoodAt: null,
+    },
+    {
+      teacherId: 3,
+      name: 'Eva Dvořáková',
+      photoUrl: null,
+      rating: null,
+      mood: 3,
+      lateArrivals: [],
+      lastLateArrivalAt: null,
+      lastMoodAt: null,
+    },
+    {
+      teacherId: 4,
+      name: 'Martin Černý',
+      photoUrl: null,
+      rating: 2,
+      mood: 5,
+      lateArrivals: [
+        { date: localDate(), minutes: 10 },
+        { date: localDate(), minutes: 15 },
+      ],
+      lastLateArrivalAt: null,
+      lastMoodAt: null,
+    },
+  ]
+}
+
+let teachers = createTeachers()
+
+/** Testy si mezi sebou musí vrátit data do výchozího stavu, jinak by se táhl cooldown. */
+export function resetAbstenceMocks(): void {
+  teachers = createTeachers()
+}
 
 const COOLDOWN_MS = 30 * 60 * 1000
 
@@ -156,8 +165,13 @@ export const abstenceHandlers = [
     }
 
     const body = (await request.json()) as { minutes?: unknown }
-    if (typeof body.minutes !== 'number' || !Number.isInteger(body.minutes) || body.minutes <= 0) {
-      return HttpResponse.json('Minutes must be greater than zero.', { status: 400 })
+    if (
+      typeof body.minutes !== 'number' ||
+      !Number.isInteger(body.minutes) ||
+      body.minutes < 1 ||
+      body.minutes > 480
+    ) {
+      return HttpResponse.json('Minutes must be between 1 and 480.', { status: 400 })
     }
 
     teacher.lateArrivals.push({ date: localDate(), minutes: body.minutes })

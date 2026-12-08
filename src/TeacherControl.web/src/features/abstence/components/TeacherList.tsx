@@ -15,8 +15,10 @@ interface TeacherListProps {
 export function TeacherList({ nameFilter, onSelect }: TeacherListProps) {
   const teachersQuery = useTeachers()
   const [expandedId, setExpandedId] = useState<number | null>(null)
-  // Rozklik řádku je mobilní varianta z designu; na desktopu řádek jen vybere detail vedle.
-  const isMobile = useMediaQuery('(max-width: 48em)')
+  // Rozklik řádku je varianta pro malé displeje; detail vedle se zobrazuje až od `md` (62em).
+  // Mez 61.99em proto musí sedět s `visibleFrom="md"` v AbstencePage, jinak na tabletu
+  // nefunguje ani rozklik, ani detail vedle.
+  const isMobile = useMediaQuery('(max-width: 61.99em)')
 
   if (teachersQuery.isPending) {
     return <Loader size="sm" />
@@ -31,9 +33,10 @@ export function TeacherList({ nameFilter, onSelect }: TeacherListProps) {
   }
 
   const normalizedFilter = nameFilter.trim().toLowerCase()
+  const allTeachers = teachersQuery.data ?? []
   const teachers = normalizedFilter
-    ? teachersQuery.data.filter((teacher) => teacher.name.toLowerCase().includes(normalizedFilter))
-    : teachersQuery.data
+    ? allTeachers.filter((teacher) => teacher.name.toLowerCase().includes(normalizedFilter))
+    : allTeachers
 
   if (teachers.length === 0) {
     return <Text c="dimmed">Nikoho jsem nenašel.</Text>
@@ -43,18 +46,18 @@ export function TeacherList({ nameFilter, onSelect }: TeacherListProps) {
     <Stack gap="sm">
       {teachers.map((teacher) => (
         <TeacherListItem
-          key={teacher.teacherId}
+          key={teacher.id}
           teacher={teacher}
-          isExpanded={isMobile && expandedId === teacher.teacherId}
+          isExpanded={isMobile && expandedId === teacher.id}
           onToggle={() => {
-            onSelect(teacher.teacherId)
+            onSelect(teacher.id)
             if (isMobile) {
-              setExpandedId((current) => (current === teacher.teacherId ? null : teacher.teacherId))
+              setExpandedId((current) => (current === teacher.id ? null : teacher.id))
             }
           }}
         >
-          {isMobile && expandedId === teacher.teacherId ? (
-            <ExpandedTeacherDetail teacherId={teacher.teacherId} />
+          {isMobile && expandedId === teacher.id ? (
+            <ExpandedTeacherDetail teacherId={teacher.id} />
           ) : null}
         </TeacherListItem>
       ))}
@@ -77,5 +80,5 @@ function ExpandedTeacherDetail({ teacherId }: { teacherId: number }) {
     )
   }
 
-  return <TeacherDetail key={teacher.teacherId} teacher={teacher} />
+  return <TeacherDetail key={teacher.id} teacher={teacher} />
 }
