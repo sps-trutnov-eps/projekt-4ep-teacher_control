@@ -1,4 +1,4 @@
-import { Box, Group, Stack, TextInput, Title } from '@mantine/core'
+import { Box, Group, Paper, Stack, TextInput, Title } from '@mantine/core'
 import { useState } from 'react'
 import { useTeacher } from './api'
 import { TeacherDetail } from './components/TeacherDetail'
@@ -7,6 +7,7 @@ import { TeacherList } from './components/TeacherList'
 /**
  * F4 Abstence. Desktop: seznam vlevo, detail vpravo (design 1).
  * Mobil: rozbalovací řádky v seznamu (design 2) — řeší TeacherList přes expandedId.
+ * Přihlášení řeší routing v `src/routes/index.tsx`, stránka se o něj nestará.
  */
 export function AbstencePage() {
   const [nameFilter, setNameFilter] = useState('')
@@ -14,18 +15,11 @@ export function AbstencePage() {
 
   return (
     <Stack gap="md">
-      <Box bg="#173B70" px="md" py="lg" style={{ borderRadius: 8 }}>
-        <Title
-          order={1}
-          c="#FFFFFF"
-          ta="center"
-          fz={28}
-          fw={700}
-          style={{ fontFamily: 'Inter, Arial, sans-serif' }}
-        >
+      <Paper bg="brand.8" px="md" py="lg" radius="md">
+        <Title order={1} c="white" ta="center">
           Abstence
         </Title>
-      </Box>
+      </Paper>
 
       <TextInput
         label="Vyhledat učitele"
@@ -65,5 +59,5 @@ function SideDetail({ teacherId }: { teacherId: number | null }) {
   }
 
   // key přepne stav detailu (výběr nálady, rozepsané zpoždění) při změně učitele.
-  return <TeacherDetail key={teacher.teacherId} teacher={teacher} />
+  return <TeacherDetail key={teacher.id} teacher={teacher} />
 }
