@@ -95,7 +95,7 @@ export function useForgotPassword() {
         throw new Error(error.detail ?? error.title ?? 'Odeslání kódu se nezdařilo.')
       }
 
-      return data as ForgotPasswordResponse
+      return data
     },
   })
 }
@@ -109,7 +109,7 @@ export function useResetPassword() {
         throw new Error(error.detail ?? error.title ?? 'Obnovení hesla se nezdařilo.')
       }
 
-      return data as ResetPasswordResponse
+      return data
     },
   })
 }

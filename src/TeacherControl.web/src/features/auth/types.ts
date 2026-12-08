@@ -1,3 +1,4 @@
+import type { components } from '@/shared/api'
 import type { User } from '@/shared/auth'
 
 export interface RegisterRequest {
@@ -38,23 +39,10 @@ export interface LoginResponse {
   user: User
 }
 
-export interface ForgotPasswordRequest {
-  email: string
-}
-
-export interface ForgotPasswordResponse {
-  message: string
-}
-
-export interface ResetPasswordRequest {
-  email: string
-  code: string
-  newPassword: string
-}
-
-export interface ResetPasswordResponse {
-  message: string
-}
+export type ForgotPasswordRequest = components['schemas']['ForgotPasswordRequest']
+export type ForgotPasswordResponse = components['schemas']['ForgotPasswordResponse']
+export type ResetPasswordRequest = components['schemas']['ResetPasswordRequest']
+export type ResetPasswordResponse = components['schemas']['ResetPasswordResponse']
 
 export interface ProblemDetails {
   title?: string

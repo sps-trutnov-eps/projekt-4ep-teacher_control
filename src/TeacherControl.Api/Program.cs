@@ -80,6 +80,7 @@ public class Program
         builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
         builder.Services.AddScoped<IEmailService, SmtpEmailService>();
         builder.Services.AddScoped<LoginService>();
+        builder.Services.AddScoped<ProfileActivityService>();
         builder.Services.AddScoped<AbstenceService>();
         builder.Services.AddScoped<TeacherBingoService>();
         builder.Services.AddScoped<IDailyBingoWinnerService, DailyBingoWinnerService>();

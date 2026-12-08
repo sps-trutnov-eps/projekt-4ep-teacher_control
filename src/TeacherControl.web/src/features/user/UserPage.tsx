@@ -1,5 +1,4 @@
 import {
-  Alert,
   Avatar,
   Badge,
   Box,
@@ -13,9 +12,12 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-import { Link, useNavigate } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { useAuth, type Role } from '@/shared/auth'
 import { PageHeader } from '@/shared/ui'
+import { userKeys, useUserActivity } from './api'
+import { ActivitySections } from './components/ActivitySections'
 
 const ROLE_METADATA: Record<Role, { label: string; color: string }> = {
   student: { label: 'Student', color: 'blue' },
@@ -24,30 +26,17 @@ const ROLE_METADATA: Record<Role, { label: string; color: string }> = {
 }
 
 /**
- * Uživatelská stránka (profil uživatele).
- * Zobrazuje jméno, školní e-mail, role a další podrobnosti přihlášeného uživatele.
+ * Uživatelská stránka (Můj profil).
+ * Zobrazuje informace o přihlášeném uživateli a přehled jeho vlastní aktivity.
  */
 export function UserPage() {
   const { user, isAuthenticated, logout } = useAuth()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const activityQuery = useUserActivity(user?.id, isAuthenticated && Boolean(user))
 
   if (!isAuthenticated || !user) {
-    return (
-      <Stack gap="md" maw={640}>
-        <PageHeader
-          title="Uživatelský profil"
-          description="Přehled informací o přihlášeném uživateli."
-        />
-        <Alert color="yellow" title="Nepřihlášený uživatel">
-          Pro zobrazení profilu se musíte nejprve přihlásit do systému.
-        </Alert>
-        <Group>
-          <Button component={Link} to="/login">
-            Přejít na přihlášení
-          </Button>
-        </Group>
-      </Stack>
-    )
+    return <Navigate to="/login" replace />
   }
 
   const displayEmail =
@@ -55,17 +44,18 @@ export function UserPage() {
 
   const handleLogout = async () => {
     await logout()
+    queryClient.removeQueries({ queryKey: userKeys.all })
     navigate('/login')
   }
 
   return (
-    <Stack gap="lg" maw={720}>
+    <Stack gap="lg" maw={860}>
       <PageHeader
-        title="Uživatelský profil"
-        description="Přehled vašeho účtu, kontaktního e-mailu a oprávnění v systému."
+        title="Můj profil"
+        description="Přehled vašeho účtu, kontaktního e-mailu a vlastní aktivity v systému."
       />
 
-      <Card withBorder shadow="sm" radius="md" p="xl">
+      <Card withBorder shadow="sm" radius="lg" p="xl">
         <Group gap="lg" align="center" wrap="nowrap">
           <Avatar
             color="blue"
@@ -160,6 +150,12 @@ export function UserPage() {
           </Button>
         </Group>
       </Card>
+
+      <ActivitySections
+        activity={activityQuery.data}
+        isPending={activityQuery.isPending}
+        isError={activityQuery.isError}
+      />
     </Stack>
   )
 }
