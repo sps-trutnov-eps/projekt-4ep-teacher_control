@@ -1,7 +1,7 @@
 import { Group, Paper, Stack, Text, UnstyledButton } from '@mantine/core'
-import { MOOD_COLORS, getMoodLevel } from '../mood'
+import { TeacherAvatar } from '@/shared/teachers'
+import { MOOD_COLORS, MOOD_LABELS, getMoodLevel } from '../mood'
 import type { Teacher } from '../types'
-import { TeacherAvatar } from './TeacherAvatar'
 import { TeacherStars } from './TeacherStars'
 
 interface TeacherListItemProps {
@@ -34,7 +34,9 @@ export function TeacherListItem({ teacher, isExpanded, onToggle, children }: Tea
               <TeacherAvatar
                 name={teacher.name}
                 photoUrl={teacher.photoUrl}
-                moodLevel={moodLevel}
+                radius="xl"
+                color={MOOD_COLORS[moodLevel]}
+                aria-label={`Nálada učitele: ${MOOD_LABELS[moodLevel]}`}
               />
               <Stack gap={0} align="flex-start">
                 <Text fw={700}>{teacher.name}</Text>
