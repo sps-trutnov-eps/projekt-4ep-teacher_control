@@ -1,4 +1,6 @@
-import { Box, Title, Text, Stack, Group, Rating, Button, Image, Card } from '@mantine/core'
+import { Box, Title, Text, Stack, Group, Rating, Button, Image, Card, Anchor } from '@mantine/core'
+import { Link } from 'react-router'
+import { teacherProfilePath } from '@/shared/teachers'
 import { DEFAULT_TEACHER_IMAGE, type TeacherDetails, type TeacherListItem } from '../types'
 
 interface TeacherDetailProps {
@@ -38,9 +40,17 @@ export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) 
 
       <Box p="lg">
         <Stack gap="lg">
-          <Title order={2} ta="center">
-            {teacher.full_name}
-          </Title>
+          <Group justify="space-between" align="center">
+            <Title order={2}>{teacher.full_name}</Title>
+            <Button
+              component={Link}
+              to={teacherProfilePath(Number(teacher.id))}
+              variant="outline"
+              size="xs"
+            >
+              Otevřít profil
+            </Button>
+          </Group>
 
           <Text size="md" ta="justify" style={{ lineHeight: 1.6 }}>
             {details.bio}
@@ -83,10 +93,17 @@ export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) 
                     : yearNum
                   : null
                 return (
-                  <Text key={idx} size="md" mb="xs">
+                  <Anchor
+                    key={idx}
+                    component={Link}
+                    to="/pololeti"
+                    size="md"
+                    display="block"
+                    mb="xs"
+                  >
                     {item.award}
                     {displayYear !== null ? ` (${displayYear})` : ''}
-                  </Text>
+                  </Anchor>
                 )
               })
             ) : (
