@@ -5,7 +5,7 @@ import { VzorPage } from '@/features/vzor'
 import { AbstencePage } from '@/features/abstence'
 import { PololetiPage } from '@/features/pololeti'
 import { RatingPage } from '@/features/rating'
-import { LoginPage, RegisterPage } from '@/features/auth'
+import { ForgotPasswordPage, LoginPage, RegisterPage } from '@/features/auth'
 import { UserPage } from '@/features/user'
 import { RecenzePage } from '@/features/recenze'
 import { HomePage } from '@/features/home'
@@ -16,6 +16,7 @@ import { TEACHER_SECTIONS } from './teacherSections'
 export const PUBLIC_ROUTES = [
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
 ]
 
 /**

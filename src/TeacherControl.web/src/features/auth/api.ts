@@ -3,12 +3,16 @@ import { api } from '@/shared/api'
 import type {
   ConfirmCodeRequest,
   ConfirmCodeResponse,
+  ForgotPasswordRequest,
+  ForgotPasswordResponse,
   LoginRequest,
   LoginResponse,
   RegisterRequest,
   RegisterResponse,
   ResendCodeRequest,
   ResendCodeResponse,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
 } from './types'
 
 export const authKeys = {
@@ -78,6 +82,34 @@ export function useLoginMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: authKeys.all })
+    },
+  })
+}
+
+export function useForgotPassword() {
+  return useMutation<ForgotPasswordResponse, Error, ForgotPasswordRequest>({
+    mutationFn: async (values) => {
+      const { data, error } = await api.POST('/api/auth/forgot-password', { body: values })
+
+      if (error) {
+        throw new Error(error.detail ?? error.title ?? 'Odeslání kódu se nezdařilo.')
+      }
+
+      return data
+    },
+  })
+}
+
+export function useResetPassword() {
+  return useMutation<ResetPasswordResponse, Error, ResetPasswordRequest>({
+    mutationFn: async (values) => {
+      const { data, error } = await api.POST('/api/auth/reset-password', { body: values })
+
+      if (error) {
+        throw new Error(error.detail ?? error.title ?? 'Obnovení hesla se nezdařilo.')
+      }
+
+      return data
     },
   })
 }
