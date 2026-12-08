@@ -1487,15 +1487,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        email: string;
-                    };
-                    "text/json": {
-                        email: string;
-                    };
-                    "application/*+json": {
-                        email: string;
-                    };
+                    "application/json": components["schemas"]["ForgotPasswordRequest"];
+                    "text/json": components["schemas"]["ForgotPasswordRequest"];
+                    "application/*+json": components["schemas"]["ForgotPasswordRequest"];
                 };
             };
             responses: {
@@ -1505,15 +1499,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": {
-                            message: string;
-                        };
-                        "application/json": {
-                            message: string;
-                        };
-                        "text/json": {
-                            message: string;
-                        };
+                        "text/plain": components["schemas"]["ForgotPasswordResponse"];
+                        "application/json": components["schemas"]["ForgotPasswordResponse"];
+                        "text/json": components["schemas"]["ForgotPasswordResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -1553,21 +1541,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        email: string;
-                        code: string;
-                        newPassword: string;
-                    };
-                    "text/json": {
-                        email: string;
-                        code: string;
-                        newPassword: string;
-                    };
-                    "application/*+json": {
-                        email: string;
-                        code: string;
-                        newPassword: string;
-                    };
+                    "application/json": components["schemas"]["ResetPasswordRequest"];
+                    "text/json": components["schemas"]["ResetPasswordRequest"];
+                    "application/*+json": components["schemas"]["ResetPasswordRequest"];
                 };
             };
             responses: {
@@ -1577,15 +1553,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": {
-                            message: string;
-                        };
-                        "application/json": {
-                            message: string;
-                        };
-                        "text/json": {
-                            message: string;
-                        };
+                        "text/plain": components["schemas"]["ResetPasswordResponse"];
+                        "application/json": components["schemas"]["ResetPasswordResponse"];
+                        "text/json": components["schemas"]["ResetPasswordResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -1847,6 +1817,12 @@ export interface components {
             /** Format: date-time */
             completedAt: string;
         };
+        ForgotPasswordRequest: {
+            email: string;
+        };
+        ForgotPasswordResponse: {
+            message: string;
+        };
         LoginRequest: {
             email: string;
             password: string;
@@ -1893,6 +1869,14 @@ export interface components {
             email: string;
         };
         ResendCodeResponse: {
+            message: string;
+        };
+        ResetPasswordRequest: {
+            email: string;
+            code: string;
+            newPassword: string;
+        };
+        ResetPasswordResponse: {
             message: string;
         };
         ReviewRequest: {
