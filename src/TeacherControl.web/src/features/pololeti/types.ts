@@ -38,3 +38,21 @@ export interface TeacherCard {
   pololetiText: TeacherCardDto['pololetiText']
   titles: TitleVotes[]
 }
+
+/**
+ * Přehled kategorií a toho, kde přihlášený žák hlasoval. Endpoint `GET /api/pololeti/categories`
+ * zatím není v OpenAPI (návrh tvaru čeká na potvrzení s backendem), proto je tvar popsaný ručně
+ * a volá se přes `fetchJson`. Až bude ve schématu, tenhle typ zahodit.
+ */
+export interface CategoryOverviewItem {
+  teacherTitleId: number
+  title: string
+  /** Učitel, kterému žák v kategorii hlasoval. Null = ještě nehlasoval. */
+  myVote: { teacherId: number; teacherName: string } | null
+}
+
+export interface PololetiOverview {
+  pololeti: number
+  pololetiText: string
+  categories: CategoryOverviewItem[]
+}

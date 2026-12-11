@@ -6,6 +6,7 @@ import { HttpResponse, http } from 'msw'
  * (vypne se přes VITE_USE_MOCKS=false), takže featura funguje i bez backendu.
  *
  * Pokryté endpointy:
+ * - GET  /api/pololeti/categories  (zatím mimo OpenAPI, tvar čeká na potvrzení s backendem)
  * - GET  /api/pololeti/teachers
  * - GET  /api/pololeti/teachers/{teacherId}
  * - POST /api/pololeti/teachers/{teacherId}/votes  { teacherTitleId }
@@ -68,7 +69,30 @@ function toCard(teacher: (typeof teachers)[number]) {
   }
 }
 
+function toOverview() {
+  return {
+    pololeti: 0,
+    pololetiText: POLOLETI_TEXT,
+    categories: titles.map((title) => {
+      const votedTeacher = teachers.find(
+        (teacher) => teacher.teacherId === myVotes.get(title.teacherTitleId),
+      )
+
+      return {
+        teacherTitleId: title.teacherTitleId,
+        title: title.title,
+        myVote:
+          votedTeacher === undefined
+            ? null
+            : { teacherId: votedTeacher.teacherId, teacherName: votedTeacher.name },
+      }
+    }),
+  }
+}
+
 export const pololetiHandlers = [
+  http.get('*/api/pololeti/categories', () => HttpResponse.json(toOverview())),
+
   http.get('*/api/pololeti/teachers', () =>
     HttpResponse.json(
       teachers.map(({ teacherId, name, photoUrl }) => ({ teacherId, name, photoUrl })),

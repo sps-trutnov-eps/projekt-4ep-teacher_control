@@ -11,23 +11,12 @@ import {
   Title,
 } from '@mantine/core'
 import { useAuth } from '@/shared/auth'
-import { ApiError, useCastVote, usePololetiTeacher } from '../api'
+import { useCastVote, usePololetiTeacher } from '../api'
+import { getPololetiErrorMessage } from '../errors'
 import type { TitleVotes } from '../types'
 
 interface TeacherCardProps {
   teacherId: number | null
-}
-
-function getVoteErrorMessage(error: Error): string {
-  if (error instanceof ApiError && error.status === 401) {
-    return 'Pro hlasování se musíš přihlásit.'
-  }
-
-  if (error instanceof ApiError && error.status === 409) {
-    return 'Hlas se nepodařilo uložit, protože se zároveň ukládal jiný. Zkus to prosím znovu.'
-  }
-
-  return 'Hlas se nepodařilo uložit. Zkus to prosím znovu.'
 }
 
 function getVoteButtonLabel(title: TitleVotes, teacherId: number): string {
@@ -78,7 +67,10 @@ function TeacherCardContent({ teacherId }: { teacherId: number }) {
 
         {vote.isError ? (
           <Alert color="red" title="Chyba">
-            {getVoteErrorMessage(vote.error)}
+            {getPololetiErrorMessage(
+              vote.error,
+              'Hlas se nepodařilo uložit. Zkus to prosím znovu.',
+            )}
           </Alert>
         ) : null}
 

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { MockAuthProvider } from '@/shared/auth'
 import { theme } from '@/shared/theme'
 import { PololetiPage } from './PololetiPage'
-import type { PololetiTeacher, TeacherCard } from './types'
+import type { PololetiOverview, PololetiTeacher, TeacherCard } from './types'
 
 /**
  * Netestujeme přes MSW — openapi-fetch staví `new Request('/api/...')`, což v Node padá na
@@ -32,6 +32,24 @@ const CARD: TeacherCard = {
   ],
 }
 
+const OVERVIEW: PololetiOverview = {
+  pololeti: 0,
+  pololetiText: '2026/2027 – 1. pololetí',
+  categories: [
+    { teacherTitleId: 1, title: 'Nejlepší učitel', myVote: null },
+    {
+      teacherTitleId: 2,
+      title: 'Nejvtipnější učitel',
+      myVote: { teacherId: 1, teacherName: 'Jana Nováková' },
+    },
+    {
+      teacherTitleId: 3,
+      title: 'Nejspravedlivější učitel',
+      myVote: { teacherId: 2, teacherName: 'Petr Svoboda' },
+    },
+  ],
+}
+
 const { castVote, loadCard } = vi.hoisted(() => ({ castVote: vi.fn(), loadCard: vi.fn() }))
 
 vi.mock('./api', () => ({
@@ -43,6 +61,7 @@ vi.mock('./api', () => ({
       this.status = status
     }
   },
+  usePololetiOverview: () => ({ data: OVERVIEW, isPending: false, isError: false, error: null }),
   usePololetiTeachers: () => ({ data: TEACHERS, isPending: false, isError: false }),
   usePololetiTeacher: (teacherId: number) => {
     loadCard(teacherId)
@@ -98,8 +117,9 @@ describe('PololetiPage', () => {
 
     fireEvent.click(screen.getByText('Jana Nováková'))
 
-    expect(screen.getByText('2026/2027 – 1. pololetí')).toBeDefined()
-    expect(screen.getByText('Nejlepší učitel')).toBeDefined()
+    // Název kategorie a pololetí je i v přehledu, proto dvakrát: v přehledu a na kartě.
+    expect(screen.getAllByText('2026/2027 – 1. pololetí')).toHaveLength(2)
+    expect(screen.getAllByText('Nejlepší učitel')).toHaveLength(2)
     expect(screen.getByText('Hlasů: 12')).toBeDefined()
   })
 
@@ -120,5 +140,16 @@ describe('PololetiPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hlasovat' }))
 
     expect(castVote).toHaveBeenCalledWith(1)
+  })
+
+  it('v přehledu ukáže u každé kategorie, pro koho žák hlasoval, nebo že ještě nehlasoval', () => {
+    renderPage()
+
+    const overview = screen.getByRole('region', { name: 'Moje hlasy' })
+
+    expect(within(overview).getByText('Nejlepší učitel')).toBeDefined()
+    expect(within(overview).getByText('Ještě jsi nehlasoval')).toBeDefined()
+    expect(within(overview).getByText('Hlasoval jsi pro: Jana Nováková')).toBeDefined()
+    expect(within(overview).getByText('Hlasoval jsi pro: Petr Svoboda')).toBeDefined()
   })
 })
