@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, fetchJson } from '@/shared/api'
-import type { PololetiOverview, PololetiTeacher, TeacherCard } from './types'
+import { useAuth } from '@/shared/auth'
+import type {
+  CloseSemesterResponse,
+  PololetiOverview,
+  PololetiTeacher,
+  Semester,
+  SemesterResults,
+  TeacherAward,
+  TeacherCard,
+} from './types'
 
 /**
  * Endpointy featury Pololetí jsou ve vygenerovaném schématu (docs/api/TeacherControl.Api.json):
@@ -101,6 +110,64 @@ export function useCastVote(teacherId: number) {
       }
     },
     // Hlas se může přesunout z jiného učitele, proto se invaliduje celá featura (seznam i všechny karty).
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: pololetiKeys.all }),
+  })
+}
+
+async function resultsRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  try {
+    return await fetchJson<T>(path, init)
+  } catch (error) {
+    throw toApiError(error)
+  }
+}
+
+export function useSemesters() {
+  const { user, isAuthenticated } = useAuth()
+
+  return useQuery({
+    queryKey: [...pololetiKeys.all, 'semesters', user?.email ?? user?.id],
+    queryFn: ({ signal }) => resultsRequest<Semester[]>('/pololeti/semesters', { signal }),
+    enabled: isAuthenticated,
+    refetchOnMount: 'always',
+  })
+}
+
+export function useSemesterResults(pololeti: number | undefined) {
+  const { user, isAuthenticated } = useAuth()
+
+  return useQuery({
+    queryKey: [...pololetiKeys.all, 'results', user?.email ?? user?.id, pololeti],
+    queryFn: ({ signal }) => {
+      if (pololeti === undefined) throw new Error('Chybí pololetí.')
+      return resultsRequest<SemesterResults>(`/pololeti/results?pololeti=${pololeti}`, { signal })
+    },
+    enabled: isAuthenticated && pololeti !== undefined,
+    refetchOnMount: 'always',
+  })
+}
+
+export function useTeacherAwards(teacherId: number) {
+  const { user, isAuthenticated } = useAuth()
+
+  return useQuery({
+    queryKey: [...pololetiKeys.all, 'awards', user?.email ?? user?.id, teacherId],
+    queryFn: ({ signal }) =>
+      resultsRequest<TeacherAward[]>(`/pololeti/teachers/${teacherId}/awards`, { signal }),
+    enabled: isAuthenticated,
+    refetchOnMount: 'always',
+  })
+}
+
+export function useCloseSemester() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (pololeti: number) =>
+      resultsRequest<CloseSemesterResponse>('/pololeti/close', {
+        method: 'POST',
+        body: JSON.stringify({ pololeti }),
+      }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: pololetiKeys.all }),
   })
 }

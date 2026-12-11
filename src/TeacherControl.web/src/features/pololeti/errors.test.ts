@@ -15,6 +15,13 @@ describe('getPololetiErrorMessage', () => {
     )
   })
 
+  it('vysvětlí zakázané a opakované uzavření pololetí', () => {
+    expect(getPololetiErrorMessage(new ApiError(403), 'x')).toBe('K této akci nemáš oprávnění.')
+    expect(getPololetiErrorMessage(new ApiError(409), 'x', true)).toBe(
+      'Toto pololetí již bylo uzavřeno.',
+    )
+  })
+
   it('u ostatních chyb vrátí náhradní text', () => {
     expect(getPololetiErrorMessage(new ApiError(404), 'náhrada')).toBe('náhrada')
     expect(getPololetiErrorMessage(new Error('boom'), 'náhrada')).toBe('náhrada')

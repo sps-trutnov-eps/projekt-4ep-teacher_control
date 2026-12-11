@@ -1,6 +1,7 @@
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { MockAuthProvider } from '@/shared/auth'
 import { theme } from '@/shared/theme'
@@ -83,7 +84,9 @@ function renderPage() {
     <MantineProvider theme={theme}>
       <QueryClientProvider client={queryClient}>
         <MockAuthProvider>
-          <PololetiPage />
+          <MemoryRouter>
+            <PololetiPage />
+          </MemoryRouter>
         </MockAuthProvider>
       </QueryClientProvider>
     </MantineProvider>,

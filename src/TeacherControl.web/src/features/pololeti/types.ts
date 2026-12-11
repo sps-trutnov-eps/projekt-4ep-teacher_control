@@ -56,3 +56,41 @@ export interface PololetiOverview {
   pololetiText: string
   categories: CategoryOverviewItem[]
 }
+
+// Dočasné DTO pro D4.3: endpointy ještě nejsou v OpenAPI.
+export interface Semester {
+  pololeti: number
+  pololetiText: string
+  isClosed: boolean
+}
+
+export interface RankingEntry {
+  teacherId: number
+  name: string
+  photoUrl: string | null
+  votes: number
+  rank: number
+}
+
+export interface CategoryResult {
+  teacherTitleId: number
+  title: string
+  ranking: RankingEntry[]
+  winnerTeacherIds: number[]
+}
+
+export interface SemesterResults extends Semester {
+  categories: CategoryResult[]
+}
+
+export interface TeacherAward {
+  teacherTitleId: number
+  title: string
+  pololeti: number
+  pololetiText: string
+}
+
+export interface CloseSemesterResponse {
+  closedPololeti: number
+  currentPololeti: number
+}
