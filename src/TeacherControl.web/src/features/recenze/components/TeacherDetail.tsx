@@ -1,26 +1,25 @@
 import { Alert, Avatar, Button, Group, Skeleton, Stack, Text } from '@mantine/core'
 import { useAuth } from '@/shared/auth'
-import { useReviewTeacher, useDeleteReview } from '../api'
+import { useReviewTeacher } from '../api'
 import classes from '../Recenze.module.css'
-import { formatRating, formatReviewCount, formatTeacherName } from '../format'
+import { formatRating, formatReviewCount } from '../format'
 import { BRAND } from '../theme'
-import type { ReviewTeacherDetail, Review } from '../types'
-import { IconArrowLeft, IconPencil, IconTrash } from './icons'
+import type { Review, ReviewTeacherDetail } from '../types'
+import { IconArrowLeft, IconPencil } from './icons'
+import { ReactionButtons } from './ReactionButtons'
 import { ReviewList } from './ReviewList'
-import { TeacherReactionButtons } from './TeacherReactionButtons'
 import { StarRating } from './StarRating'
 
 interface TeacherDetailProps {
   teacherId: number
   onBack: () => void
   onWrite: () => void
-  onEdit?: (review: Review) => void
+  onEdit: (review: Review) => void
 }
 
-/** Teacher profile, reactions, and reviews. */
+/** Pravá část stránky: profil učitele, Like/Dislike a recenze. */
 export function TeacherDetail({ teacherId, onBack, onWrite, onEdit }: TeacherDetailProps) {
   const { data: teacher, isPending, isError } = useReviewTeacher(teacherId)
-  const myReview = teacher?.reviews.find((r) => r.isMine)
 
   return (
     <Stack gap="md">
@@ -35,29 +34,11 @@ export function TeacherDetail({ teacherId, onBack, onWrite, onEdit }: TeacherDet
       ) : (
         <>
           <ProfileCard teacher={teacher} />
-          <section className={classes.panel} aria-label="Popis učitele">
-            <h2 className={classes.sectionTitle}>O učiteli</h2>
-            {teacher.nickname ? (
-              <Text fw={600} mt="sm">
-                {teacher.nickname}
-              </Text>
-            ) : null}
-            <Text className={classes.reviewText} mt="sm">
-              {teacher.description}
-            </Text>
-            <Text className={classes.muted} mt="sm">
-              Nálada: {formatRating(teacher.mood)}
-            </Text>
-            <TeacherReactionButtons teacher={teacher} />
-          </section>
-
-          {myReview ? (
-            <MyReviewSection review={myReview} onEdit={onEdit} />
-          ) : (
-            <WriteReviewAction onWrite={onWrite} />
-          )}
-
-          <ReviewList key={teacher.id} teacherId={teacher.id} total={teacher.reviewCount} />
+          <WriteReviewAction
+            hasOwnReview={teacher.reviews.some((review) => review.isMine)}
+            onWrite={onWrite}
+          />
+          <ReviewList key={teacher.id} reviews={teacher.reviews} onEdit={onEdit} />
         </>
       )}
     </Stack>
@@ -74,8 +55,6 @@ export function BackButton({ onClick, label }: { onClick: () => void; label: str
 }
 
 function ProfileCard({ teacher }: { teacher: ReviewTeacherDetail }) {
-  const name = formatTeacherName(teacher)
-
   return (
     <section className={classes.panel} aria-label="Profil učitele">
       <Stack gap="lg">
@@ -97,7 +76,8 @@ function ProfileCard({ teacher }: { teacher: ReviewTeacherDetail }) {
             hiddenFrom="xs"
           />
           <Stack gap={8} miw={0}>
-            <h2 className={classes.profileName}>{name}</h2>
+            <h2 className={classes.profileName}>{teacher.name}</h2>
+            {teacher.nickname ? <Text className={classes.muted}>„{teacher.nickname}“</Text> : null}
             {teacher.averageRating !== null ? (
               <Group gap="sm" align="center">
                 <StarRating value={teacher.averageRating} size="lg" />
@@ -105,72 +85,33 @@ function ProfileCard({ teacher }: { teacher: ReviewTeacherDetail }) {
                 <Text className={classes.muted}>({formatReviewCount(teacher.reviewCount)})</Text>
               </Group>
             ) : (
-              <Text className={classes.muted}>Zatím bez recenzí</Text>
+              <Text className={classes.muted}>Zatím bez hodnocení</Text>
             )}
           </Stack>
         </Group>
-      </Stack>
-    </section>
-  )
-}
 
-interface MyReviewSectionProps {
-  review: Review
-  onEdit?: (review: Review) => void
-}
+        {teacher.description ? <Text>{teacher.description}</Text> : null}
 
-function MyReviewSection({ review, onEdit }: MyReviewSectionProps) {
-  const deleteReview = useDeleteReview(review.id)
-
-  const handleDelete = async () => {
-    if (!confirm('Opravdu smazat recenzi?')) return
-    try {
-      await deleteReview.mutateAsync()
-    } catch (error) {
-      console.error(error)
-    }
-  }
-
-  return (
-    <section className={classes.panel}>
-      <Stack gap="md">
-        <Stack gap={4}>
-          <Text fw={600}>Tvoje recenze</Text>
-          <Group gap="sm">
-            <StarRating value={review.rating} size="sm" />
-          </Group>
-        </Stack>
-
-        <p className={classes.reviewText}>{review.content}</p>
-
-        <Group gap="sm" justify="flex-end">
-          <Button
-            variant="default"
-            leftSection={<IconPencil size={16} />}
-            onClick={() => onEdit?.(review)}
-          >
-            Upravit
-          </Button>
-          <Button
-            color="red"
-            variant="light"
-            leftSection={<IconTrash size={16} />}
-            onClick={handleDelete}
-            loading={deleteReview.isPending}
-          >
-            Smazat
-          </Button>
+        <Group justify="flex-end">
+          <ReactionButtons teacher={teacher} />
         </Group>
       </Stack>
     </section>
   )
 }
 
-function WriteReviewAction({ onWrite }: { onWrite: () => void }) {
+interface WriteReviewActionProps {
+  hasOwnReview: boolean
+  onWrite: () => void
+}
+
+function WriteReviewAction({ hasOwnReview, onWrite }: WriteReviewActionProps) {
   const { hasRole } = useAuth()
 
   // Recenze píšou studenti — oprávnění podle role, ne podle jména.
-  const canWrite = hasRole('student')
+  const isStudent = hasRole('student')
+  // Backend povolí jednu textovou recenzi na učitele; další jde až po smazání.
+  const canWrite = isStudent && !hasOwnReview
 
   return (
     <Stack gap={8}>
@@ -185,11 +126,15 @@ function WriteReviewAction({ onWrite }: { onWrite: () => void }) {
       >
         Napsat recenzi
       </Button>
-      {canWrite ? null : (
+      {!isStudent ? (
         <Text className={classes.muted} ta="center">
           Recenze můžou psát jen studenti. Ve vývoji si uživatele přepneš vpravo nahoře.
         </Text>
-      )}
+      ) : hasOwnReview ? (
+        <Text className={classes.muted} ta="center">
+          Tomuhle učiteli už jsi recenzi napsal(a). Můžeš ji upravit nebo smazat níže.
+        </Text>
+      ) : null}
     </Stack>
   )
 }
@@ -198,8 +143,8 @@ function DetailSkeleton() {
   return (
     <Stack gap="md" aria-label="Načítám profil učitele">
       <Skeleton height={260} radius={12} />
-      <Skeleton height={220} radius={12} />
       <Skeleton height={50} radius={8} />
+      <Skeleton height={220} radius={12} />
     </Stack>
   )
 }

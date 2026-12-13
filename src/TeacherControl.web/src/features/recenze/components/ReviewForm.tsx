@@ -1,10 +1,9 @@
-import { Alert, Button, Group, Rating, Stack, Text, Textarea } from '@mantine/core'
+import { Alert, Button, Stack, Text, Textarea } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, Controller } from 'react-hook-form'
-import { useCreateReview, useReviewTeacher, useUpdateReview, useDeleteReview } from '../api'
+import { useForm, useWatch } from 'react-hook-form'
+import { RecenzeApiError, useCreateReview, useReviewTeacher, useUpdateReview } from '../api'
 import classes from '../Recenze.module.css'
-import { formatTeacherName } from '../format'
 import {
   REVIEW_TEXT_MAX,
   reviewFormDefaults,
@@ -12,110 +11,93 @@ import {
   type ReviewFormValues,
 } from '../schema'
 import { BRAND } from '../theme'
-import { BackButton } from './TeacherDetail'
 import type { Review } from '../types'
+import { BackButton } from './TeacherDetail'
 
 interface ReviewFormProps {
   teacherId: number
+  /** Kdy≈æ je vyplnƒõn√°, formul√°≈ô recenzi upravuje, jinak vytv√°≈ô√≠ novou. */
+  review?: Review
   onBack: () => void
   onSubmitted: () => void
 }
 
-export function ReviewForm({ teacherId, onBack, onSubmitted }: ReviewFormProps) {
+function errorMessage(error: Error | null) {
+  if (!(error instanceof RecenzeApiError))
+    return 'Recenzi se nepoda≈ôilo odeslat. Zkus to pros√≠m znovu.'
+  if (error.status === 409) return 'Tomuhle uƒçiteli u≈æ jsi recenzi napsal(a). Uprav ji v profilu.'
+  if (error.status === 403) return 'Ciz√≠ recenzi upravovat nem≈Ø≈æe≈°.'
+  if (error.status === 401) return 'Pro psan√≠ recenz√≠ se mus√≠≈° p≈ôihl√°sit.'
+  return 'Recenzi se nepoda≈ôilo odeslat. Zkus to pros√≠m znovu.'
+}
+
+export function ReviewForm({ teacherId, review, onBack, onSubmitted }: ReviewFormProps) {
   const { data: teacher } = useReviewTeacher(teacherId)
   const createReview = useCreateReview(teacherId)
+  const updateReview = useUpdateReview()
+  const mutation = review ? updateReview : createReview
 
   const {
     control,
     handleSubmit,
-    watch,
+    register,
     formState: { errors },
   } = useForm<ReviewFormValues>({
     resolver: zodResolver(reviewFormSchema),
-    defaultValues: reviewFormDefaults,
+    defaultValues: review ? { content: review.content } : reviewFormDefaults,
   })
 
-  const textLength = watch('content').length
+  const textLength = useWatch({ control, name: 'content' }).length
 
   const onSubmit = handleSubmit(async (values) => {
-    try {
+    if (review) {
+      await updateReview.mutateAsync({ reviewId: review.id, values })
+    } else {
       await createReview.mutateAsync(values)
-      notifications.show({ color: BRAND.success, message: 'Recenze byla odesl·na. DÌky!' })
-      onSubmitted()
-    } catch (error) {
-      console.error(error)
     }
+    notifications.show({
+      color: BRAND.success,
+      message: review ? 'Recenze byla upravena.' : 'Recenze byla odesl√°na. D√≠ky!',
+    })
+    onSubmitted()
   })
 
   return (
     <Stack gap="md">
-      <BackButton onClick={onBack} label="ZpÏt na profil uËitele" />
+      <BackButton onClick={onBack} label="Zpƒõt na profil uƒçitele" />
 
       <div>
-        <h2 className={classes.title}>Napsat recenzi</h2>
-        {teacher ? <p className={classes.subtitle}>{formatTeacherName(teacher)}</p> : null}
+        <h2 className={classes.title}>{review ? 'Upravit recenzi' : 'Napsat recenzi'}</h2>
+        {teacher ? <p className={classes.subtitle}>{teacher.name}</p> : null}
       </div>
 
       <form onSubmit={onSubmit} noValidate className={classes.panel}>
         <Stack gap="lg">
           <Stack gap={6}>
-            <Text fw={600}>HodnocenÌ</Text>
-            <Controller
-              name="rating"
-              control={control}
-              render={({ field }) => (
-                <Group gap="sm">
-                  <Rating
-                    {...field}
-                    size="xl"
-                    color={BRAND.star}
-                    onChange={(value) => field.onChange(value)}
-                  />
-                  {field.value > 0 ? (
-                    <Text c="dimmed">{field.value}/5 hvÏzdiËek</Text>
-                  ) : null}
-                </Group>
-              )}
+            <Textarea
+              label="Va≈°e recenze"
+              description="Recenze je anonymn√≠, ostatn√≠ studenti tvoje jm√©no neuvid√≠."
+              placeholder="Napi≈°te sv≈Øj n√°zor na uƒçitele‚Ä¶"
+              size="md"
+              autosize
+              minRows={5}
+              maxRows={12}
+              classNames={{ input: classes.formInput, label: classes.formLabel }}
+              error={errors.content?.message}
+              {...register('content')}
             />
-            {errors.rating ? (
-              <Text c="red" size="sm">
-                {errors.rating.message}
-              </Text>
-            ) : null}
+            <Text
+              className={classes.counter}
+              data-over={textLength > REVIEW_TEXT_MAX || undefined}
+              aria-live="polite"
+            >
+              {textLength}/{REVIEW_TEXT_MAX}
+            </Text>
           </Stack>
 
-          <Stack gap={6}>
-            <Controller
-              name="content"
-              control={control}
-              render={({ field }) => (
-                <>
-                  <Textarea
-                    label="Text recenze"
-                    placeholder="Napiöte sv˘j n·zor na uËiteleÖ"
-                    size="md"
-                    autosize
-                    minRows={5}
-                    maxRows={12}
-                    classNames={{ input: classes.formInput, label: classes.formLabel }}
-                    error={errors.content?.message}
-                    {...field}
-                  />
-                  <Text
-                    className={classes.counter}
-                    data-over={textLength > REVIEW_TEXT_MAX || undefined}
-                    aria-live="polite"
-                  >
-                    {textLength}/{REVIEW_TEXT_MAX}
-                  </Text>
-                </>
-              )}
-            />
-          </Stack>
-
-          {createReview.isError ? (
+          {mutation.isError ? (
             <Alert color="red" title="Chyba">
-              Recenzi se nepoda¯ilo odeslat. Zkus to prosÌm znovu.
+              {errorMessage(mutation.error)}
             </Alert>
           ) : null}
 
@@ -125,157 +107,10 @@ export function ReviewForm({ teacherId, onBack, onSubmitted }: ReviewFormProps) 
             size="lg"
             radius="md"
             fullWidth
-            loading={createReview.isPending}
+            loading={mutation.isPending}
           >
-            Odeslat recenzi
+            {review ? 'Ulo≈æit zmƒõny' : 'Odeslat recenzi'}
           </Button>
-        </Stack>
-      </form>
-    </Stack>
-  )
-}
-
-interface ReviewEditProps {
-  review: Review
-  teacherId: number
-  onBack: () => void
-  onUpdated: () => void
-}
-
-export function ReviewEdit({ review, teacherId, onBack, onUpdated }: ReviewEditProps) {
-  const { data: teacher } = useReviewTeacher(teacherId)
-  const updateReview = useUpdateReview(review.id)
-  const deleteReview = useDeleteReview(review.id)
-
-  const {
-    control,
-    handleSubmit,
-    watch,
-    formState: { errors },
-  } = useForm<ReviewFormValues>({
-    resolver: zodResolver(reviewFormSchema),
-    defaultValues: { rating: review.rating, content: review.content },
-  })
-
-  const textLength = watch('content').length
-
-  const onSubmit = handleSubmit(async (values) => {
-    try {
-      await updateReview.mutateAsync(values)
-      notifications.show({ color: BRAND.success, message: 'Recenze byla upravena. DÌky!' })
-      onUpdated()
-    } catch (error) {
-      console.error(error)
-    }
-  })
-
-  const handleDelete = async () => {
-    if (!confirm('Opravdu smazat recenzi?')) return
-
-    try {
-      await deleteReview.mutateAsync()
-      notifications.show({ color: BRAND.success, message: 'Recenze byla smaz·na.' })
-      onUpdated()
-    } catch (error) {
-      console.error(error)
-    }
-  }
-
-  return (
-    <Stack gap="md">
-      <BackButton onClick={onBack} label="ZpÏt na profil uËitele" />
-
-      <div>
-        <h2 className={classes.title}>Upravit recenzi</h2>
-        {teacher ? <p className={classes.subtitle}>{formatTeacherName(teacher)}</p> : null}
-      </div>
-
-      <form onSubmit={onSubmit} noValidate className={classes.panel}>
-        <Stack gap="lg">
-          <Stack gap={6}>
-            <Text fw={600}>HodnocenÌ</Text>
-            <Controller
-              name="rating"
-              control={control}
-              render={({ field }) => (
-                <Group gap="sm">
-                  <Rating
-                    {...field}
-                    size="xl"
-                    color={BRAND.star}
-                    onChange={(value) => field.onChange(value)}
-                  />
-                  {field.value > 0 ? (
-                    <Text c="dimmed">{field.value}/5 hvÏzdiËek</Text>
-                  ) : null}
-                </Group>
-              )}
-            />
-            {errors.rating ? (
-              <Text c="red" size="sm">
-                {errors.rating.message}
-              </Text>
-            ) : null}
-          </Stack>
-
-          <Stack gap={6}>
-            <Controller
-              name="content"
-              control={control}
-              render={({ field }) => (
-                <>
-                  <Textarea
-                    label="Text recenze"
-                    placeholder="Napiöte sv˘j n·zor na uËiteleÖ"
-                    size="md"
-                    autosize
-                    minRows={5}
-                    maxRows={12}
-                    classNames={{ input: classes.formInput, label: classes.formLabel }}
-                    error={errors.content?.message}
-                    {...field}
-                  />
-                  <Text
-                    className={classes.counter}
-                    data-over={textLength > REVIEW_TEXT_MAX || undefined}
-                    aria-live="polite"
-                  >
-                    {textLength}/{REVIEW_TEXT_MAX}
-                  </Text>
-                </>
-              )}
-            />
-          </Stack>
-
-          {updateReview.isError || deleteReview.isError ? (
-            <Alert color="red" title="Chyba">
-              Operaci se nepoda¯ilo provÈst. Zkus to prosÌm znovu.
-            </Alert>
-          ) : null}
-
-          <Group gap="sm">
-            <Button
-              type="submit"
-              color={BRAND.primary}
-              size="lg"
-              radius="md"
-              flex={1}
-              loading={updateReview.isPending}
-            >
-              Uloûit ˙pravy
-            </Button>
-            <Button
-              type="button"
-              color="red"
-              variant="light"
-              size="lg"
-              radius="md"
-              onClick={handleDelete}
-              loading={deleteReview.isPending}
-            >
-              Smazat
-            </Button>
-          </Group>
         </Stack>
       </form>
     </Stack>

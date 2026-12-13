@@ -28,7 +28,7 @@ export function ReportDialog({ reviewId, opened, onClose }: ReportDialogProps) {
   const onSubmit = handleSubmit(async (values) => {
     try {
       await reportReview.mutateAsync(values)
-      notifications.show({ color: BRAND.success, message: 'Recenze byla nahl·öena.' })
+      notifications.show({ color: BRAND.success, message: 'Recenze byla nahl√°≈°ena.' })
       reset()
       onClose()
     } catch (error) {
@@ -37,18 +37,12 @@ export function ReportDialog({ reviewId, opened, onClose }: ReportDialogProps) {
   })
 
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title="Nahl·sit recenzi"
-      centered
-      radius="md"
-    >
+    <Modal opened={opened} onClose={onClose} title="Nahl√°sit recenzi" centered radius="md">
       <form onSubmit={onSubmit} noValidate>
         <Stack gap="md">
           <Textarea
-            label="D˘vod hl·öenÌ"
-            placeholder="VysvÏtli, proË hlaöujeö tuto recenziÖ"
+            label="D≈Øvod hl√°≈°en√≠"
+            placeholder="Vysvƒõtli, proƒç hla≈°uje≈° tuto recenzi‚Ä¶"
             size="md"
             autosize
             minRows={4}
@@ -59,17 +53,12 @@ export function ReportDialog({ reviewId, opened, onClose }: ReportDialogProps) {
 
           {reportReview.isError ? (
             <Alert color="red" title="Chyba">
-              Hl·öenÌ se nepoda¯ilo odeslat. Zkus to prosÌm znovu.
+              Hl√°≈°en√≠ se nepoda≈ôilo odeslat. Zkus to pros√≠m znovu.
             </Alert>
           ) : null}
 
-          <Button
-            type="submit"
-            color={BRAND.primary}
-            fullWidth
-            loading={reportReview.isPending}
-          >
-            Nahl·sit
+          <Button type="submit" color={BRAND.primary} fullWidth loading={reportReview.isPending}>
+            Nahl√°sit
           </Button>
         </Stack>
       </form>

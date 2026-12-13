@@ -8,41 +8,42 @@ import type { Report } from './types'
 type ReportFilter = 'active' | 'hidden'
 
 /**
- * Stránka pro správce (admin) - zobrazení nahlášenıch recenzí.
- * Pøístup mají jen uivatelé s rolí 'admin'.
+ * StrÃ¡nka pro sprÃ¡vce (admin) - zobrazenÃ­ nahlÃ¡Å¡enÃ½ch recenzÃ­.
+ * PÅ™Ã­stup majÃ­ jen uÅ¾ivatelÃ© s rolÃ­ 'admin'.
  */
 export function ReportsPage() {
   const { hasRole } = useAuth()
   const reportsQuery = useReports()
   const [filter, setFilter] = useState<ReportFilter>('active')
 
-  // Kontrola oprávnìní
+  // Kontrola oprÃ¡vnÄ›nÃ­
   if (!hasRole('admin')) {
     return (
       <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <Alert color="red" title="Pøístup zamítnut">
-          Na tuto stránku nemáš oprávnìní. Stránka je urèena jen pro správce.
+        <Alert color="red" title="PÅ™Ã­stup zamÃ­tnut">
+          Na tuto strÃ¡nku nemÃ¡Å¡ oprÃ¡vnÄ›nÃ­. StrÃ¡nka je urÄena jen pro sprÃ¡vce.
         </Alert>
       </div>
     )
   }
 
   const reports = reportsQuery.data ?? []
-  const filtered = filter === 'active' ? reports.filter((r) => !r.isHidden) : reports.filter((r) => r.isHidden)
+  const filtered =
+    filter === 'active' ? reports.filter((r) => !r.isHidden) : reports.filter((r) => r.isHidden)
 
   return (
     <div style={{ padding: '2rem' }}>
       <Stack gap="lg">
         <div>
-          <h1 className={classes.title}>Nahlášené recenze</h1>
+          <h1 className={classes.title}>NahlÃ¡Å¡enÃ© recenze</h1>
           <p className={classes.subtitle}>
-            Zde vidíš recenze nahlášené studenty. Mùeš je skrıt, ponechat nebo zobrazit.
+            Zde vidÃ­Å¡ recenze nahlÃ¡Å¡enÃ© studenty. MÅ¯Å¾eÅ¡ je skrÃ½t, ponechat nebo zobrazit.
           </p>
         </div>
 
         <Group>
           <Checkbox
-            label="Skryté"
+            label="SkrytÃ©"
             checked={filter === 'hidden'}
             onChange={() => setFilter(filter === 'hidden' ? 'active' : 'hidden')}
           />
@@ -55,11 +56,11 @@ export function ReportsPage() {
           </Stack>
         ) : reportsQuery.isError ? (
           <Alert color="red" title="Chyba">
-            Nahlášení se nepodaøilo naèíst. Zkus to prosím znovu.
+            NahlÃ¡Å¡enÃ­ se nepodaÅ™ilo naÄÃ­st. Zkus to prosÃ­m znovu.
           </Alert>
         ) : filtered.length === 0 ? (
           <Text className={classes.muted}>
-            {filter === 'active' ? 'Zatím ádné nahlášení.' : 'Zatím ádné skryté nahlášení.'}
+            {filter === 'active' ? 'ZatÃ­m Å¾Ã¡dnÃ© nahlÃ¡Å¡enÃ­.' : 'ZatÃ­m Å¾Ã¡dnÃ© skrytÃ© nahlÃ¡Å¡enÃ­.'}
           </Text>
         ) : (
           <Stack gap="md">
@@ -90,12 +91,12 @@ function ReportItem({ report }: { report: Report }) {
       <Stack gap="md">
         <Group justify="space-between" align="flex-start">
           <Stack gap={4} style={{ flex: 1 }}>
-            <Text fw={600}>Recenze nahlášena {report.authorName}</Text>
+            <Text fw={600}>Recenze nahlÃ¡Å¡ena {report.authorName}</Text>
             <Text size="sm" c="dimmed">
               Email: {report.authorEmail}
             </Text>
             <Text size="sm" fw={500} mt="sm">
-              Dùvod hlášení:
+              DÅ¯vod hlÃ¡Å¡enÃ­:
             </Text>
             <Text size="sm">{report.reason}</Text>
           </Stack>
@@ -103,15 +104,9 @@ function ReportItem({ report }: { report: Report }) {
 
         <Stack gap={8} style={{ borderTop: '1px solid #D9E3F0', paddingTop: '1rem' }}>
           <Text size="sm" fw={600}>
-            Nahlášená recenze:
+            NahlÃ¡Å¡enÃ¡ recenze:
           </Text>
           <div style={{ backgroundColor: '#F4F7FB', padding: '0.75rem', borderRadius: '8px' }}>
-            <Text size="sm" fw={500}>
-              {report.review.authorName || 'Anonymní ák'}
-            </Text>
-            <Text size="sm" c="dimmed">
-              Hodnocení: {report.review.rating}/5
-            </Text>
             <Text size="sm" mt="sm">
               {report.review.content}
             </Text>
@@ -121,29 +116,17 @@ function ReportItem({ report }: { report: Report }) {
         <Group gap="sm" justify="flex-end">
           {report.isHidden ? (
             <>
-              <Button
-                variant="default"
-                onClick={handleUnhide}
-                loading={unhideReport.isPending}
-              >
+              <Button variant="default" onClick={handleUnhide} loading={unhideReport.isPending}>
                 Zobrazit
               </Button>
             </>
           ) : (
             <>
-              <Button
-                variant="default"
-                onClick={handleHide}
-                loading={hideReport.isPending}
-              >
+              <Button variant="default" onClick={handleHide} loading={hideReport.isPending}>
                 Ponechat
               </Button>
-              <Button
-                color="red"
-                onClick={handleHide}
-                loading={hideReport.isPending}
-              >
-                Skrıt
+              <Button color="red" onClick={handleHide} loading={hideReport.isPending}>
+                SkrÃ½t
               </Button>
             </>
           )}
