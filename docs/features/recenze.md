@@ -63,6 +63,8 @@ vidět nic.
   hodnocení s tlačítky Upravit a Smazat, recenze s „Anonymní žák“ a štítkem „Tvoje recenze“,
   tlačítko a okno Nahlásit a stránka správce Nahlášené recenze se jménem autora a tlačítky
   Skrýt, Ponechat a Zobrazit. Návrh dodržuje `docs/design/design_rules.md` a je i pro mobil.
+- **Návrh:** [`docs/design/recenze-d4.md`](../design/recenze-d4.md) (12 obrazovek, desktop i mobil);
+  Canva – mobil: https://canva.link/ydftf6onn3kydjd, desktop: _doplnit odkaz_
 - **Hotovo, když:**
   - Návrh všech uvedených obrazovek je hotový v Canvě a odkaz na něj je v tomto souboru.
   - Sekce Recenze v profilu učitele, okno Nahlásit a stránka Nahlášené recenze na nasazené

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Recenze D4 – návrh</title>
+<style>
+:root{
+  --blue:#1655A3;--blue-h:#144A8F;--blue-a:#173B70;--dark:#173B70;--light:#EAF2FF;--white:#fff;--bg:#F4F7FB;
+  --text:#000;--muted:#64748B;--border:#D9E3F0;--green:#15803D;--red:#DC2626;--red-h:#B91C1C;--gold:#D99A17;--star:#CBD5E1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;color:var(--text);background:#cfd6e0;padding:32px;font-size:16px}
+.frame-title{font:600 20px Inter;color:#173B70;margin:40px 0 12px}
+.frame-title small{font-weight:400;color:#64748B;font-size:14px;margin-left:8px}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.frame{background:var(--bg);border-radius:8px;overflow:hidden;box-shadow:0 4px 24px rgba(23,59,112,.15);position:relative}
+.desk{width:1280px}.mob{width:375px}
+/* app shell */
+.hdr{height:56px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.logo{font:700 18px Inter;color:var(--dark)}
+.user{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500}
+.av{width:28px;height:28px;border-radius:50%;background:var(--light);color:var(--blue);display:grid;place-items:center;font-weight:600;font-size:13px}
+.burger{width:20px;height:14px;border-top:2px solid #000;border-bottom:2px solid #000;position:relative;margin-right:12px}
+.burger:after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid #000}
+.shell{display:flex}
+.nav{width:220px;background:#fff;border-right:1px solid var(--border);padding:8px;min-height:100%}
+.nav a{display:block;padding:8px 12px;font-size:14px;color:#000;text-decoration:none;border-radius:4px}
+.nav a.on{background:var(--light);color:var(--blue);font-weight:600}
+.main{flex:1;padding:24px 32px}
+.mob .main{padding:16px}
+/* text */
+h1{font:700 28px Inter;color:var(--dark)}h2{font:700 24px Inter;color:var(--dark)}h3{font:600 20px Inter;color:var(--dark)}
+.muted{color:var(--muted);font-size:14px}
+.stack{display:flex;flex-direction:column;gap:16px}.stack24{display:flex;flex-direction:column;gap:24px}
+.hgroup{display:flex;gap:16px;align-items:center}
+.big-av{width:84px;height:84px;border-radius:50%;background:var(--light);color:var(--blue);display:grid;place-items:center;font:700 28px Inter}
+.mob .big-av{width:56px;height:56px;font-size:20px}.mob h1{font-size:24px}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px}
+.mob .card{padding:16px}
+.inner{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px}
+.hl{background:var(--light);border-color:#A9C6F1}
+/* stars */
+.stars{display:inline-flex;gap:4px;vertical-align:middle}
+.st{width:20px;height:20px;display:inline-block}
+.st svg{width:100%;height:100%}
+.st.lg{width:32px;height:32px}
+.mob .st.lg{width:40px;height:40px}
+.st.on svg{fill:var(--gold)}.st.off svg{fill:var(--star)}
+.st.hov svg{fill:#E8B54A}
+.focus{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:8px;font:600 16px Inter;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.mob .btn{min-height:44px}
+.pri{background:var(--blue);color:#fff}.pri.hv{background:var(--blue-h)}.pri.a{background:var(--blue-a);transform:translateY(1px)}
+.sec{background:#fff;color:var(--blue);border-color:var(--blue)}.sec.hv{background:var(--light)}.sec.a{background:#D3E3FA}
+.del{background:var(--red);color:#fff}.del.hv{background:var(--red-h)}
+.sub{background:transparent;color:var(--muted);border-color:transparent;padding:0 10px;font-size:14px;min-height:36px}
+.sub.hv{background:var(--bg);color:var(--red)}
+.btn.f{outline:2px solid var(--blue);outline-offset:2px}
+.btn.dis{opacity:.5;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.full{width:100%}
+/* inputs */
+label.l{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.req{color:var(--red)}
+.ta{width:100%;min-height:112px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px;font:16px Inter;color:#000}
+.ta.ph{color:#94A3B8}
+.ta.fo{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,85,163,.15)}
+.ta.err{border-color:var(--red)}
+.err-t{color:var(--red);font-size:14px;margin-top:8px}
+.cnt{font-size:14px;color:var(--muted);text-align:right;margin-top:4px}
+/* review */
+.rv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}
+.anon{width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:grid;place-items:center;color:var(--muted)}
+.anon svg{width:16px;height:16px}
+.badge{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:999px;font:600 12px Inter;letter-spacing:.02em}
+.b-mine{background:var(--light);color:var(--blue)}
+.b-hidden{background:#FEE2E2;color:#991B1B}
+.b-count{background:#FEF3C7;color:#92400E}
+.b-ok{background:#DCFCE7;color:#166534}
+.meta{font-size:14px;color:var(--muted)}
+.rv-text{margin-top:12px;line-height:1.5}
+.rv-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap}
+.reported{font-size:14px;color:var(--green);display:inline-flex;gap:6px;align-items:center}
+.admin-info{margin-top:12px;background:var(--bg);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+.admin-info b{font-weight:600}
+.reason{margin-top:12px;border-left:3px solid var(--gold);background:#FFFBEB;padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px}
+.reason+.reason{margin-top:8px}
+/* summary */
+.summary{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.avg{font:700 40px Inter;color:var(--dark);line-height:1}
+/* alerts */
+.alert{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;font-size:14px}
+.alert b{display:block;font-size:16px;margin-bottom:2px}
+.a-ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#14532D}
+.a-err{background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D}
+.a-info{background:var(--light);border:1px solid #A9C6F1;color:#0F2A52}
+.ico{width:20px;height:20px;flex:none}
+.toast{position:absolute;right:24px;bottom:24px;width:340px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--green);border-radius:8px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:14px}
+.mob .toast{left:16px;right:16px;width:auto;bottom:16px}
+.toast b{display:block;font-size:16px;color:#14532D}
+/* modal */
+.overlay{position:absolute;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:12px;padding:24px;width:min(480px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.mob .modal{padding:20px}
+.m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.x{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:22px}
+.quote{background:var(--bg);border-radius:8px;padding:12px;font-size:14px;color:var(--muted);margin-bottom:16px;font-style:italic}
+.radio{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.radio div{display:flex;gap:10px;align-items:center;font-size:16px;padding:6px 0}
+.rb{width:18px;height:18px;border-radius:50%;border:1px solid var(--border);background:#fff}
+.rb.on{border:5px solid var(--blue)}
+.m-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+.mob .m-foot{flex-direction:column-reverse}.mob .m-foot .btn{width:100%}
+/* tabs / filter */
+.seg{display:inline-flex;background:#fff;border:1px solid var(--border);border-radius:8px;padding:4px;gap:4px}
+.seg span{padding:8px 16px;border-radius:6px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg span.on{background:var(--blue);color:#fff}
+.seg .n{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--light);color:var(--blue);font-size:12px}
+.seg .on .n{background:rgba(255,255,255,.25);color:#fff}
+.mob .seg{display:flex}.mob .seg span{flex:1;text-align:center;padding:10px 8px}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.teacher-link{color:var(--blue);font-weight:600;text-decoration:none}
+.divider{border-top:1px solid var(--border)}
+/* states sheet */
+.sheet{background:#fff;padding:32px;width:1280px;border-radius:8px}
+.grid{display:grid;grid-template-columns:200px repeat(5,1fr);gap:16px 24px;align-items:center}
+.grid .hd{font:600 14px Inter;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.lab{font-weight:600}
+.cap{font-size:12px;color:var(--muted);margin-top:6px}
+.noaccess{text-align:center;padding:48px 24px}
+.noaccess .lock{width:56px;height:56px;border-radius:50%;background:#FEF2F2;display:grid;place-items:center;margin:0 auto 16px;color:var(--red)}
+.login-card{width:400px;margin:40px auto}
+</style>
+</head>
+<body>
+<svg style="display:none"><symbol id="s" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+<symbol id="u" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 21V4m0 0h11l-2 4 2 4H5"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#15803D"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="er" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#DC2626"/><path d="M12 7v6m0 3.5v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="in" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1655A3"/><path d="M12 11v6m0-10v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<div id="root"></div>
+<script>
+const S=(n,cls='',lg=false)=>{let h='<span class="stars">';for(let i=1;i<=5;i++)h+=`<span class="st ${lg?'lg':''} ${i<=n?'on':'off'} ${typeof cls==='function'?cls(i):''}"><svg><use href="#s"/></svg></span>`;return h+'</span>'};
+const ic=(id,c='ico')=>`<svg class="${c}"><use href="#${id}"/></svg>`;
+const NAV=(active,admin)=>['Domů','Bingo','Hodnocení','Recenze','Abstence','Pololetní hlasování',...(admin?['Nahlášené recenze']:[]),'Můj profil'].map(x=>`<a class="${x===active?'on':''}">${x}</a>`).join('');
+function shell(mob,body,{user='Jan Novák',active='Recenze',admin=false,overlay=''}={}){
+  const hdr=`<div class="hdr"><div style="display:flex;align-items:center">${mob?'<div class="burger"></div>':''}<span class="logo">Teacher Control</span></div><div class="user"><span class="av">${user[0]}</span>${mob?'':user}</div></div>`;
+  return `<div class="frame ${mob?'mob':'desk'}">${hdr}<div class="shell">${mob?'':`<div class="nav">${NAV(active,admin)}</div>`}<div class="main">${body}</div></div>${overlay}</div>`;
+}
+const head=(mob)=>`<div class="hgroup"><div class="big-av">PK</div><div><h1>Mgr. Petr Kovář</h1><div class="muted">Matematika, Fyzika</div></div></div>`;
+const summary=(avg=4.2,n=12)=>`<div class="summary"><span class="avg">${avg.toFixed(1).replace('.',',')}</span><div>${S(Math.round(avg))}<div class="muted" style="margin-top:4px">průměr z ${n} hodnocení</div></div></div>`;
+function form({stars=0,text='',err=false,focus=false,hover=0,edit=false}={}){
+  const starCls=i=>(hover&&i<=hover?'hov ':'')+(focus&&i===1&&!text?'':'');
+  return `<div class="inner hl stack"><div><h3>${edit?'Upravit hodnocení':'Tvoje hodnocení'}</h3><div class="muted" style="margin-top:4px">Ostatní žáci uvidí recenzi jako „Anonymní žák“.</div></div>
+  <div><label class="l">Počet hvězdiček <span class="req">*</span></label>${S(hover||stars,starCls,true)}${stars&&!hover?`<span class="muted" style="margin-left:12px">${stars} z 5</span>`:''}${err?'<div class="err-t">Vyber počet hvězdiček (1–5).</div>':''}</div>
+  <div><label class="l">Text recenze <span class="req">*</span></label><div class="ta ${text?'':'ph'} ${focus?'fo':''} ${err?'err':''}">${text||'Napiš, co se ti na výuce líbí nebo nelíbí…'}</div>${err?'<div class="err-t">Napiš text recenze.</div>':`<div class="cnt">${text.length} / 5000</div>`}</div>
+  <div class="btns">${edit?'<button class="btn pri">Uložit změny</button><button class="btn sec">Zrušit</button>':'<button class="btn pri">Odeslat hodnocení</button>'}</div></div>`;
+}
+const mine=(mob)=>`<div class="inner hl"><div class="rv-head"><div class="who"><span class="anon" style="background:#fff">${ic('u','')}</span>Tvoje hodnocení <span class="badge b-mine">Tvoje recenze</span></div><span class="meta">12. 12. 2026</span></div>
+<div style="margin-top:12px">${S(4)}</div><p class="rv-text">Vysvětluje srozumitelně a na příklady má vždycky čas. Písemky jsou ale dost těžké.</p>
+<div class="btns" style="margin-top:16px">${mob?'<button class="btn sec" style="flex:1">Upravit</button><button class="btn del" style="flex:1">Smazat</button>':'<button class="btn sec">Upravit</button><button class="btn del">Smazat</button>'}</div></div>`;
+function review({stars=5,text,date,reported=false,admin=null,mineB=false,hidden=false,noReport=false}){
+  return `<div class="inner"><div class="rv-head"><div class="who"><span class="anon">${ic('u','')}</span>${admin?admin.name:'Anonymní žák'} ${mineB?'<span class="badge b-mine">Tvoje recenze</span>':''}${hidden?'<span class="badge b-hidden">Skrytá</span>':''}</div><span class="meta">${date}</span></div>
+  <div style="margin-top:12px">${S(stars)}</div><p class="rv-text">${text}</p>
+  ${admin?`<div class="admin-info"><span><b>Autor:</b> ${admin.name}</span><span><b>E-mail:</b> ${admin.mail}</span></div>`:''}
+  ${noReport?'':`<div class="rv-foot"><span></span>${reported?`<span class="reported">${ic('ok','ico')}Nahlášeno</span>`:`<button class="btn sub">${ic('flag','ico')}Nahlásit</button>`}</div>`}</div>`;
+}
+const R1={stars:5,text:'Nejlepší učitel na škole, hodiny utečou jako nic.',date:'10. 12. 2026'};
+const R2={stars:2,text:'Často nestihne opravit testy včas a známky se dozvídáme až po měsíci.',date:'2. 12. 2026'};
+const reviewsSection=(mob,{formHtml,reported=false,admin=false})=>`<div class="card stack24"><h2>Recenze</h2>${summary()}<div class="divider"></div>${formHtml}
+<div class="stack"><h3>Recenze žáků <span class="muted" style="font-weight:400">(12)</span></h3>
+${review({...R1,admin:admin?{name:'Tereza Malá',mail:'mala.t@spstrutnov.cz'}:null,noReport:admin})}
+${review({...R2,reported,admin:admin?{name:'Adam Svoboda',mail:'svoboda.a@spstrutnov.cz'}:null,noReport:admin})}</div></div>`;
+const profile=(mob,o)=>`<div class="stack24">${head(mob)}${reviewsSection(mob,o)}</div>`;
+
+const reportModal=(mob,err=false)=>`<div class="overlay"><div class="modal"><div class="m-head"><h3>Nahlásit recenzi</h3><span class="x">×</span></div>
+<div class="quote">„Často nestihne opravit testy včas a známky se dozvídáme až po měsíci.“</div>
+<label class="l">Důvod nahlášení <span class="req">*</span></label>
+<div class="radio"><div><span class="rb ${err?'':'on'}"></span>Urážlivý nebo vulgární obsah</div><div><span class="rb"></span>Nepravdivé informace</div><div><span class="rb"></span>Spam nebo nesouvisí s učitelem</div><div><span class="rb ${err?'on':''}"></span>Jiný důvod</div></div>
+<label class="l">Popis ${err?'<span class="req">*</span>':'<span class="muted" style="font-weight:400">(nepovinné)</span>'}</label><div class="ta ${err?'err':'ph'}" style="min-height:80px">${err?'':'Upřesni, co je na recenzi špatně…'}</div>${err?'<div class="err-t">U „Jiný důvod“ napiš popis.</div>':''}
+<div class="m-foot"><button class="btn sec">Zrušit</button><button class="btn del">Nahlásit</button></div></div></div>`;
+
+function adminCard(mob,{hidden=false}={}){
+  return `<div class="card"><div class="rv-head"><div><a class="teacher-link">Mgr. Petr Kovář</a><div class="meta" style="margin-top:2px">Recenze z 2. 12. 2026</div></div>${hidden?'<span class="badge b-hidden">Skrytá</span>':'<span class="badge b-count">3× nahlášeno</span>'}</div>
+  <div style="margin-top:12px">${S(2)}</div><p class="rv-text">Často nestihne opravit testy včas a známky se dozvídáme až po měsíci. Je to fakt …</p>
+  <div class="admin-info"><span><b>Autor:</b> Adam Svoboda</span><span><b>E-mail:</b> svoboda.a@spstrutnov.cz</span></div>
+  <div class="reason"><b>Urážlivý nebo vulgární obsah</b> · 13. 12. 2026<br>Recenze obsahuje nadávku na konci.</div>
+  <div class="reason"><b>Nepravdivé informace</b> · 12. 12. 2026</div>
+  <div class="btns" style="margin-top:16px;${mob?'':'justify-content:flex-end'}">${hidden?`<button class="btn pri ${mob?'full':''}">${ic('eye','ico')}Zobrazit</button>`:`<button class="btn sec" ${mob?'style="flex:1"':''}>Ponechat</button><button class="btn del" ${mob?'style="flex:1"':''}>Skrýt</button>`}</div></div>`;
+}
+const adminPage=(mob,hidden=false)=>`<div class="stack24"><div class="page-head"><div><h1>Nahlášené recenze</h1><div class="muted" style="margin-top:4px">Recenze, které žáci nahlásili. Skrytou recenzi ostatní žáci neuvidí a nepočítá se do průměru.</div></div></div>
+<div class="seg"><span class="${hidden?'':'on'}">Nahlášené<span class="n">4</span></span><span class="${hidden?'on':''}">Skryté<span class="n">2</span></span></div>
+${adminCard(mob,{hidden})}${mob?'':adminCard(mob,{hidden})}</div>`;
+
+const F=[];const add=(id,title,note,html)=>F.push(`<div class="frame-title" >${title}<small>${note}</small></div><div class="row" data-shot="${id}">${html}</div>`);
+add('01-profil-prazdny-formular','01 · Profil učitele – žák bez hodnocení','prázdný formulář',
+  shell(false,profile(false,{formHtml:form()}))+shell(true,profile(true,{formHtml:form()})));
+add('02-formular-chyby','02 · Formulář – chyby při odeslání','chybí hvězdičky i text',
+  shell(false,profile(false,{formHtml:form({err:true})}))+shell(true,profile(true,{formHtml:form({err:true})})));
+add('03-profil-vlastni-hodnoceni','03 · Profil učitele – žák už hodnotil','Upravit / Smazat, cizí recenze nahlášena',
+  shell(false,profile(false,{formHtml:mine(false),reported:true}),{overlay:`<div class="toast"><b>Recenze nahlášena</b>Správce ji zkontroluje. Děkujeme.</div>`})+shell(true,profile(true,{formHtml:mine(true),reported:true}),{overlay:`<div class="toast"><b>Recenze nahlášena</b>Správce ji zkontroluje.</div>`}));
+add('04-uprava-hodnoceni','04 · Úprava vlastního hodnocení','po kliknutí na Upravit',
+  shell(false,profile(false,{formHtml:form({stars:4,text:'Vysvětluje srozumitelně a na příklady má vždycky čas. Písemky jsou ale dost těžké.',focus:true,edit:true})}))+shell(true,profile(true,{formHtml:form({stars:4,text:'Vysvětluje srozumitelně a na příklady má vždycky čas.',focus:true,edit:true})})));
+add('05-okno-nahlasit','05 · Okno Nahlásit','modal uprostřed, ztmavené pozadí',
+  shell(false,profile(false,{formHtml:mine(false)}),{overlay:reportModal(false)})+shell(true,profile(true,{formHtml:mine(true)}),{overlay:reportModal(true,true)}));
+add('06-smazat-potvrzeni','06 · Potvrzení smazání','červené tlačítko pro odstranění',
+  shell(false,profile(false,{formHtml:mine(false)}),{overlay:`<div class="overlay"><div class="modal"><div class="m-head"><h3>Smazat hodnocení?</h3><span class="x">×</span></div><p>Tvoje hvězdičky i text se smažou a průměr učitele se přepočítá. Potom můžeš napsat nové hodnocení.</p><div class="m-foot"><button class="btn sec">Zrušit</button><button class="btn del">Smazat</button></div></div></div>`})+
+  shell(true,profile(true,{formHtml:mine(true)}),{overlay:`<div class="overlay"><div class="modal"><div class="m-head"><h3>Smazat hodnocení?</h3><span class="x">×</span></div><p>Hvězdičky i text se smažou a průměr se přepočítá.</p><div class="m-foot"><button class="btn sec">Zrušit</button><button class="btn del">Smazat</button></div></div></div>`}));
+add('07-profil-spravce','07 · Profil učitele – pohled správce','u recenzí jméno a e-mail autora',
+  shell(false,profile(false,{formHtml:'',admin:true}).replace('<div class="divider"></div>','<div class="divider"></div>'),{user:'Správce',admin:true})+shell(true,profile(true,{formHtml:'',admin:true}),{user:'Správce',admin:true}));
+add('08-nahlasene-recenze','08 · Stránka správce Nahlášené recenze','filtr Nahlášené, Skrýt / Ponechat',
+  shell(false,adminPage(false),{user:'Správce',admin:true,active:'Nahlášené recenze',overlay:`<div class="toast"><b>Recenze skryta</b>Najdeš ji pod filtrem Skryté.</div>`})+shell(true,adminPage(true),{user:'Správce',admin:true,active:'Nahlášené recenze'}));
+add('09-skryte-recenze','09 · Nahlášené recenze – filtr Skryté','tlačítko Zobrazit',
+  shell(false,adminPage(false,true),{user:'Správce',admin:true,active:'Nahlášené recenze'})+shell(true,adminPage(true,true),{user:'Správce',admin:true,active:'Nahlášené recenze'}));
+const noAcc=`<div class="card noaccess"><div class="lock">${ic('lock','ico')}</div><h2>Na tuto stránku nemáš oprávnění</h2><p class="muted" style="margin:8px 0 24px">Nahlášené recenze může spravovat jen správce.</p><button class="btn pri">Zpět na Domů</button></div>`;
+add('10-bez-opravneni','10 · Žák otevře adresu stránky správce','hláška o oprávnění',shell(false,noAcc)+shell(true,noAcc));
+const empty=`<div class="stack24"><div><h1>Nahlášené recenze</h1></div><div class="seg"><span class="on">Nahlášené<span class="n">0</span></span><span>Skryté<span class="n">0</span></span></div><div class="card noaccess"><div class="lock" style="background:#F0FDF4">${ic('ok','ico')}</div><h3>Žádné nahlášené recenze</h3><p class="muted" style="margin-top:8px">Všechno je vyřešené.</p></div></div>`;
+add('11-prazdne-stavy','11 · Prázdné stavy','správce bez hlášení, učitel bez recenzí',shell(false,empty,{user:'Správce',admin:true,active:'Nahlášené recenze'})+
+  shell(true,`<div class="stack24">${head(true)}<div class="card stack24"><h2>Recenze</h2><div class="summary"><span class="avg" style="color:#CBD5E1">–</span><div>${S(0)}<div class="muted" style="margin-top:4px">zatím bez hodnocení</div></div></div><div class="divider"></div>${form()}<div class="alert a-info">${ic('in')}<div>Zatím tu nikdo nenapsal recenzi. Buď první.</div></div></div></div>`));
+
+// states sheet
+const st=(n,h,f)=>S(n,i=>(h&&i<=h?'hov ':'')+(f&&i===f?'focus':''),true);
+const sheet=`<div class="sheet stack24" data-only><h2>Stavy komponent</h2>
+<div class="grid"><span class="hd"></span><span class="hd">Výchozí</span><span class="hd">Hover</span><span class="hd">Active</span><span class="hd">Focus (klávesnice)</span><span class="hd">Zakázané</span>
+<span class="lab">Hvězdičky</span><div>${st(0)}<div class="cap">#CBD5E1</div></div><div>${st(0,3)}<div class="cap">náhled #E8B54A do kurzoru</div></div><div>${st(4)}<div class="cap">vybráno #D99A17</div></div><div>${st(4,0,5)}<div class="cap">2px modrý outline</div></div><div style="opacity:.5">${st(4)}<div class="cap">jen pro čtení</div></div>
+<span class="lab">Hlavní</span><div><button class="btn pri">Odeslat</button></div><div><button class="btn pri hv">Odeslat</button><div class="cap">#144A8F</div></div><div><button class="btn pri a">Odeslat</button><div class="cap">#173B70, posun 1px</div></div><div><button class="btn pri f">Odeslat</button></div><div><button class="btn pri dis">Odeslat</button></div>
+<span class="lab">Vedlejší</span><div><button class="btn sec">Upravit</button></div><div><button class="btn sec hv">Upravit</button><div class="cap">pozadí #EAF2FF</div></div><div><button class="btn sec a">Upravit</button><div class="cap">pozadí #D3E3FA</div></div><div><button class="btn sec f">Upravit</button></div><div><button class="btn sec dis">Upravit</button></div>
+<span class="lab">Odstranění</span><div><button class="btn del">Smazat</button></div><div><button class="btn del hv">Smazat</button><div class="cap">#B91C1C</div></div><div><button class="btn del a" style="background:#991B1B">Smazat</button></div><div><button class="btn del f">Smazat</button></div><div><button class="btn del dis">Smazat</button></div>
+<span class="lab">Nahlásit</span><div><button class="btn sub">${ic('flag')}Nahlásit</button></div><div><button class="btn sub hv">${ic('flag')}Nahlásit</button><div class="cap">text červený</div></div><div><button class="btn sub hv" style="background:#FEE2E2">${ic('flag')}Nahlásit</button></div><div><button class="btn sub f">${ic('flag')}Nahlásit</button></div><div><span class="reported">${ic('ok')}Nahlášeno</span><div class="cap">po odeslání</div></div>
+<span class="lab">Textové pole</span><div><div class="ta ph" style="min-height:48px">Napiš…</div></div><div><div class="ta ph" style="min-height:48px;border-color:#A9C6F1">Napiš…</div></div><div><div class="ta fo" style="min-height:48px">Píšu</div></div><div><div class="ta fo" style="min-height:48px">Píšu</div></div><div><div class="ta err" style="min-height:48px"></div><div class="err-t">Napiš text recenze.</div></div>
+</div>
+<div class="divider"></div><h3>Upozornění a štítky</h3>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+<div class="alert a-ok">${ic('ok')}<div><b>Hodnocení uloženo</b>Průměr učitele se přepočítal.</div></div>
+<div class="alert a-err">${ic('er')}<div><b>Učitele už jsi hodnotil</b>Své hodnocení můžeš upravit.</div></div>
+<div class="alert a-info">${ic('in')}<div><b>Recenze je anonymní</b>Ostatní žáci neuvidí tvoje jméno.</div></div></div>
+<div class="btns"><span class="badge b-mine">Tvoje recenze</span><span class="badge b-count">3× nahlášeno</span><span class="badge b-hidden">Skrytá</span><span class="badge b-ok">Ponechaná</span></div>
+<p class="muted">Mezery jen 8 / 16 / 24 / 32 px · tlačítka min. výška 40 px (na mobilu 44 px) · zaoblení tlačítek a polí 8 px, karet a oken 12 px · font Inter.</p></div>`;
+F.push(`<div class="frame-title">12 · Stavy komponent<small>hover, active, focus</small></div><div class="row" data-shot="12-stavy-komponent">${sheet}</div>`);
+document.getElementById('root').innerHTML=F.join('');
+</script>
+</body></html>
