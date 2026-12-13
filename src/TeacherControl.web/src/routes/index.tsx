@@ -20,7 +20,7 @@ export const APP_ROUTES = [
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<VzorPage />} />
+      <Route path="/" element={<BingoPage />} />
       {APP_ROUTES.map((route) => (
         <Route key={route.path} path={route.path} element={route.element} />
       ))}

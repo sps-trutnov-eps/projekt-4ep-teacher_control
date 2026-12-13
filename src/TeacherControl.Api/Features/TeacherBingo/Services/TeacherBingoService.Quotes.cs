@@ -43,11 +43,48 @@ public sealed partial class TeacherBingoService
         {
             Quote = text.Trim(),
             TeacherId = teacherId,
-            Teacher = teacher
+            Teacher = teacher,
+            IsActive = false
         };
         db.TeacherQuotes.Add(quote);
         await db.SaveChangesAsync(cancellationToken);
 
         return new TeacherQuoteDto(quote.Id.ToString(), teacherId.ToString(), teacher.Name, quote.Quote);
+    }
+
+    public async Task<IReadOnlyList<TeacherQuoteDto>> GetPendingQuotesAsync(CancellationToken cancellationToken)
+    {
+        var quotes = await db.TeacherQuotes
+            .AsNoTracking()
+            .Include(quote => quote.Teacher)
+            .Where(quote => !quote.IsActive)
+            .OrderBy(quote => quote.Id)
+            .ToListAsync(cancellationToken);
+
+        return quotes.Select(BingoBoardMapper.MapQuote).ToArray();
+    }
+
+    public async Task<TeacherQuoteDto?> ApproveQuoteAsync(int quoteId, CancellationToken cancellationToken)
+    {
+        var quote = await db.TeacherQuotes
+            .Include(item => item.Teacher)
+            .FirstOrDefaultAsync(item => item.Id == quoteId, cancellationToken);
+        if (quote is null)
+            return null;
+
+        quote.IsActive = true;
+        await db.SaveChangesAsync(cancellationToken);
+        return BingoBoardMapper.MapQuote(quote);
+    }
+
+    public async Task<bool> RejectQuoteAsync(int quoteId, CancellationToken cancellationToken)
+    {
+        var quote = await db.TeacherQuotes.FindAsync([quoteId], cancellationToken);
+        if (quote is null)
+            return false;
+
+        db.TeacherQuotes.Remove(quote);
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
     }
 }

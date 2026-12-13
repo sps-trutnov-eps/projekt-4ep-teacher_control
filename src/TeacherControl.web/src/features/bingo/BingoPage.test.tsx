@@ -1,6 +1,6 @@
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { MockAuthProvider } from '@/shared/auth'
 import { BingoPage } from './BingoPage'
@@ -71,7 +71,27 @@ test('odešle novou hlášku vybraného učitele', async () => {
   })
   fireEvent.click(screen.getByRole('button', { name: 'Odeslat hlášku' }))
 
-  expect((await screen.findByRole('status')).textContent).toBe('Hláška byla odeslána.')
+  expect((await screen.findByRole('status')).textContent).toBe('Hláška byla odeslána ke schválení správce.')
+})
+
+test('správce může schválit novou hlášku', async () => {
+  sessionStorage.setItem('teacher-control.mock-user-id', 'u-admin')
+  localStorage.removeItem('teacher-control.bingo-state')
+  renderPage()
+
+  fireEvent.click(await screen.findByRole('combobox', { name: 'Učitel' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Mgr. Jan Novák', hidden: true }))
+  fireEvent.change(screen.getByRole('textbox', { name: 'Hláška' }), {
+    target: { value: 'Hláška čekající na schválení.' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Odeslat hlášku' }))
+
+  const pendingText = await screen.findByText('Hláška čekající na schválení.')
+  const pendingPanel = pendingText.closest('.mantine-Paper-root')
+  if (!pendingPanel) throw new Error('Panel čekající hlášky nebyl nalezen.')
+  fireEvent.click(within(pendingPanel).getByRole('button', { name: 'Schválit' }))
+
+  await waitFor(() => expect(screen.queryByText('Hláška čekající na schválení.')).toBeNull())
 })
 
 test('ukládá označení políčka do persistentního mockového stavu', async () => {

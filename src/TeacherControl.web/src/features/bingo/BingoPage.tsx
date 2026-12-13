@@ -20,7 +20,10 @@ import {
   useBingoBoard,
   useClaimDailyBingoWinner,
   useDailyBingoWinner,
+  useApproveTeacherQuote,
   useNewBingoBoard,
+  usePendingQuotes,
+  useRejectTeacherQuote,
   useTeacherQuotes,
   useToggleBingoCell,
 } from './api'
@@ -37,8 +40,12 @@ export function BingoPage() {
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<string[] | null>(null)
   const [teacherSearch, setTeacherSearch] = useState('')
   const [gridSize, setGridSize] = useState('4')
-  const { user } = useAuth()
+  const { user, hasRole } = useAuth()
+  const isAdmin = hasRole('admin')
   const quotesQuery = useTeacherQuotes()
+  const pendingQuotesQuery = usePendingQuotes(isAdmin)
+  const approveQuote = useApproveTeacherQuote()
+  const rejectQuote = useRejectTeacherQuote()
   const boardQuery = useBingoBoard()
   const dailyWinnerQuery = useDailyBingoWinner()
   const createBoard = useNewBingoBoard()
@@ -252,6 +259,49 @@ export function BingoPage() {
         </Stack>
 
         <Stack gap="md">
+          {isAdmin ? (
+            <Paper withBorder p="md" radius={12}>
+              <Stack gap="sm">
+                <Group justify="space-between" align="baseline">
+                  <Title order={3}>Hlášky ke schválení</Title>
+                  <Badge>{pendingQuotesQuery.data?.length ?? 0}</Badge>
+                </Group>
+                {pendingQuotesQuery.isLoading ? (
+                  <Text size="sm" c={MUTED_TEXT_COLOR}>Načítám čekající hlášky…</Text>
+                ) : pendingQuotesQuery.data?.length ? (
+                  pendingQuotesQuery.data.map((pendingQuote) => (
+                    <Paper key={pendingQuote.id} withBorder p="sm" radius={12}>
+                      <Stack gap="xs">
+                        <Text size="sm" fw={700}>{pendingQuote.teacherName}</Text>
+                        <Text size="sm">{pendingQuote.quote}</Text>
+                        <Group gap="xs">
+                          <Button
+                            size="xs"
+                            color="teal"
+                            loading={approveQuote.isPending && approveQuote.variables === pendingQuote.id}
+                            onClick={() => approveQuote.mutate(pendingQuote.id)}
+                          >
+                            Schválit
+                          </Button>
+                          <Button
+                            size="xs"
+                            variant="light"
+                            color="red"
+                            loading={rejectQuote.isPending && rejectQuote.variables === pendingQuote.id}
+                            onClick={() => rejectQuote.mutate(pendingQuote.id)}
+                          >
+                            Odmítnout
+                          </Button>
+                        </Group>
+                      </Stack>
+                    </Paper>
+                  ))
+                ) : (
+                  <Text size="sm" c={MUTED_TEXT_COLOR}>Žádné hlášky čekají na schválení.</Text>
+                )}
+              </Stack>
+            </Paper>
+          ) : null}
           <Paper withBorder p="md" radius={12}>
             <Stack gap="md">
               <Group justify="space-between" align="baseline">

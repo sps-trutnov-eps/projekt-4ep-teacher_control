@@ -81,7 +81,7 @@ export function TeacherQuoteForm({ teachers }: { teachers: TeacherOption[] }) {
         ) : null}
         {submitted ? (
           <Text size="sm" c="teal" role="status">
-            Hláška byla odeslána.
+            Hláška byla odeslána ke schválení správce.
           </Text>
         ) : null}
         <Button type="submit" loading={createQuote.isPending} disabled={teachers.length === 0} w="fit-content">

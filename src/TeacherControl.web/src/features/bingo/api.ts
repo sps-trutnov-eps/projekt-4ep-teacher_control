@@ -5,6 +5,7 @@ import type {
   ClaimDailyBingoWinnerRequest,
   CreateQuoteRequest,
   DailyBingoWinner,
+  PendingQuote,
   QuoteFilters,
   TeacherQuote,
   ToggleCellResponse,
@@ -19,6 +20,7 @@ export const bingoKeys = {
   dailyWinner: () => ['bingo', 'daily-winner'] as const,
   quotes: (teacherId?: string) =>
     teacherId ? (['bingo', 'quotes', teacherId] as const) : (['bingo', 'quotes'] as const),
+  pendingQuotes: () => ['bingo', 'quotes', 'pending'] as const,
 }
 
 /**
@@ -99,6 +101,39 @@ export function useCreateTeacherQuote() {
 /**
  * Načte statistiky a bingo counter uživatele.
  */
+export function usePendingQuotes(enabled = false) {
+  return useQuery({
+    queryKey: bingoKeys.pendingQuotes(),
+    queryFn: () => fetchJson<PendingQuote[]>('/bingo/quotes/pending'),
+    enabled,
+  })
+}
+
+export function useApproveTeacherQuote() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (quoteId: string) =>
+      fetchJson<TeacherQuote>(`/bingo/quotes/${encodeURIComponent(quoteId)}/approve`, { method: 'POST' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: bingoKeys.pendingQuotes() })
+      queryClient.invalidateQueries({ queryKey: bingoKeys.quotes() })
+    },
+  })
+}
+
+export function useRejectTeacherQuote() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (quoteId: string) =>
+      fetchJson<void>(`/bingo/quotes/${encodeURIComponent(quoteId)}/reject`, { method: 'POST' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: bingoKeys.pendingQuotes() })
+    },
+  })
+}
+
 export function useBingoStats() {
   return useQuery({
     queryKey: bingoKeys.stats(),

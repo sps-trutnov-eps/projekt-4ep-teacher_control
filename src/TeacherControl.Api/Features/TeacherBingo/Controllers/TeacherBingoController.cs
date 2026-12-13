@@ -139,6 +139,33 @@ public class TeacherBingoController : ControllerBase
         return quote is null ? NotFound() : StatusCode(StatusCodes.Status201Created, quote);
     }
 
+    [HttpGet("quotes/pending")]
+    [Authorize(Roles = "admin")]
+    [EndpointSummary("Get teacher quotes waiting for approval")]
+    public async Task<ActionResult<IReadOnlyList<TeacherQuoteDto>>> GetPendingQuotes(CancellationToken cancellationToken)
+    {
+        return Ok(await _teacherBingoService.GetPendingQuotesAsync(cancellationToken));
+    }
+
+    [HttpPost("quotes/{quoteId}/approve")]
+    [Authorize(Roles = "admin")]
+    [EndpointSummary("Approve a pending teacher quote")]
+    public async Task<ActionResult<TeacherQuoteDto>> ApproveQuote(int quoteId, CancellationToken cancellationToken)
+    {
+        var quote = await _teacherBingoService.ApproveQuoteAsync(quoteId, cancellationToken);
+        return quote is null ? NotFound() : Ok(quote);
+    }
+
+    [HttpPost("quotes/{quoteId}/reject")]
+    [Authorize(Roles = "admin")]
+    [EndpointSummary("Reject a pending teacher quote")]
+    public async Task<IActionResult> RejectQuote(int quoteId, CancellationToken cancellationToken)
+    {
+        return await _teacherBingoService.RejectQuoteAsync(quoteId, cancellationToken)
+            ? Ok()
+            : NotFound();
+    }
+
     [HttpGet("stats")]
     public async Task<ActionResult<UserBingoStatsDto>> GetStats(CancellationToken cancellationToken)
     {

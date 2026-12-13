@@ -52,6 +52,13 @@ export interface CreateQuoteRequest {
   quote: string
 }
 
+export interface PendingQuote {
+  id: string
+  teacherId: string
+  teacherName: string
+  quote: string
+}
+
 export interface QuoteFilters {
   teacherId?: string
 }
