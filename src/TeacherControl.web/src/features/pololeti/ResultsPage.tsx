@@ -34,7 +34,7 @@ export function ResultsPage() {
     semesters.data?.[0]
   const results = useSemesterResults(selected?.pololeti)
   const closeSemester = useCloseSemester()
-  const isAdmin = hasRole('admin') || hasRole('Admin')
+  const isAdmin = hasRole('admin')
   const categories = results.data?.categories ?? []
   const activeCategory = categories.some((category) => category.teacherTitleId === selectedCategory)
     ? selectedCategory
