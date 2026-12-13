@@ -1,5 +1,5 @@
 import { HttpResponse, http } from 'msw'
-import type { ReactionValue, Review, ReviewTeacher, ReviewTeacherDetail } from './types'
+import type { ReactionValue, Report, Review, ReviewTeacher, ReviewTeacherDetail } from './types'
 
 type TeacherSeed = [name: string, nickname: string | null, description: string]
 
@@ -89,6 +89,8 @@ const otherReactions = new Map<number, { likes: number; dislikes: number }>(
   ]),
 )
 const myReactions = new Map<number, ReactionValue>()
+
+let reports: Report[] = []
 
 function reactionStats(teacherId: number) {
   const others = otherReactions.get(teacherId) ?? { likes: 0, dislikes: 0 }
@@ -200,6 +202,38 @@ export const recenzeHandlers = [
     reviews = reviews.filter((item) => item.id !== review.id)
 
     return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.post('*/api/reviews/:reviewId/report', async ({ params, request }) => {
+    const { reason } = (await request.json()) as { reason: string }
+    const reviewId = Number(params.reviewId)
+    const review = reviews.find((r) => r.id === reviewId)
+    if (!review) return notFound()
+
+    const report: Report = {
+      id: Math.max(0, ...reports.map((r) => r.id)) + 1,
+      reviewId,
+      reason,
+      reportedAt: new Date().toISOString(),
+      isHidden: false,
+      authorName: 'Jan Žák',
+      authorEmail: 'jan@example.com',
+      review,
+    }
+    reports = [...reports, report]
+
+    return HttpResponse.json(report, { status: 201 })
+  }),
+
+  http.get('*/api/reviews/reports', () => HttpResponse.json(reports)),
+
+  http.put('*/api/reviews/reports/:reportId/:action', ({ params }) => {
+    const report = reports.find((r) => r.id === Number(params.reportId))
+    if (!report || (params.action !== 'hide' && params.action !== 'show')) return notFound()
+
+    report.isHidden = params.action === 'hide'
+
+    return HttpResponse.json(report)
   }),
 
   http.put('*/api/reviews/teachers/:teacherId/reaction', async ({ params, request }) => {

@@ -3,8 +3,9 @@ import { BingoPage } from '@/features/bingo'
 import { VzorPage } from '@/features/vzor'
 import { AbstencePage } from '@/features/abstence'
 import { RatingPage } from '@/features/rating'
-import { RecenzePage } from '@/features/recenze'
+import { RecenzePage, ReportsPage } from '@/features/recenze'
 import { FeatureTodo } from './FeatureTodo'
+import { RequireRole } from '@/shared/auth'
 
 /**
  * Jediné místo, kde se přidávají stránky featur.
@@ -27,6 +28,14 @@ export function AppRoutes() {
       {APP_ROUTES.map((route) => (
         <Route key={route.path} path={route.path} element={route.element} />
       ))}
+      <Route
+        path="/recenze/reports"
+        element={
+          <RequireRole role="admin">
+            <ReportsPage />
+          </RequireRole>
+        }
+      />
     </Routes>
   )
 }

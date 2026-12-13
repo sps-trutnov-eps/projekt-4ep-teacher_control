@@ -17,3 +17,17 @@ export type ReviewFormValues = z.infer<typeof reviewFormSchema>
 export const reviewFormDefaults: ReviewFormValues = {
   content: '',
 }
+
+export const reportFormSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, 'Vysvětli důvod hlášení.')
+    .max(500, 'Důvod má maximálně 500 znaků.'),
+})
+
+export type ReportFormValues = z.infer<typeof reportFormSchema>
+
+export const reportFormDefaults: ReportFormValues = {
+  reason: '',
+}

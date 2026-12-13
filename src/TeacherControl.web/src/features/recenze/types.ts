@@ -45,6 +45,22 @@ export interface ReviewTeacherDetail extends ReviewTeacher {
   reviews: Review[]
 }
 
+/**
+ * Nahlášení recenze (admin přehled). Endpoint zatím v OpenAPI není, tvar je dočasný —
+ * až backend dodá `/api/reviews/reports`, nahradí se typem ze schématu.
+ */
+export interface Report {
+  id: number
+  reviewId: number
+  reason: string
+  reportedAt: string
+  isHidden: boolean
+  /** Kdo recenzi nahlásil. */
+  authorName: string
+  authorEmail: string
+  review: Review
+}
+
 export type TeacherSort = 'reviews' | 'rating' | 'name'
 
 /** Recenze řadí frontend, backend je vrací od nejnovější. */
