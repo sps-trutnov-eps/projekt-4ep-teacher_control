@@ -165,15 +165,9 @@ namespace TeacherControl.Api.Data.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
-                    b.Property<string>("StudentId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("StudentId");
-
-                    b.ToTable("BingoBoards", (string)null);
+                    b.ToTable("BingoBoards");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.BingoBoardQuoteEntity", b =>
@@ -186,9 +180,6 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.Property<int>("BingoBoardId")
                         .HasColumnType("integer");
-
-                    b.Property<bool>("Marked")
-                        .HasColumnType("boolean");
 
                     b.Property<int>("Position")
                         .HasColumnType("integer");
@@ -203,10 +194,54 @@ namespace TeacherControl.Api.Data.Migrations
                     b.HasIndex("BingoBoardId", "Position")
                         .IsUnique();
 
-                    b.ToTable("BingoBoardQuotes", null, t =>
+                    b.ToTable("BingoBoardQuotes", t =>
                         {
                             t.HasCheckConstraint("CK_BingoBoardQuotes_Position", "\"Position\" >= 0");
                         });
+                });
+
+            modelBuilder.Entity("TeacherControl.Api.Entities.BingoBoardQuoteMarkEntity", b =>
+                {
+                    b.Property<string>("StudentId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("BingoBoardQuoteId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("StudentId", "BingoBoardQuoteId");
+
+                    b.HasIndex("BingoBoardQuoteId");
+
+                    b.ToTable("BingoBoardQuoteMarks");
+                });
+
+            modelBuilder.Entity("TeacherControl.Api.Entities.DailyBingoWinnerEntity", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("BoardId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Date");
+
+                    b.HasIndex("BoardId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("DailyBingoWinners");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.HistoricTitleEntity", b =>
@@ -232,7 +267,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("WinningTeacherId");
 
-                    b.ToTable("HistoricTitles", null, t =>
+                    b.ToTable("HistoricTitles", t =>
                         {
                             t.HasCheckConstraint("CK_HistoricTitles_Pololeti", "\"Pololeti\" >= 0");
                         });
@@ -265,7 +300,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("LateArrivals", null, t =>
+                    b.ToTable("LateArrivals", t =>
                         {
                             t.HasCheckConstraint("CK_LateArrivals_Duration", "\"TimeSpan\" >= INTERVAL '0 seconds'");
                         });
@@ -303,7 +338,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("Reviews", null, t =>
+                    b.ToTable("Reviews", t =>
                         {
                             t.HasCheckConstraint("CK_Reviews_Rating", "\"Rating\" BETWEEN 1 AND 5");
                         });
@@ -345,7 +380,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Teachers", null, t =>
+                    b.ToTable("Teachers", t =>
                         {
                             t.HasCheckConstraint("CK_Teachers_Mood", "\"Mood\" BETWEEN 1 AND 5");
                         });
@@ -373,7 +408,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("TeacherQuotes", (string)null);
+                    b.ToTable("TeacherQuotes");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.TeacherReactionEntity", b =>
@@ -391,7 +426,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("TeacherReactions", null, t =>
+                    b.ToTable("TeacherReactions", t =>
                         {
                             t.HasCheckConstraint("CK_TeacherReactions_Value", "\"Value\" IN (-1, 1)");
                         });
@@ -412,7 +447,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TeacherTitles", (string)null);
+                    b.ToTable("TeacherTitles");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.TextReviewEntity", b =>
@@ -448,7 +483,7 @@ namespace TeacherControl.Api.Data.Migrations
                     b.HasIndex("TeacherId", "AuthorId")
                         .IsUnique();
 
-                    b.ToTable("TextReviews", (string)null);
+                    b.ToTable("TextReviews");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.TitleVoteEntity", b =>
@@ -474,7 +509,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("TeacherTitleId");
 
-                    b.ToTable("TitleVotes", null, t =>
+                    b.ToTable("TitleVotes", t =>
                         {
                             t.HasCheckConstraint("CK_TitleVotes_Pololeti", "\"Pololeti\" >= 0");
                         });
@@ -608,17 +643,6 @@ namespace TeacherControl.Api.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("TeacherControl.Api.Entities.BingoBoardEntity", b =>
-                {
-                    b.HasOne("TeacherControl.Api.Entities.UserEntity", "Student")
-                        .WithMany()
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Student");
-                });
-
             modelBuilder.Entity("TeacherControl.Api.Entities.BingoBoardQuoteEntity", b =>
                 {
                     b.HasOne("TeacherControl.Api.Entities.BingoBoardEntity", "BingoBoard")
@@ -636,6 +660,44 @@ namespace TeacherControl.Api.Data.Migrations
                     b.Navigation("BingoBoard");
 
                     b.Navigation("Quote");
+                });
+
+            modelBuilder.Entity("TeacherControl.Api.Entities.BingoBoardQuoteMarkEntity", b =>
+                {
+                    b.HasOne("TeacherControl.Api.Entities.BingoBoardQuoteEntity", "BingoBoardQuote")
+                        .WithMany("Marks")
+                        .HasForeignKey("BingoBoardQuoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TeacherControl.Api.Entities.UserEntity", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BingoBoardQuote");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("TeacherControl.Api.Entities.DailyBingoWinnerEntity", b =>
+                {
+                    b.HasOne("TeacherControl.Api.Entities.BingoBoardEntity", "Board")
+                        .WithMany()
+                        .HasForeignKey("BoardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TeacherControl.Api.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Board");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.HistoricTitleEntity", b =>
@@ -784,6 +846,11 @@ namespace TeacherControl.Api.Data.Migrations
             modelBuilder.Entity("TeacherControl.Api.Entities.BingoBoardEntity", b =>
                 {
                     b.Navigation("Quotes");
+                });
+
+            modelBuilder.Entity("TeacherControl.Api.Entities.BingoBoardQuoteEntity", b =>
+                {
+                    b.Navigation("Marks");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.TeacherEntity", b =>
