@@ -30,7 +30,11 @@ public sealed class ReviewsService
 
         var rows = await query.OrderBy(t => t.Name).Select(t => new
         {
-            t.Id, t.Name, Nickname = t.LoginName, t.PhotoUrl, t.Description,
+            t.Id,
+            t.Name,
+            Nickname = t.LoginName,
+            t.PhotoUrl,
+            t.Description,
             AverageRating = _db.Reviews.Where(r => r.TeacherId == t.Id).Select(r => (double?)r.Rating).Average(),
             ReviewCount = _db.TextReviews.Count(r => r.TeacherId == t.Id),
             Likes = _db.TeacherReactions.Count(r => r.TeacherId == t.Id && r.Value == 1),
