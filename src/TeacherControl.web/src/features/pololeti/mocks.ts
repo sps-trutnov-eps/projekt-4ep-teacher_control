@@ -44,7 +44,7 @@ const SESSION_KEY = 'teacher-control.mock-session-user'
 
 function semesterText(pololeti: number) {
   const year = 2026 + Math.floor(pololeti / 2)
-  return `${year}/${year + 1} – ${pololeti % 2 + 1}. pololetí`
+  return `${year}/${year + 1} – ${(pololeti % 2) + 1}. pololetí`
 }
 
 function initialState(): MockState {
@@ -150,7 +150,9 @@ function toResults(state: MockState, isClosed: boolean): SemesterResults {
         ...title,
         ranking,
         winnerTeacherIds: isClosed
-          ? ranking.filter((entry) => entry.rank === 1 && entry.votes > 0).map((entry) => entry.teacherId)
+          ? ranking
+              .filter((entry) => entry.rank === 1 && entry.votes > 0)
+              .map((entry) => entry.teacherId)
           : [],
       }
     }),
@@ -206,7 +208,10 @@ export const pololetiHandlers = [
       otherVotes: [],
       votes: [],
     })
-    return HttpResponse.json({ closedPololeti: closed.pololeti, currentPololeti: closed.pololeti + 1 })
+    return HttpResponse.json({
+      closedPololeti: closed.pololeti,
+      currentPololeti: closed.pololeti + 1,
+    })
   }),
 
   http.get('*/api/pololeti/teachers/:teacherId/awards', ({ params }) => {

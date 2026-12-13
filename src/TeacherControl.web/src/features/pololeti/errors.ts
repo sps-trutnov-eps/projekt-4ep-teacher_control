@@ -1,10 +1,13 @@
 import { ApiError } from './api'
 
-/** Srozumitelná česká hláška pro chybu z API, aby žák nedostal jen „něco se nepovedlo“. */
-export function getPololetiErrorMessage(error: unknown, fallback: string, closing = false): string {
+/**
+ * Společná funkce pro české hlášky chyb API (texty dle dohody týmu Pololetí).
+ * Pro ostatní stavy vrací náhradní text konkrétní akce.
+ */
+export function getPololetiErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
     if (error.status === 401) {
-      return 'Nejsi přihlášený. Přihlas se prosím znovu.'
+      return 'Pro pokračování se přihlas.'
     }
 
     if (error.status === 403) {
@@ -12,12 +15,11 @@ export function getPololetiErrorMessage(error: unknown, fallback: string, closin
     }
 
     if (error.status === 409) {
-      if (closing) return 'Toto pololetí již bylo uzavřeno.'
-      return 'Pololetí je už uzavřené, hlasovat v něm nejde.'
+      return 'Toto pololetí již bylo uzavřeno.'
     }
 
     if (error.status >= 500) {
-      return 'Server teď neodpovídá. Zkus to prosím za chvíli.'
+      return 'Nastala chyba serveru. Zkus to později.'
     }
   }
 

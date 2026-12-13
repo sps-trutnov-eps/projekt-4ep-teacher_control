@@ -208,12 +208,12 @@ export function ResultsPage() {
       >
         <Stack>
           <Text>
-            Uzavřením se uloží vítězové všech kategorií a začne nové pololetí s nulovými hlasy.
-            Tuto akci nelze vrátit.
+            Uzavřením se uloží vítězové všech kategorií a začne nové pololetí s nulovými hlasy. Tuto
+            akci nelze vrátit.
           </Text>
           {closeSemester.isError ? (
             <Alert color="red" title="Chyba">
-              {getPololetiErrorMessage(closeSemester.error, 'Pololetí se nepodařilo uzavřít.', true)}
+              {getPololetiErrorMessage(closeSemester.error, 'Pololetí se nepodařilo uzavřít.')}
             </Alert>
           ) : null}
           <Group justify="end">

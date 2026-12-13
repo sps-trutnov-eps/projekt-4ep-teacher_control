@@ -80,8 +80,10 @@ test('správce může zrušit potvrzení a poté uzavřít pololetí', async () 
   await closeCurrent()
   const ranking = await screen.findByRole('region', { name: 'Nejlepší učitel' })
   expect(within(ranking).getAllByText('Hlasů: 0')).toHaveLength(4)
-  fireEvent.click(screen.getByLabelText('Vyber pololetí'))
-  fireEvent.click(await screen.findByRole('option', { name: '2026/2027 – 1. pololetí – uzavřené' }))
+  fireEvent.click(screen.getByRole('combobox', { name: 'Vyber pololetí' }))
+  fireEvent.click(
+    await screen.findByRole('option', { name: '2026/2027 – 1. pololetí – uzavřené', hidden: true }),
+  )
   const tied = await screen.findByRole('region', { name: 'Nejvtipnější učitel' })
   expect(await within(tied).findAllByText('🏆 Vítěz kategorie')).toHaveLength(2)
   expect(within(tied).getAllByText('1.')).toHaveLength(2)
