@@ -1,11 +1,11 @@
 import { Alert, Avatar, Button, Group, Skeleton, Stack, Text } from '@mantine/core'
 import { useAuth } from '@/shared/auth'
-import { useReviewTeacher } from '../api'
+import { useReviewTeacher, useDeleteReview } from '../api'
 import classes from '../Recenze.module.css'
 import { formatRating, formatReviewCount, formatTeacherName } from '../format'
 import { BRAND } from '../theme'
-import type { ReviewTeacherDetail } from '../types'
-import { IconArrowLeft, IconPencil } from './icons'
+import type { ReviewTeacherDetail, Review } from '../types'
+import { IconArrowLeft, IconPencil, IconTrash } from './icons'
 import { ReviewList } from './ReviewList'
 import { TeacherReactionButtons } from './TeacherReactionButtons'
 import { StarRating } from './StarRating'
@@ -14,11 +14,13 @@ interface TeacherDetailProps {
   teacherId: number
   onBack: () => void
   onWrite: () => void
+  onEdit?: (review: Review) => void
 }
 
 /** Teacher profile, reactions, and reviews. */
-export function TeacherDetail({ teacherId, onBack, onWrite }: TeacherDetailProps) {
+export function TeacherDetail({ teacherId, onBack, onWrite, onEdit }: TeacherDetailProps) {
   const { data: teacher, isPending, isError } = useReviewTeacher(teacherId)
+  const myReview = teacher?.reviews.find((r) => r.isMine)
 
   return (
     <Stack gap="md">
@@ -48,7 +50,13 @@ export function TeacherDetail({ teacherId, onBack, onWrite }: TeacherDetailProps
             </Text>
             <TeacherReactionButtons teacher={teacher} />
           </section>
-          <WriteReviewAction onWrite={onWrite} />
+
+          {myReview ? (
+            <MyReviewSection review={myReview} onEdit={onEdit} />
+          ) : (
+            <WriteReviewAction onWrite={onWrite} />
+          )}
+
           <ReviewList key={teacher.id} teacherId={teacher.id} total={teacher.reviewCount} />
         </>
       )}
@@ -100,6 +108,58 @@ function ProfileCard({ teacher }: { teacher: ReviewTeacherDetail }) {
               <Text className={classes.muted}>Zatím bez recenzí</Text>
             )}
           </Stack>
+        </Group>
+      </Stack>
+    </section>
+  )
+}
+
+interface MyReviewSectionProps {
+  review: Review
+  onEdit?: (review: Review) => void
+}
+
+function MyReviewSection({ review, onEdit }: MyReviewSectionProps) {
+  const deleteReview = useDeleteReview(review.id)
+
+  const handleDelete = async () => {
+    if (!confirm('Opravdu smazat recenzi?')) return
+    try {
+      await deleteReview.mutateAsync()
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  return (
+    <section className={classes.panel}>
+      <Stack gap="md">
+        <Stack gap={4}>
+          <Text fw={600}>Tvoje recenze</Text>
+          <Group gap="sm">
+            <StarRating value={review.rating} size="sm" />
+          </Group>
+        </Stack>
+
+        <p className={classes.reviewText}>{review.content}</p>
+
+        <Group gap="sm" justify="flex-end">
+          <Button
+            variant="default"
+            leftSection={<IconPencil size={16} />}
+            onClick={() => onEdit?.(review)}
+          >
+            Upravit
+          </Button>
+          <Button
+            color="red"
+            variant="light"
+            leftSection={<IconTrash size={16} />}
+            onClick={handleDelete}
+            loading={deleteReview.isPending}
+          >
+            Smazat
+          </Button>
         </Group>
       </Stack>
     </section>

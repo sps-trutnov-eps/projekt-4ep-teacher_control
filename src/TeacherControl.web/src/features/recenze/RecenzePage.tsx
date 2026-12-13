@@ -2,20 +2,20 @@ import { Alert, Stack, Text } from '@mantine/core'
 import { useState } from 'react'
 import { useReviewTeachers } from './api'
 import { IconSearch } from './components/icons'
-import { ReviewForm } from './components/ReviewForm'
+import { ReviewForm, ReviewEdit } from './components/ReviewForm'
 import { TeacherDetail } from './components/TeacherDetail'
 import { TeacherList, TeacherListSkeleton } from './components/TeacherList'
 import { TeacherSearch } from './components/TeacherSearch'
 import { formatTeacherName } from './format'
 import classes from './Recenze.module.css'
-import type { ReviewTeacher, TeacherSort } from './types'
+import type { ReviewTeacher, TeacherSort, Review } from './types'
 
 const PAGE_SIZE = 8
 
 /** Pod touhle šířkou je vidět buď seznam, nebo detail — stejná hranice jako v CSS. */
 const SINGLE_COLUMN_QUERY = '(max-width: 74.99em)'
 
-type DetailMode = 'profile' | 'write'
+type DetailMode = 'profile' | 'write' | 'edit'
 
 const TEACHER_SORTERS: Record<TeacherSort, (a: ReviewTeacher, b: ReviewTeacher) => number> = {
   reviews: (a, b) => b.reviewCount - a.reviewCount,
@@ -35,6 +35,7 @@ export function RecenzePage() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [mode, setMode] = useState<DetailMode>('profile')
+  const [editingReview, setEditingReview] = useState<Review | null>(null)
 
   const scrollTopOnMobile = () => {
     if (window.matchMedia(SINGLE_COLUMN_QUERY).matches) {
@@ -45,12 +46,24 @@ export function RecenzePage() {
   const selectTeacher = (teacherId: number) => {
     setSelectedId(teacherId)
     setMode('profile')
+    setEditingReview(null)
     scrollTopOnMobile()
   }
 
   const changeMode = (next: DetailMode) => {
     setMode(next)
     scrollTopOnMobile()
+  }
+
+  const handleEditReview = (review: Review) => {
+    setEditingReview(review)
+    setMode('edit')
+    scrollTopOnMobile()
+  }
+
+  const handleReviewUpdated = () => {
+    setMode('profile')
+    setEditingReview(null)
   }
 
   const allTeachers = teachersQuery.data ?? []
@@ -114,11 +127,20 @@ export function RecenzePage() {
                 onBack={() => changeMode('profile')}
                 onSubmitted={() => changeMode('profile')}
               />
+            ) : mode === 'edit' && editingReview ? (
+              <ReviewEdit
+                key={editingReview.id}
+                review={editingReview}
+                teacherId={selectedId}
+                onBack={() => handleReviewUpdated()}
+                onUpdated={() => handleReviewUpdated()}
+              />
             ) : (
               <TeacherDetail
                 teacherId={selectedId}
                 onBack={() => setSelectedId(null)}
                 onWrite={() => changeMode('write')}
+                onEdit={handleEditReview}
               />
             )}
           </section>

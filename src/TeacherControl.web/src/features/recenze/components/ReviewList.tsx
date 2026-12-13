@@ -1,8 +1,11 @@
-import { Alert, Avatar, Button, Group, Skeleton, Stack, Text } from '@mantine/core'
+import { Alert, Avatar, Button, Group, Skeleton, Stack, Text, ActionIcon, Menu } from '@mantine/core'
 import { useState } from 'react'
-import { useTeacherReviews } from '../api'
+import { useTeacherReviews, useDeleteReview } from '../api'
 import classes from '../Recenze.module.css'
 import { formatReviewDate } from '../format'
+import { ReportDialog } from './ReportDialog'
+import { StarRating } from './StarRating'
+import { IconDots, IconTrash, IconFlag } from './icons'
 import type { Review } from '../types'
 
 const PAGE_SIZE = 5
@@ -10,9 +13,10 @@ const PAGE_SIZE = 5
 interface ReviewListProps {
   teacherId: number
   total: number
+  onEditReview?: (review: Review) => void
 }
 
-export function ReviewList({ teacherId, total }: ReviewListProps) {
+export function ReviewList({ teacherId, total, onEditReview }: ReviewListProps) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const reviewsQuery = useTeacherReviews(teacherId)
 
@@ -38,7 +42,7 @@ export function ReviewList({ teacherId, total }: ReviewListProps) {
       ) : (
         <Stack gap={0}>
           {reviewsQuery.data.slice(0, visibleCount).map((review) => (
-            <ReviewItem key={review.id} review={review} />
+            <ReviewItem key={review.id} review={review} onEdit={onEditReview} />
           ))}
 
           {reviewsQuery.data.length > visibleCount ? (
@@ -57,26 +61,72 @@ export function ReviewList({ teacherId, total }: ReviewListProps) {
   )
 }
 
-function ReviewItem({ review }: { review: Review }) {
-  const author = review.isMine ? 'Tvoje recenze' : 'Student'
+function ReviewItem({ review, onEdit }: { review: Review; onEdit?: (review: Review) => void }) {
+  const [reportDialogOpened, setReportDialogOpened] = useState(false)
+  const deleteReview = useDeleteReview(review.id)
+
+  const author = review.isMine ? 'Tvoje recenze' : review.authorName || 'Anonymní žák'
+
+  const handleDelete = async () => {
+    if (confirm('Opravdu smazat recenzi?')) {
+      await deleteReview.mutateAsync()
+    }
+  }
 
   return (
-    <article className={classes.reviewCard}>
-      <Stack gap={10}>
-        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
-          <Group gap="sm" wrap="nowrap" miw={0}>
-            <Avatar radius="xl" size={40} classNames={{ placeholder: classes.avatar }} />
-            <Stack gap={0} miw={0}>
-              <Text className={classes.reviewAuthor} truncate>
-                {author}
-              </Text>
-              <Text className={classes.muted}>{formatReviewDate(review.createdAt)}</Text>
-            </Stack>
-          </Group>
-        </Group>
+    <>
+      <article className={classes.reviewCard}>
+        <Stack gap={10}>
+          <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+            <Group gap="sm" wrap="nowrap" miw={0}>
+              <Avatar radius="xl" size={40} classNames={{ placeholder: classes.avatar }} />
+              <Stack gap={0} miw={0}>
+                <Text className={classes.reviewAuthor} truncate>
+                  {author}
+                </Text>
+                <Text className={classes.muted}>{formatReviewDate(review.createdAt)}</Text>
+              </Stack>
+            </Group>
 
-        <p className={classes.reviewText}>{review.content}</p>
-      </Stack>
-    </article>
+            {review.isMine ? (
+              <Menu position="bottom-end" shadow="md" radius="md">
+                <Menu.Target>
+                  <ActionIcon variant="subtle" color="gray">
+                    <IconDots size={18} />
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item onClick={() => onEdit?.(review)}>Upravit</Menu.Item>
+                  <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={handleDelete}>
+                    Smazat
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            ) : (
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                onClick={() => setReportDialogOpened(true)}
+                title="Nahlásit recenzi"
+              >
+                <IconFlag size={18} />
+              </ActionIcon>
+            )}
+          </Group>
+
+          <Group gap="sm">
+            <StarRating value={review.rating} size="sm" />
+          </Group>
+
+          <p className={classes.reviewText}>{review.content}</p>
+        </Stack>
+      </article>
+
+      <ReportDialog
+        reviewId={review.id}
+        opened={reportDialogOpened}
+        onClose={() => setReportDialogOpened(false)}
+      />
+    </>
   )
 }

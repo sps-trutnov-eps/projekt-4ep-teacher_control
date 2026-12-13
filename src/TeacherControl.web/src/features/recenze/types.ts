@@ -20,10 +20,24 @@ export interface ReviewTeacherDetail extends ReviewTeacher {
 export interface Review {
   id: number
   teacherId: number
+  rating: number
   content: string
   createdAt: string
   updatedAt: string | null
   isMine: boolean
+  authorName?: string
+  authorEmail?: string
+}
+
+export interface Report {
+  id: number
+  reviewId: number
+  reason: string
+  reportedAt: string
+  isHidden: boolean
+  authorName: string
+  authorEmail: string
+  review: Review
 }
 
 export interface TeacherReaction {
