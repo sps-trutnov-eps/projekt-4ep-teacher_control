@@ -352,8 +352,6 @@ public class PololetiService
     {
         for (var e = (Exception?)exception; e is not null; e = e.InnerException)
         {
-            if (e is DbUpdateException)
-                return true;
             if (e is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
                 return true;
         }
