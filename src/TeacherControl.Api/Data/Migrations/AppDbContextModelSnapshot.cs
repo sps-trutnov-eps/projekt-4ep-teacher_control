@@ -173,7 +173,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("BingoBoards", (string)null);
+                    b.ToTable("BingoBoards");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.BingoBoardQuoteEntity", b =>
@@ -203,7 +203,7 @@ namespace TeacherControl.Api.Data.Migrations
                     b.HasIndex("BingoBoardId", "Position")
                         .IsUnique();
 
-                    b.ToTable("BingoBoardQuotes", null, t =>
+                    b.ToTable("BingoBoardQuotes", t =>
                         {
                             t.HasCheckConstraint("CK_BingoBoardQuotes_Position", "\"Position\" >= 0");
                         });
@@ -232,7 +232,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("WinningTeacherId");
 
-                    b.ToTable("HistoricTitles", null, t =>
+                    b.ToTable("HistoricTitles", t =>
                         {
                             t.HasCheckConstraint("CK_HistoricTitles_Pololeti", "\"Pololeti\" >= 0");
                         });
@@ -265,7 +265,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("LateArrivals", null, t =>
+                    b.ToTable("LateArrivals", t =>
                         {
                             t.HasCheckConstraint("CK_LateArrivals_Duration", "\"TimeSpan\" >= INTERVAL '0 seconds'");
                         });
@@ -303,7 +303,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("Reviews", null, t =>
+                    b.ToTable("Reviews", t =>
                         {
                             t.HasCheckConstraint("CK_Reviews_Rating", "\"Rating\" BETWEEN 1 AND 5");
                         });
@@ -345,7 +345,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Teachers", null, t =>
+                    b.ToTable("Teachers", t =>
                         {
                             t.HasCheckConstraint("CK_Teachers_Mood", "\"Mood\" BETWEEN 1 AND 5");
                         });
@@ -373,28 +373,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("TeacherQuotes", (string)null);
-                });
-
-            modelBuilder.Entity("TeacherControl.Api.Entities.TeacherReactionEntity", b =>
-                {
-                    b.Property<int>("TeacherId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("UserId")
-                        .HasColumnType("text");
-
-                    b.Property<int>("Value")
-                        .HasColumnType("integer");
-
-                    b.HasKey("TeacherId", "UserId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("TeacherReactions", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_TeacherReactions_Value", "\"Value\" IN (-1, 1)");
-                        });
+                    b.ToTable("TeacherQuotes");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.TeacherTitleEntity", b =>
@@ -412,43 +391,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TeacherTitles", (string)null);
-                });
-
-            modelBuilder.Entity("TeacherControl.Api.Entities.TextReviewEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("AuthorId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasMaxLength(5000)
-                        .HasColumnType("character varying(5000)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("TeacherId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AuthorId");
-
-                    b.HasIndex("TeacherId", "AuthorId")
-                        .IsUnique();
-
-                    b.ToTable("TextReviews", (string)null);
+                    b.ToTable("TeacherTitles");
                 });
 
             modelBuilder.Entity("TeacherControl.Api.Entities.TitleVoteEntity", b =>
@@ -474,7 +417,7 @@ namespace TeacherControl.Api.Data.Migrations
 
                     b.HasIndex("TeacherTitleId");
 
-                    b.ToTable("TitleVotes", null, t =>
+                    b.ToTable("TitleVotes", t =>
                         {
                             t.HasCheckConstraint("CK_TitleVotes_Pololeti", "\"Pololeti\" >= 0");
                         });
@@ -702,44 +645,6 @@ namespace TeacherControl.Api.Data.Migrations
                         .HasForeignKey("TeacherId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("Teacher");
-                });
-
-            modelBuilder.Entity("TeacherControl.Api.Entities.TeacherReactionEntity", b =>
-                {
-                    b.HasOne("TeacherControl.Api.Entities.TeacherEntity", "Teacher")
-                        .WithMany()
-                        .HasForeignKey("TeacherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("TeacherControl.Api.Entities.UserEntity", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Teacher");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("TeacherControl.Api.Entities.TextReviewEntity", b =>
-                {
-                    b.HasOne("TeacherControl.Api.Entities.UserEntity", "Author")
-                        .WithMany()
-                        .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("TeacherControl.Api.Entities.TeacherEntity", "Teacher")
-                        .WithMany()
-                        .HasForeignKey("TeacherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Author");
 
                     b.Navigation("Teacher");
                 });

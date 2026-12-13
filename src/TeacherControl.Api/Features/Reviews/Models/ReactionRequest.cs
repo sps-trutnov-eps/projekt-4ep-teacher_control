@@ -8,8 +8,7 @@ public sealed class ReactionRequest : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (Value is not (-1 or 0 or 1))
-            yield return new ValidationResult(
-                "Hodnota musí být 1 (Like), -1 (Dislike) nebo 0 (zrušení hlasu).", [nameof(Value)]);
+        if (Value is not (-1 or 1))
+            yield return new ValidationResult("Hodnota musí být 1 (Like) nebo -1 (Dislike).", [nameof(Value)]);
     }
 }
