@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+
 using Npgsql;
+
 using TeacherControl.Api.Data;
 using TeacherControl.Api.Entities;
 using TeacherControl.Api.Features.Reviews.Models;
@@ -15,7 +17,7 @@ public sealed class ReviewsService
         _db = db;
     }
 
-    public async Task<List<TeacherResponse>> GetTeachersAsync(
+    public async Task<List<ReviewsTeacherResponse>> GetTeachersAsync(
         string userId, string? search, CancellationToken cancellationToken)
     {
         var query = _db.Teachers.AsNoTracking().AsQueryable();
@@ -40,18 +42,23 @@ public sealed class ReviewsService
         return rows.Select(t =>
         {
             var (firstName, lastName) = SplitName(t.Name);
-            return new TeacherResponse(t.Id, t.Name, firstName, lastName, t.Nickname, t.PhotoUrl,
+            return new ReviewsTeacherResponse(t.Id, t.Name, firstName, lastName, t.Nickname, t.PhotoUrl,
                 t.Description, t.AverageRating, t.ReviewCount, t.Likes, t.Dislikes, t.MyReaction);
         }).ToList();
     }
 
-    public async Task<TeacherProfileResponse?> GetTeacherAsync(
+    public async Task<ReviewsTeacherProfileResponse?> GetTeacherAsync(
         int teacherId, string userId, CancellationToken cancellationToken)
     {
         var teacher = await _db.Teachers.AsNoTracking().Where(t => t.Id == teacherId)
             .Select(t => new
             {
-                t.Id, t.Name, Nickname = t.LoginName, t.PhotoUrl, t.Description, t.Mood,
+                t.Id,
+                t.Name,
+                Nickname = t.LoginName,
+                t.PhotoUrl,
+                t.Description,
+                t.Mood,
                 AverageRating = _db.Reviews.Where(r => r.TeacherId == t.Id)
                     .Select(r => (double?)r.Rating).Average(),
                 ReviewCount = _db.TextReviews.Count(r => r.TeacherId == t.Id),
@@ -64,13 +71,13 @@ public sealed class ReviewsService
 
         var reviews = await GetTeacherReviewsAsync(teacherId, userId, cancellationToken);
         var (firstName, lastName) = SplitName(teacher.Name);
-        return new TeacherProfileResponse(teacher.Id, teacher.Name, firstName, lastName, teacher.Nickname,
+        return new ReviewsTeacherProfileResponse(teacher.Id, teacher.Name, firstName, lastName, teacher.Nickname,
             teacher.PhotoUrl,
             teacher.Description, teacher.Mood, teacher.AverageRating, teacher.ReviewCount, teacher.Likes,
             teacher.Dislikes, teacher.MyReaction, reviews);
     }
 
-    public async Task<List<ReviewResponse>?> GetReviewsAsync(
+    public async Task<List<ReviewsReviewResponse>?> GetReviewsAsync(
         int teacherId, string userId, CancellationToken cancellationToken)
     {
         if (!await _db.Teachers.AnyAsync(t => t.Id == teacherId, cancellationToken)) return null;
@@ -169,13 +176,13 @@ public sealed class ReviewsService
         };
     }
 
-    private Task<List<ReviewResponse>> GetTeacherReviewsAsync(
+    private Task<List<ReviewsReviewResponse>> GetTeacherReviewsAsync(
         int teacherId, string userId, CancellationToken cancellationToken) =>
         _db.TextReviews.AsNoTracking().Where(r => r.TeacherId == teacherId)
             .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
-            .Select(r => new ReviewResponse(r.Id, r.TeacherId, r.Content, r.CreatedAt, r.UpdatedAt, r.AuthorId == userId))
+            .Select(r => new ReviewsReviewResponse(r.Id, r.TeacherId, r.Content, r.CreatedAt, r.UpdatedAt, r.AuthorId == userId))
             .ToListAsync(cancellationToken);
 
-    private static ReviewResponse ToResponse(TextReviewEntity review, string userId) =>
+    private static ReviewsReviewResponse ToResponse(TextReviewEntity review, string userId) =>
         new(review.Id, review.TeacherId, review.Content, review.CreatedAt, review.UpdatedAt, review.AuthorId == userId);
 }
