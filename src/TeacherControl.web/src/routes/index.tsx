@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import { BingoPage } from '@/features/bingo'
+import { BingoPage, DailyBingoWinnerCard } from '@/features/bingo'
 import { VzorPage } from '@/features/vzor'
 import { FeatureTodo } from './FeatureTodo'
 
@@ -20,7 +20,7 @@ export const APP_ROUTES = [
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<BingoPage />} />
+      <Route path="/" element={<DailyBingoWinnerCard />} />
       {APP_ROUTES.map((route) => (
         <Route key={route.path} path={route.path} element={route.element} />
       ))}

@@ -140,7 +140,7 @@ public class TeacherBingoController : ControllerBase
     }
 
     [HttpGet("quotes/pending")]
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = "admin,Admin")]
     [EndpointSummary("Get teacher quotes waiting for approval")]
     public async Task<ActionResult<IReadOnlyList<TeacherQuoteDto>>> GetPendingQuotes(CancellationToken cancellationToken)
     {
@@ -148,7 +148,7 @@ public class TeacherBingoController : ControllerBase
     }
 
     [HttpPost("quotes/{quoteId}/approve")]
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = "admin,Admin")]
     [EndpointSummary("Approve a pending teacher quote")]
     public async Task<ActionResult<TeacherQuoteDto>> ApproveQuote(int quoteId, CancellationToken cancellationToken)
     {
@@ -157,7 +157,7 @@ public class TeacherBingoController : ControllerBase
     }
 
     [HttpPost("quotes/{quoteId}/reject")]
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = "admin,Admin")]
     [EndpointSummary("Reject a pending teacher quote")]
     public async Task<IActionResult> RejectQuote(int quoteId, CancellationToken cancellationToken)
     {

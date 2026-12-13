@@ -43,7 +43,9 @@ test('vyhledává učitele a umožňuje je jednotlivě vybrat', async () => {
   fireEvent.click(teacherCheckbox)
   expect((teacherCheckbox as HTMLInputElement).checked).toBe(false)
 
-  fireEvent.change(screen.getByRole('textbox', { name: 'Vyhledat učitele' }), { target: { value: 'Dvořák' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Vyhledat učitele' }), {
+    target: { value: 'Dvořák' },
+  })
   expect(await screen.findByRole('checkbox', { name: 'Ing. Petr Dvořák' })).toBeDefined()
   expect(screen.queryByRole('checkbox', { name: 'Mgr. Jan Novák' })).toBeNull()
 })
@@ -58,7 +60,9 @@ test('umožňuje zrušit výběr všech učitelů', async () => {
 
   expect((teacherCheckbox as HTMLInputElement).checked).toBe(false)
   expect(screen.getByText('0 z 16 vybráno')).toBeDefined()
-  expect((screen.getByRole('button', { name: 'Zrušit výběr' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((screen.getByRole('button', { name: 'Zrušit výběr' }) as HTMLButtonElement).disabled).toBe(
+    true,
+  )
 })
 
 test('odešle novou hlášku vybraného učitele', async () => {
@@ -71,7 +75,9 @@ test('odešle novou hlášku vybraného učitele', async () => {
   })
   fireEvent.click(screen.getByRole('button', { name: 'Odeslat hlášku' }))
 
-  expect((await screen.findByRole('status')).textContent).toBe('Hláška byla odeslána ke schválení správce.')
+  expect((await screen.findByRole('status')).textContent).toBe(
+    'Hláška byla odeslána ke schválení správce.',
+  )
 })
 
 test('správce může schválit novou hlášku', async () => {
@@ -88,7 +94,8 @@ test('správce může schválit novou hlášku', async () => {
 
   const pendingText = await screen.findByText('Hláška čekající na schválení.')
   const pendingPanel = pendingText.closest('.mantine-Paper-root')
-  if (!pendingPanel) throw new Error('Panel čekající hlášky nebyl nalezen.')
+  if (!(pendingPanel instanceof HTMLElement))
+    throw new Error('Panel čekající hlášky nebyl nalezen.')
   fireEvent.click(within(pendingPanel).getByRole('button', { name: 'Schválit' }))
 
   await waitFor(() => expect(screen.queryByText('Hláška čekající na schválení.')).toBeNull())
