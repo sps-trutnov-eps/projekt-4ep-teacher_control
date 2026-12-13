@@ -4,7 +4,7 @@ Vlastník: Zbitek (design). Návrh dodržuje [`design_rules.md`](design_rules.md
 i mobil (375 px). Každá obrazovka má vlevo desktop, vpravo mobil.
 
 - Návrh v Canvě – mobil: https://canva.link/ydftf6onn3kydjd
-- Návrh v Canvě – desktop: _doplnit odkaz_
+- Návrh v Canvě – desktop: https://canva.link/m79r7lvvdammi93
 - Zdroj obrázků: [`recenze-d4/navrh.html`](recenze-d4/navrh.html) (otevři v prohlížeči)
 
 ## Obrazovky
