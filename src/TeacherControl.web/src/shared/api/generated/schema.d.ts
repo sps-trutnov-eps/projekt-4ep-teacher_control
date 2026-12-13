@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/api/abstence": {
+    "/api/reviews/teachers": {
         parameters: {
             query?: never;
             header?: never;
@@ -13,7 +13,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    search?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -26,9 +28,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["TeacherAbstenceDto"][];
-                        "application/json": components["schemas"]["TeacherAbstenceDto"][];
-                        "text/json": components["schemas"]["TeacherAbstenceDto"][];
+                        "text/plain": components["schemas"]["TeacherResponse"][];
+                        "application/json": components["schemas"]["TeacherResponse"][];
+                        "text/json": components["schemas"]["TeacherResponse"][];
                     };
                 };
             };
@@ -41,7 +43,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/abstence/{teacherId}": {
+    "/api/reviews/teachers/{teacherId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -65,9 +67,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["TeacherAbstenceDto"];
-                        "application/json": components["schemas"]["TeacherAbstenceDto"];
-                        "text/json": components["schemas"]["TeacherAbstenceDto"];
+                        "text/plain": components["schemas"]["TeacherProfileResponse"];
+                        "application/json": components["schemas"]["TeacherProfileResponse"];
+                        "text/json": components["schemas"]["TeacherProfileResponse"];
                     };
                 };
             };
@@ -80,14 +82,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/abstence/{teacherId}/late-arrival": {
+    "/api/reviews/teachers/{teacherId}/reviews": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReviewResponse"][];
+                        "application/json": components["schemas"]["ReviewResponse"][];
+                        "text/json": components["schemas"]["ReviewResponse"][];
+                    };
+                };
+            };
+        };
         put?: never;
         post: {
             parameters: {
@@ -100,9 +125,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SubmitLateArrivalRequest"];
-                    "text/json": components["schemas"]["SubmitLateArrivalRequest"];
-                    "application/*+json": components["schemas"]["SubmitLateArrivalRequest"];
+                    "application/json": components["schemas"]["ReviewRequest"];
+                    "text/json": components["schemas"]["ReviewRequest"];
+                    "application/*+json": components["schemas"]["ReviewRequest"];
                 };
             };
             responses: {
@@ -112,9 +137,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["TeacherAbstenceDto"];
-                        "application/json": components["schemas"]["TeacherAbstenceDto"];
-                        "text/json": components["schemas"]["TeacherAbstenceDto"];
+                        "text/plain": components["schemas"]["ReviewResponse"];
+                        "application/json": components["schemas"]["ReviewResponse"];
+                        "text/json": components["schemas"]["ReviewResponse"];
                     };
                 };
             };
@@ -125,7 +150,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/abstence/{teacherId}/mood": {
+    "/api/reviews/{reviewId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -133,8 +158,71 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        post: {
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    reviewId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReviewRequest"];
+                    "text/json": components["schemas"]["ReviewRequest"];
+                    "application/*+json": components["schemas"]["ReviewRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReviewResponse"];
+                        "application/json": components["schemas"]["ReviewResponse"];
+                        "text/json": components["schemas"]["ReviewResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    reviewId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/teachers/{teacherId}/reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
             parameters: {
                 query?: never;
                 header?: never;
@@ -145,9 +233,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SubmitMoodRequest"];
-                    "text/json": components["schemas"]["SubmitMoodRequest"];
-                    "application/*+json": components["schemas"]["SubmitMoodRequest"];
+                    "application/json": components["schemas"]["ReactionRequest"];
+                    "text/json": components["schemas"]["ReactionRequest"];
+                    "application/*+json": components["schemas"]["ReactionRequest"];
                 };
             };
             responses: {
@@ -157,13 +245,14 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["TeacherAbstenceDto"];
-                        "application/json": components["schemas"]["TeacherAbstenceDto"];
-                        "text/json": components["schemas"]["TeacherAbstenceDto"];
+                        "text/plain": components["schemas"]["ReactionResponse"];
+                        "application/json": components["schemas"]["ReactionResponse"];
+                        "text/json": components["schemas"]["ReactionResponse"];
                     };
                 };
             };
         };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -374,10 +463,211 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/abstence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeacherAbstenceDto"][];
+                        "application/json": components["schemas"]["TeacherAbstenceDto"][];
+                        "text/json": components["schemas"]["TeacherAbstenceDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/abstence/{teacherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeacherAbstenceDto"];
+                        "application/json": components["schemas"]["TeacherAbstenceDto"];
+                        "text/json": components["schemas"]["TeacherAbstenceDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/abstence/{teacherId}/late-arrival": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SubmitLateArrivalRequest"];
+                    "text/json": components["schemas"]["SubmitLateArrivalRequest"];
+                    "application/*+json": components["schemas"]["SubmitLateArrivalRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeacherAbstenceDto"];
+                        "application/json": components["schemas"]["TeacherAbstenceDto"];
+                        "text/json": components["schemas"]["TeacherAbstenceDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/abstence/{teacherId}/mood": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SubmitMoodRequest"];
+                    "text/json": components["schemas"]["SubmitMoodRequest"];
+                    "application/*+json": components["schemas"]["SubmitMoodRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeacherAbstenceDto"];
+                        "application/json": components["schemas"]["TeacherAbstenceDto"];
+                        "text/json": components["schemas"]["TeacherAbstenceDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CreateReviewRequest: {
+            /** Format: int32 */
+            teacherId: number | string;
+            title: string;
+            content: string;
+            /** Format: float */
+            rating: number | string;
+        };
+        ReactionRequest: {
+            /** Format: int32 */
+            value?: number | string;
+        };
+        ReactionResponse: {
+            /** Format: int32 */
+            likes: number | string;
+            /** Format: int32 */
+            dislikes: number | string;
+            /** Format: int32 */
+            myReaction: null | number | string;
+        };
+        ReviewRequest: {
+            content: string;
+        };
+        ReviewResponse: {
+            /** Format: int32 */
+            id: number | string;
+            /** Format: int32 */
+            teacherId: number | string;
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: null | string;
+            isMine: boolean;
+        };
         SubmitLateArrivalRequest: {
             /** Format: int32 */
             minutes: number | string;
@@ -398,13 +688,48 @@ export interface components {
             /** Format: int32 */
             lateArrivalMinutesToday: number | string;
         };
-        CreateReviewRequest: {
+        TeacherProfileResponse: {
             /** Format: int32 */
-            teacherId: number | string;
-            title: string;
-            content: string;
+            id: number | string;
+            name: string;
+            firstName: string;
+            lastName: string;
+            nickname: null | string;
+            photoUrl: null | string;
+            description: string;
             /** Format: float */
-            rating: number | string;
+            mood: number | string;
+            /** Format: double */
+            averageRating: null | number | string;
+            /** Format: int32 */
+            reviewCount: number | string;
+            /** Format: int32 */
+            likes: number | string;
+            /** Format: int32 */
+            dislikes: number | string;
+            /** Format: int32 */
+            myReaction: null | number | string;
+            reviews: components["schemas"]["ReviewResponse"][];
+        };
+        TeacherResponse: {
+            /** Format: int32 */
+            id: number | string;
+            name: string;
+            firstName: string;
+            lastName: string;
+            nickname: null | string;
+            photoUrl: null | string;
+            description: string;
+            /** Format: double */
+            averageRating: null | number | string;
+            /** Format: int32 */
+            reviewCount: number | string;
+            /** Format: int32 */
+            likes: number | string;
+            /** Format: int32 */
+            dislikes: number | string;
+            /** Format: int32 */
+            myReaction: null | number | string;
         };
         UpdateReviewRequest: {
             title: string;

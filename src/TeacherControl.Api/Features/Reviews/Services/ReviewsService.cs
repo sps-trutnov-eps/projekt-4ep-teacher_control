@@ -26,7 +26,23 @@ public sealed class ReviewsService
                 || (t.LoginName != null && t.LoginName.ToLower().Contains(term)));
         }
 
-        return await ProjectTeachers(query, userId).OrderBy(t => t.Name).ToListAsync(cancellationToken);
+        var rows = await query.OrderBy(t => t.Name).Select(t => new
+        {
+            t.Id, t.Name, Nickname = t.LoginName, t.PhotoUrl, t.Description,
+            AverageRating = _db.Reviews.Where(r => r.TeacherId == t.Id).Select(r => (double?)r.Rating).Average(),
+            ReviewCount = _db.TextReviews.Count(r => r.TeacherId == t.Id),
+            Likes = _db.TeacherReactions.Count(r => r.TeacherId == t.Id && r.Value == 1),
+            Dislikes = _db.TeacherReactions.Count(r => r.TeacherId == t.Id && r.Value == -1),
+            MyReaction = _db.TeacherReactions.Where(r => r.TeacherId == t.Id && r.UserId == userId)
+                .Select(r => (int?)r.Value).SingleOrDefault()
+        }).ToListAsync(cancellationToken);
+
+        return rows.Select(t =>
+        {
+            var (firstName, lastName) = SplitName(t.Name);
+            return new TeacherResponse(t.Id, t.Name, firstName, lastName, t.Nickname, t.PhotoUrl,
+                t.Description, t.AverageRating, t.ReviewCount, t.Likes, t.Dislikes, t.MyReaction);
+        }).ToList();
     }
 
     public async Task<TeacherProfileResponse?> GetTeacherAsync(
@@ -35,7 +51,7 @@ public sealed class ReviewsService
         var teacher = await _db.Teachers.AsNoTracking().Where(t => t.Id == teacherId)
             .Select(t => new
             {
-                t.Id, t.Name, t.LoginName, t.PhotoUrl, t.Description, t.Mood,
+                t.Id, t.Name, Nickname = t.LoginName, t.PhotoUrl, t.Description, t.Mood,
                 AverageRating = _db.Reviews.Where(r => r.TeacherId == t.Id)
                     .Select(r => (double?)r.Rating).Average(),
                 ReviewCount = _db.TextReviews.Count(r => r.TeacherId == t.Id),
@@ -47,7 +63,9 @@ public sealed class ReviewsService
         if (teacher is null) return null;
 
         var reviews = await GetTeacherReviewsAsync(teacherId, userId, cancellationToken);
-        return new TeacherProfileResponse(teacher.Id, teacher.Name, teacher.LoginName, teacher.PhotoUrl,
+        var (firstName, lastName) = SplitName(teacher.Name);
+        return new TeacherProfileResponse(teacher.Id, teacher.Name, firstName, lastName, teacher.Nickname,
+            teacher.PhotoUrl,
             teacher.Description, teacher.Mood, teacher.AverageRating, teacher.ReviewCount, teacher.Likes,
             teacher.Dislikes, teacher.MyReaction, reviews);
     }
@@ -117,23 +135,20 @@ public sealed class ReviewsService
     {
         if (!await _db.Teachers.AnyAsync(t => t.Id == teacherId, cancellationToken)) return null;
 
-        var reaction = await _db.TeacherReactions
-            .SingleOrDefaultAsync(r => r.TeacherId == teacherId && r.UserId == userId, cancellationToken);
-        if (reaction is null)
+        if (value == 0)
         {
-            _db.TeacherReactions.Add(new TeacherReactionEntity
-            {
-                TeacherId = teacherId,
-                UserId = userId,
-                Value = value
-            });
+            await _db.TeacherReactions.Where(r => r.TeacherId == teacherId && r.UserId == userId)
+                .ExecuteDeleteAsync(cancellationToken);
         }
         else
         {
-            reaction.Value = value;
+            // Atomický upsert: souběžné kliknutí téhož uživatele nespadne na unikátním klíči.
+            await _db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO "TeacherReactions" ("TeacherId", "UserId", "Value")
+                VALUES ({teacherId}, {userId}, {value})
+                ON CONFLICT ("TeacherId", "UserId") DO UPDATE SET "Value" = EXCLUDED."Value"
+                """, cancellationToken);
         }
-
-        await _db.SaveChangesAsync(cancellationToken);
 
         return await _db.Teachers.Where(t => t.Id == teacherId).Select(t => new ReactionResponse(
             _db.TeacherReactions.Count(r => r.TeacherId == teacherId && r.Value == 1),
@@ -142,14 +157,17 @@ public sealed class ReviewsService
                 .Select(r => (int?)r.Value).SingleOrDefault())).SingleAsync(cancellationToken);
     }
 
-    private IQueryable<TeacherResponse> ProjectTeachers(IQueryable<TeacherEntity> query, string userId) =>
-        query.Select(t => new TeacherResponse(t.Id, t.Name, t.PhotoUrl, t.Description,
-            _db.Reviews.Where(r => r.TeacherId == t.Id).Select(r => (double?)r.Rating).Average(),
-            _db.TextReviews.Count(r => r.TeacherId == t.Id),
-            _db.TeacherReactions.Count(r => r.TeacherId == t.Id && r.Value == 1),
-            _db.TeacherReactions.Count(r => r.TeacherId == t.Id && r.Value == -1),
-            _db.TeacherReactions.Where(r => r.TeacherId == t.Id && r.UserId == userId)
-                .Select(r => (int?)r.Value).SingleOrDefault()));
+    // V tabulce Teachers je jen celé jméno; první slovo = jméno, zbytek = příjmení.
+    internal static (string FirstName, string LastName) SplitName(string name)
+    {
+        var parts = name.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return parts.Length switch
+        {
+            0 => ("", ""),
+            1 => (parts[0], ""),
+            _ => (parts[0], parts[1])
+        };
+    }
 
     private Task<List<ReviewResponse>> GetTeacherReviewsAsync(
         int teacherId, string userId, CancellationToken cancellationToken) =>

@@ -1,6 +1,29 @@
 @TeacherControl.Api_HostAddress = http://localhost:5229
 
-GET {{TeacherControl.Api_HostAddress}}/weatherforecast/
+### Přihlášení vývojovým uživatelem (nastaví cookie)
+POST {{TeacherControl.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "TeacherControl123!" }
+
+### Seznam učitelů s filtrem
+GET {{TeacherControl.Api_HostAddress}}/api/reviews/teachers?search=jan
 Accept: application/json
+
+### Profil učitele + recenze
+GET {{TeacherControl.Api_HostAddress}}/api/reviews/teachers/1
+Accept: application/json
+
+### Nová recenze
+POST {{TeacherControl.Api_HostAddress}}/api/reviews/teachers/1/reviews
+Content-Type: application/json
+
+{ "content": "Skvěle vysvětluje." }
+
+### Like (1), dislike (-1), zrušení (0)
+PUT {{TeacherControl.Api_HostAddress}}/api/reviews/teachers/1/reaction
+Content-Type: application/json
+
+{ "value": 1 }
 
 ###

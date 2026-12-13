@@ -7,18 +7,22 @@ Text je povinný, nejvýše 5000 znaků; mezery na začátku a konci se odstran�
 
 | Metoda | URL | Význam |
 | --- | --- | --- |
-| GET | `/api/reviews/teachers?search=Jan` | Vyhledání učitelů podle jména, bez rozlišení velikosti písmen |
-| GET | `/api/reviews/teachers/{teacherId}` | Profil učitele |
+| GET | `/api/reviews/teachers?search=Jan` | Vyhledání učitelů podle jména nebo loginu, bez rozlišení velikosti písmen |
+| GET | `/api/reviews/teachers/{teacherId}` | Profil učitele včetně seznamu recenzí (`reviews`) |
 | GET | `/api/reviews/teachers/{teacherId}/reviews` | Anonymní recenze, nejnovější první |
 | POST | `/api/reviews/teachers/{teacherId}/reviews` | Vytvoření vlastní recenze: `{ "content": "Text recenze" }` |
 | PUT | `/api/reviews/{reviewId}` | Úprava vlastní recenze: `{ "content": "Nový text" }` |
 | DELETE | `/api/reviews/{reviewId}` | Smazání vlastní recenze |
 | PUT | `/api/reviews/teachers/{teacherId}/reaction` | `{ "value": 1 }` like, `-1` dislike, `0` zrušení hlasu |
 
-Profil obsahuje `id`, `name`, `photoUrl`, `description`, `averageRating`, `reviewCount`,
-`likes`, `dislikes`, `myReaction`. Celkové hvězdičkové hodnocení se pouze čte z existujících
-dat ratingu; bez hodnocení je `null`. `reviewCount` počítá textové recenze F3.
-Jméno a popis jsou ze společné tabulky Teachers; předměty a přezdívka v jejím schématu chybí.
+Položka seznamu obsahuje `id`, `name`, `firstName`, `lastName`, `nickname`, `photoUrl`,
+`description`, `averageRating`, `reviewCount`, `likes`, `dislikes`, `myReaction`.
+Profil navíc obsahuje `mood` a `reviews` (seznam recenzí, nejnovější první).
+Celkové hvězdičkové hodnocení se pouze čte z existujících dat ratingu; bez hodnocení je `null`.
+`reviewCount` počítá textové recenze F3.
+`firstName` / `lastName` vznikají rozdělením `name` (první slovo / zbytek), tabulka má jen celé jméno.
+`nickname` je zatím `LoginName` ze společné tabulky Teachers (může být `null`).
+Vyučované předměty ve schématu chybí; jejich přidání vyžaduje novou migraci.
 
 Recenze obsahuje `id`, `teacherId`, `content`, `createdAt`, `updatedAt`, `isMine`.
 Časy jsou v UTC. Odpověď na hlas obsahuje `likes`, `dislikes`, `myReaction` (`null` bez hlasu).
@@ -48,5 +52,6 @@ Po úspěšném sestavení se musí aktualizovat OpenAPI export a frontendové t
 7. Neexistující učitel vrací 404 při čtení, vytvoření recenze i hlasování.
 8. Po restartu API zůstávají recenze i hlasy uložené.
 
-Dosavadní ověření: sestavení bylo blokováno TLS chybou přístupu k NuGet.
-Migrace, databázové scénáře a export OpenAPI zatím nebyly spuštěny.
+Dosavadní ověření: API se sestaví bez chyb, OpenAPI export i frontendové typy jsou přegenerované,
+žádná nová migrace nepřibyla.
+Databázové scénáře výše zatím nebyly spuštěny proti živé databázi.
