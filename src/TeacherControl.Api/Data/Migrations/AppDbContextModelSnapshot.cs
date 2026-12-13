@@ -215,6 +215,26 @@ namespace TeacherControl.Api.Data.Migrations
                     b.ToTable("BingoBoardQuoteMarks");
                 });
 
+            modelBuilder.Entity("TeacherControl.Api.Entities.ClosedPololetiEntity", b =>
+                {
+                    b.Property<int>("Pololeti")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ClosedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Pololeti");
+
+                    b.ToTable("ClosedPololeti", t =>
+                        {
+                            t.HasCheckConstraint("CK_ClosedPololeti_Pololeti", "\"Pololeti\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("TeacherControl.Api.Entities.DailyBingoWinnerEntity", b =>
                 {
                     b.Property<DateOnly>("Date")
@@ -266,6 +286,9 @@ namespace TeacherControl.Api.Data.Migrations
                     b.HasIndex("TeacherTitleId");
 
                     b.HasIndex("WinningTeacherId");
+
+                    b.HasIndex("Pololeti", "TeacherTitleId", "WinningTeacherId")
+                        .IsUnique();
 
                     b.ToTable("HistoricTitles", t =>
                         {
