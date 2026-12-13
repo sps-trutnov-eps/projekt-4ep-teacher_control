@@ -29,7 +29,7 @@ Pak v rootu repa:
 
 ```bash
 cp .env.example .env
-docker compose -f db-only.compose.yaml up -d
+docker compose -f docker/db-only.docker-compose.yaml --env-file .env up -d
 dotnet run --project src/TeacherControl.Api
 ```
 
@@ -50,6 +50,9 @@ pnpm format && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 5. **Uživatele ber jen přes `useAuth()`**, vlastní přihlášení nikdo nepíše — dělá se to ve featuře F6.
 
 Chybí endpoint? Zamockuj si ho v `mocks.ts` své featury, ať nečekáš na backend.
+
+Výběr učitele, jeho avatar a zapojení sekce do profilu `/ucitel/<id>` jsou v
+`src/shared/teachers`, návod v tamním `README.md`.
 
 ## Kde se ptát
 
