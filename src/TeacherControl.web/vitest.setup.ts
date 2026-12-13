@@ -1,6 +1,12 @@
 import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 import { server } from './src/mocks/server'
 
+// Mantine Combobox posouvá aktivní položku; jsdom tuto DOM metodu neimplementuje.
+Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+  configurable: true,
+  value: vi.fn(),
+})
+
 // jsdom neumí matchMedia a Mantine ho potřebuje. Bez tohohle spadne každý test s UI.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
