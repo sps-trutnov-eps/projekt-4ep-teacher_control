@@ -1,12 +1,13 @@
 import { Alert, Anchor, Box, Group, Loader, Rating, Stack, Text, Title } from '@mantine/core'
 import { Link } from 'react-router'
 import type { TeacherSectionProps } from '@/shared/teachers'
-import { useTeacherDetails, useTeachers } from '../api'
+import { useTeacherAverageRating, useTeacherDetails } from '../api'
+import { formatAwardYear } from '../formatAwardYear'
 
 /** Sekce Hodnocení v profilu učitele (`/ucitel/<id>`). */
 export function TeacherRatingSection({ teacherId }: TeacherSectionProps) {
   const { data: details, isPending, isError } = useTeacherDetails(teacherId)
-  const { data: teachers } = useTeachers()
+  const { data: averageRating } = useTeacherAverageRating(teacherId)
 
   if (isPending) {
     return <Loader size="sm" />
@@ -20,8 +21,7 @@ export function TeacherRatingSection({ teacherId }: TeacherSectionProps) {
     )
   }
 
-  const teacherListItem = teachers?.find((t) => Number(t.id) === teacherId)
-  const reviewRating = Number(teacherListItem?.review) || 0
+  const reviewRating = averageRating ?? 0
 
   return (
     <Stack gap="md">
@@ -62,12 +62,7 @@ export function TeacherRatingSection({ teacherId }: TeacherSectionProps) {
         {details.awards.length > 0 ? (
           <Stack gap="xs">
             {details.awards.map((item, idx) => {
-              const yearNum = Number(item.year)
-              const displayYear = !Number.isNaN(yearNum)
-                ? yearNum < 1000
-                  ? 2026 + yearNum
-                  : yearNum
-                : null
+              const displayYear = formatAwardYear(item.year)
               return (
                 <Anchor key={idx} component={Link} to="/pololeti" size="md">
                   {item.award}

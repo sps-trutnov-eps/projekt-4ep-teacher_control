@@ -2,6 +2,7 @@ import { Box, Title, Text, Stack, Group, Rating, Button, Image, Card, Anchor } f
 import { Link } from 'react-router'
 import { teacherProfilePath } from '@/shared/teachers'
 import { DEFAULT_TEACHER_IMAGE, type TeacherDetails, type TeacherListItem } from '../types'
+import { formatAwardYear } from '../formatAwardYear'
 
 interface TeacherDetailProps {
   teacher: TeacherListItem
@@ -86,12 +87,7 @@ export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) 
             </Title>
             {details.awards.length > 0 ? (
               details.awards.map((item, idx) => {
-                const yearNum = Number(item.year)
-                const displayYear = !isNaN(yearNum)
-                  ? yearNum < 1000
-                    ? 2026 + yearNum
-                    : yearNum
-                  : null
+                const displayYear = formatAwardYear(item.year)
                 return (
                   <Anchor
                     key={idx}
