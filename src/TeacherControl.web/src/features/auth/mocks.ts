@@ -2,10 +2,12 @@ import { HttpResponse, http } from 'msw'
 import type { User } from '@/shared/auth'
 import type {
   ConfirmCodeRequest,
+  ForgotPasswordRequest,
   LoginRequest,
   ProblemDetails,
   RegisterRequest,
   ResendCodeRequest,
+  ResetPasswordRequest,
 } from './types'
 
 interface PendingRegistration {
@@ -14,9 +16,11 @@ interface PendingRegistration {
   createdAt: number
 }
 
-// Úložiště pro rozpracované registrace a vytvořené uživatele v MSW
+// Úložiště pro rozpracované registrace, reset hesla a vytvořené uživatele v MSW
 const pendingRegistrations = new Map<string, PendingRegistration>()
+const pendingPasswordResets = new Map<string, { code: string; createdAt: number }>()
 const registeredUsers = new Map<string, User>()
+const registeredPasswords = new Map<string, string>()
 
 const SESSION_USER_KEY = 'teacher-control.mock-session-user'
 
@@ -123,6 +127,9 @@ export const authHandlers = [
     }
 
     if (email) {
+      if (pending?.password) {
+        registeredPasswords.set(email, pending.password)
+      }
       registeredUsers.set(email, user)
       pendingRegistrations.delete(email)
     }
@@ -175,6 +182,16 @@ export const authHandlers = [
       return HttpResponse.json(error, { status: 401 })
     }
 
+    const savedPassword = registeredPasswords.get(email)
+    if (savedPassword && savedPassword !== body.password) {
+      const error: ProblemDetails = {
+        title: 'Neplatné přihlašovací údaje',
+        detail: 'Neplatný e-mail nebo heslo.',
+        status: 401,
+      }
+      return HttpResponse.json(error, { status: 401 })
+    }
+
     const existing = registeredUsers.get(email)
     const namePart = email.split('@')[0]
     const formattedName = namePart
@@ -208,5 +225,62 @@ export const authHandlers = [
       return new HttpResponse(null, { status: 401 })
     }
     return HttpResponse.json(user)
+  }),
+
+  http.post('*/api/auth/forgot-password', async ({ request }) => {
+    const body = (await request.json()) as ForgotPasswordRequest
+    const email = body.email?.trim().toLowerCase()
+
+    if (!email || !email.endsWith('@spstrutnov.cz')) {
+      const error: ProblemDetails = {
+        title: 'Neplatný e-mail',
+        detail: 'Zadejte platný školní e-mail @spstrutnov.cz.',
+        status: 400,
+      }
+      return HttpResponse.json(error, { status: 400 })
+    }
+
+    pendingPasswordResets.set(email, {
+      code: MOCK_CONFIRMATION_CODE,
+      createdAt: Date.now(),
+    })
+
+    console.info(`[MSW Auth] Kód pro obnovení hesla pro ${email} je: ${MOCK_CONFIRMATION_CODE}`)
+
+    return HttpResponse.json({
+      message: 'Pokud účet s tímto e-mailem existuje, byl na něj odeslán kód pro obnovení hesla.',
+    })
+  }),
+
+  http.post('*/api/auth/reset-password', async ({ request }) => {
+    const body = (await request.json()) as ResetPasswordRequest
+    const email = body.email?.trim().toLowerCase()
+    const code = body.code?.trim()
+
+    if (!email || !email.endsWith('@spstrutnov.cz')) {
+      const error: ProblemDetails = {
+        title: 'Neplatný e-mail',
+        detail: 'Zadejte platný školní e-mail @spstrutnov.cz.',
+        status: 400,
+      }
+      return HttpResponse.json(error, { status: 400 })
+    }
+
+    const pending = pendingPasswordResets.get(email)
+    if (!pending || (code !== MOCK_CONFIRMATION_CODE && pending.code !== code)) {
+      const error: ProblemDetails = {
+        title: 'Neplatný kód',
+        detail: 'Zadaný kód je nesprávný nebo vypršel.',
+        status: 400,
+      }
+      return HttpResponse.json(error, { status: 400 })
+    }
+
+    registeredPasswords.set(email, body.newPassword)
+    pendingPasswordResets.delete(email)
+
+    return HttpResponse.json({
+      message: 'Heslo bylo úspěšně změněno. Nyní se můžete přihlásit novým heslem.',
+    })
   }),
 ]

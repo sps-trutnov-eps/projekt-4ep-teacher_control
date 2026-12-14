@@ -113,6 +113,12 @@ export function LoginPage() {
               {...register('password')}
             />
 
+            <Text size="sm" ta="right">
+              <Anchor component={Link} to="/forgot-password" size="sm">
+                Zapomenuté heslo?
+              </Anchor>
+            </Text>
+
             {error ? (
               <Alert color="red" title="Chyba přihlášení">
                 {error}

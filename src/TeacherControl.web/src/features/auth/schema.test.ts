@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { confirmCodeSchema, loginSchema, registerSchema, schoolEmailSchema } from './schema'
+import {
+  confirmCodeSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  schoolEmailSchema,
+} from './schema'
 
 describe('auth schemas', () => {
   describe('schoolEmailSchema', () => {
@@ -164,6 +171,55 @@ describe('auth schemas', () => {
         password: 'SecretPassword',
       })
       expect(result2.success).toBe(false)
+    })
+  })
+
+  describe('forgotPasswordSchema', () => {
+    it('accepts valid @spstrutnov.cz email', () => {
+      const result = forgotPasswordSchema.safeParse({ email: 'martin.hoffmann@spstrutnov.cz' })
+      expect(result.success).toBe(true)
+    })
+
+    it('rejects non-school email', () => {
+      const result = forgotPasswordSchema.safeParse({ email: 'martin.hoffmann@gmail.com' })
+      expect(result.success).toBe(false)
+    })
+  })
+
+  describe('resetPasswordSchema', () => {
+    it('accepts valid 6-digit code and matching strong passwords', () => {
+      const result = resetPasswordSchema.safeParse({
+        code: '123456',
+        newPassword: 'NewPassword123!',
+        confirmNewPassword: 'NewPassword123!',
+      })
+      expect(result.success).toBe(true)
+    })
+
+    it('rejects invalid code or weak/mismatched passwords', () => {
+      expect(
+        resetPasswordSchema.safeParse({
+          code: '12345',
+          newPassword: 'NewPassword123!',
+          confirmNewPassword: 'NewPassword123!',
+        }).success,
+      ).toBe(false)
+
+      expect(
+        resetPasswordSchema.safeParse({
+          code: '123456',
+          newPassword: 'weak',
+          confirmNewPassword: 'weak',
+        }).success,
+      ).toBe(false)
+
+      expect(
+        resetPasswordSchema.safeParse({
+          code: '123456',
+          newPassword: 'NewPassword123!',
+          confirmNewPassword: 'DifferentPassword123!',
+        }).success,
+      ).toBe(false)
     })
   })
 })

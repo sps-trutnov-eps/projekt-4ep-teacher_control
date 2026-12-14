@@ -14,11 +14,16 @@ namespace TeacherControl.Api.Features.Login.Controllers;
 public class LoginController : ControllerBase
 {
     private readonly LoginService _loginService;
+    private readonly ProfileActivityService _profileActivityService;
     private readonly ILogger<LoginController> _logger;
 
-    public LoginController(LoginService loginService, ILogger<LoginController> logger)
+    public LoginController(
+        LoginService loginService,
+        ProfileActivityService profileActivityService,
+        ILogger<LoginController> logger)
     {
         _loginService = loginService;
+        _profileActivityService = profileActivityService;
         _logger = logger;
     }
 
@@ -110,6 +115,55 @@ public class LoginController : ControllerBase
         }
     }
 
+    [HttpPost("forgot-password")]
+    [ProducesResponseType(typeof(ForgotPasswordResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ForgotPasswordResponse>> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _loginService.ForgotPasswordAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogWarning(ex, "Forgot password validation error for {Email}", request.Email);
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest, title: "Neplatný e-mail");
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Forgot password cooldown or error for {Email}", request.Email);
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest, title: "Nelze odeslat kód");
+        }
+    }
+
+    [HttpPost("reset-password")]
+    [ProducesResponseType(typeof(ResetPasswordResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ResetPasswordResponse>> ResetPassword([FromBody] ResetPasswordRequest request)
+    {
+        try
+        {
+            var result = await _loginService.ResetPasswordAsync(request);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Reset password code not found for {Email}", request.Email);
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest, title: "Kód nenalezen");
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogWarning(ex, "Invalid reset password code or password for {Email}", request.Email);
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest, title: "Neplatný kód nebo heslo");
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Reset password failed for {Email}", request.Email);
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest, title: "Obnovení hesla se nezdařilo");
+        }
+    }
+
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Logout()
@@ -131,5 +185,21 @@ public class LoginController : ControllerBase
         }
 
         return Ok(user);
+    }
+
+    [HttpGet("me/activity")]
+    [Authorize]
+    [ProducesResponseType(typeof(UserActivityResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<UserActivityResponse>> GetCurrentUserActivity(CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var activity = await _profileActivityService.GetUserActivityAsync(userId, cancellationToken);
+        return Ok(activity);
     }
 }

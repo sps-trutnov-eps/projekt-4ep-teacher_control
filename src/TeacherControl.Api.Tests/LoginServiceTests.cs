@@ -20,10 +20,17 @@ public class LoginServiceTests
     private class TestEmailService : IEmailService
     {
         public List<(string Email, string Code)> SentCodes { get; } = new();
+        public List<(string Email, string Code)> SentResetCodes { get; } = new();
 
         public Task SendConfirmationCodeAsync(string recipientEmail, string code, CancellationToken cancellationToken = default)
         {
             SentCodes.Add((recipientEmail, code));
+            return Task.CompletedTask;
+        }
+
+        public Task SendPasswordResetCodeAsync(string recipientEmail, string code, CancellationToken cancellationToken = default)
+        {
+            SentResetCodes.Add((recipientEmail, code));
             return Task.CompletedTask;
         }
     }
@@ -65,6 +72,7 @@ public class LoginServiceTests
             new IdentityErrorDescriber(),
             null!,
             NullLogger<UserManager<UserEntity>>.Instance);
+        userManager.RegisterTokenProvider(TokenOptions.DefaultProvider, new EmailTokenProvider<UserEntity>());
 
         var roleStore = new Microsoft.AspNetCore.Identity.EntityFrameworkCore.RoleStore<IdentityRole>(db);
         var roleManager = new RoleManager<IdentityRole>(
@@ -342,5 +350,112 @@ public class LoginServiceTests
         Assert.NotNull(loginResponse.User);
         Assert.Equal("uspech.login@spstrutnov.cz", loginResponse.User.DisplayName);
         Assert.Contains("student", loginResponse.User.Roles);
+    }
+
+    [Fact]
+    public async Task ForgotPasswordAsync_RejectsNonSchoolDomain()
+    {
+        var (service, _, _, _) = CreateService();
+
+        var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.ForgotPasswordAsync(new ForgotPasswordRequest { Email = "jan.novak@gmail.com" }));
+        Assert.Contains("@spstrutnov.cz", ex.Message);
+    }
+
+    [Fact]
+    public async Task ForgotAndResetPassword_ValidCode_ChangesPasswordAndInvalidatesOld()
+    {
+        var (service, _, emailService, _) = CreateService();
+
+        await service.RegisterAsync(new RegisterRequest
+        {
+            Email = "martin.hoffmann@spstrutnov.cz",
+            Password = "OldPassword123!"
+        });
+        await service.ConfirmCodeAsync(new ConfirmCodeRequest
+        {
+            Email = "martin.hoffmann@spstrutnov.cz",
+            Code = emailService.SentCodes[0].Code
+        });
+
+        await service.ForgotPasswordAsync(new ForgotPasswordRequest
+        {
+            Email = "martin.hoffmann@spstrutnov.cz"
+        });
+
+        Assert.Single(emailService.SentResetCodes);
+        var resetCode = emailService.SentResetCodes[0].Code;
+
+        var resetResponse = await service.ResetPasswordAsync(new ResetPasswordRequest
+        {
+            Email = "martin.hoffmann@spstrutnov.cz",
+            Code = resetCode,
+            NewPassword = "NewPassword123!"
+        });
+
+        Assert.Contains("úspěšně změněno", resetResponse.Message);
+
+        // Staré heslo už nefunguje
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.LoginAsync(new LoginRequest
+        {
+            Email = "martin.hoffmann@spstrutnov.cz",
+            Password = "OldPassword123!"
+        }));
+
+        // Nové heslo funguje
+        var loginResponse = await service.LoginAsync(new LoginRequest
+        {
+            Email = "martin.hoffmann@spstrutnov.cz",
+            Password = "NewPassword123!"
+        });
+        Assert.NotNull(loginResponse.User);
+    }
+
+    [Fact]
+    public async Task ResetPasswordAsync_WrongCodeAndMaxAttempts_DoesNotChangePassword()
+    {
+        var (service, _, emailService, _) = CreateService();
+
+        await service.RegisterAsync(new RegisterRequest
+        {
+            Email = "reset.pokusy@spstrutnov.cz",
+            Password = "OldPassword123!"
+        });
+        await service.ConfirmCodeAsync(new ConfirmCodeRequest
+        {
+            Email = "reset.pokusy@spstrutnov.cz",
+            Code = emailService.SentCodes[0].Code
+        });
+
+        await service.ForgotPasswordAsync(new ForgotPasswordRequest
+        {
+            Email = "reset.pokusy@spstrutnov.cz"
+        });
+
+        for (int i = 0; i < 5; i++)
+        {
+            await Assert.ThrowsAsync<ArgumentException>(() => service.ResetPasswordAsync(new ResetPasswordRequest
+            {
+                Email = "reset.pokusy@spstrutnov.cz",
+                Code = "000000",
+                NewPassword = "NewPassword123!"
+            }));
+        }
+
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => service.ResetPasswordAsync(new ResetPasswordRequest
+        {
+            Email = "reset.pokusy@spstrutnov.cz",
+            Code = emailService.SentResetCodes[0].Code,
+            NewPassword = "NewPassword123!"
+        }));
+        Assert.Contains("maximální počet", ex.Message);
+
+        // Staré heslo stále funguje
+        var loginResponse = await service.LoginAsync(new LoginRequest
+        {
+            Email = "reset.pokusy@spstrutnov.cz",
+            Password = "OldPassword123!"
+        });
+        Assert.NotNull(loginResponse.User);
     }
 }

@@ -254,6 +254,96 @@ public class LoginService
         };
     }
 
+    public async Task<ForgotPasswordResponse> ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken cancellationToken = default)
+    {
+        var normalizedEmail = NormalizeEmail(request.Email);
+        ValidateSchoolEmail(normalizedEmail);
+
+        const string genericMessage = "Pokud účet s tímto e-mailem existuje, byl na něj odeslán kód pro obnovení hesla.";
+
+        var user = await _userManager.FindByEmailAsync(normalizedEmail);
+        if (user is null || !user.EmailConfirmed)
+        {
+            _logger.LogInformation("Password reset requested for {Email}, but no confirmed account exists.", normalizedEmail);
+            return new ForgotPasswordResponse { Message = genericMessage };
+        }
+
+        var cacheKey = GetPasswordResetCacheKey(normalizedEmail);
+        if (_memoryCache.TryGetValue<PendingCodeEntry>(cacheKey, out var existingEntry) && existingEntry is not null)
+        {
+            var elapsed = DateTime.UtcNow - existingEntry.CreatedAtUtc;
+            if (elapsed < TimeSpan.FromSeconds(30))
+            {
+                var remaining = (int)Math.Ceiling((TimeSpan.FromSeconds(30) - elapsed).TotalSeconds);
+                throw new InvalidOperationException($"Nový kód lze odeslat až za {remaining} s.");
+            }
+        }
+
+        var code = GenerateConfirmationCode();
+        var entry = new PendingCodeEntry
+        {
+            Code = code,
+            CreatedAtUtc = DateTime.UtcNow,
+            ExpiresAtUtc = DateTime.UtcNow.AddMinutes(15),
+            AttemptCount = 0
+        };
+
+        _memoryCache.Set(cacheKey, entry, TimeSpan.FromMinutes(15));
+
+        await _emailService.SendPasswordResetCodeAsync(normalizedEmail, code, cancellationToken);
+
+        return new ForgotPasswordResponse { Message = genericMessage };
+    }
+
+    public async Task<ResetPasswordResponse> ResetPasswordAsync(ResetPasswordRequest request)
+    {
+        var normalizedEmail = NormalizeEmail(request.Email);
+        ValidateSchoolEmail(normalizedEmail);
+
+        var cacheKey = GetPasswordResetCacheKey(normalizedEmail);
+
+        if (!_memoryCache.TryGetValue<PendingCodeEntry>(cacheKey, out var entry) || entry is null)
+        {
+            throw new KeyNotFoundException("Pro tento e-mail nebyl nalezen žádný platný kód pro obnovení hesla nebo kód vypršel.");
+        }
+
+        if (DateTime.UtcNow > entry.ExpiresAtUtc)
+        {
+            _memoryCache.Remove(cacheKey);
+            throw new InvalidOperationException("Kód pro obnovení hesla vypršel. Nechte si prosím poslat nový kód.");
+        }
+
+        if (entry.AttemptCount >= 5)
+        {
+            _memoryCache.Remove(cacheKey);
+            throw new InvalidOperationException("Byl překročen maximální počet neúspěšných pokusů. Nechte si prosím poslat nový kód.");
+        }
+
+        if (entry.Code != request.Code.Trim())
+        {
+            entry.AttemptCount++;
+            throw new ArgumentException("Zadaný kód je nesprávný. Zkontrolujte e-mail nebo si nechte poslat nový kód.");
+        }
+
+        var user = await _userManager.FindByEmailAsync(normalizedEmail)
+            ?? throw new KeyNotFoundException("Uživatel s tímto e-mailem nebyl nalezen.");
+
+        var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var resetResult = await _userManager.ResetPasswordAsync(user, resetToken, request.NewPassword);
+        if (!resetResult.Succeeded)
+        {
+            var errors = string.Join("; ", resetResult.Errors.Select(e => e.Description));
+            throw new ArgumentException(errors);
+        }
+
+        _memoryCache.Remove(cacheKey);
+
+        return new ResetPasswordResponse
+        {
+            Message = "Heslo bylo úspěšně změněno. Nyní se můžete přihlásit novým heslem."
+        };
+    }
+
     public async Task LogoutAsync()
     {
         await _signInManager.SignOutAsync();
@@ -298,4 +388,6 @@ public class LoginService
     }
 
     private static string GetCacheKey(string email) => $"email_confirm_{email}";
+
+    private static string GetPasswordResetCacheKey(string email) => $"password_reset_{email}";
 }
