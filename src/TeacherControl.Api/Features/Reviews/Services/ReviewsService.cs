@@ -168,15 +168,20 @@ public sealed class ReviewsService
                 .Select(r => (int?)r.Value).SingleOrDefault())).SingleAsync(cancellationToken);
     }
 
-    // V tabulce Teachers je jen celé jméno; první slovo = jméno, zbytek = příjmení.
-    internal static (string FirstName, string LastName) SplitName(string name)
+    // V tabulce Teachers je jen celé jméno včetně titulů („Mgr. Jan Novák, Ph.D.“).
+    // Tituly (slova končící tečkou a vše za čárkou) se zahodí; první slovo = jméno, zbytek = příjmení.
+    public static (string FirstName, string LastName) SplitName(string name)
     {
-        var parts = name.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return parts.Length switch
+        var withoutPostNominals = name.Split(',', 2)[0];
+        var words = withoutPostNominals.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var nameWords = words.Where(w => !w.EndsWith('.')).ToArray();
+        if (nameWords.Length == 0) nameWords = words;
+
+        return nameWords.Length switch
         {
             0 => ("", ""),
-            1 => (parts[0], ""),
-            _ => (parts[0], parts[1])
+            1 => (nameWords[0], ""),
+            _ => (nameWords[0], string.Join(' ', nameWords[1..]))
         };
     }
 

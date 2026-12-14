@@ -229,9 +229,15 @@ export const recenzeHandlers = [
 
   http.put('*/api/reviews/reports/:reportId/:action', ({ params }) => {
     const report = reports.find((r) => r.id === Number(params.reportId))
-    if (!report || (params.action !== 'hide' && params.action !== 'show')) return notFound()
+    if (!report || !['hide', 'show', 'keep'].includes(String(params.action))) return notFound()
 
-    report.isHidden = params.action === 'hide'
+    if (params.action === 'keep') {
+      // Hlášení zamítnuto: recenze zůstává viditelná a hlášení z přehledu mizí.
+      report.isHidden = false
+      reports = reports.filter((r) => r.id !== report.id)
+    } else {
+      report.isHidden = params.action === 'hide'
+    }
 
     return HttpResponse.json(report)
   }),

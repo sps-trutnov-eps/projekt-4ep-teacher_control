@@ -1,7 +1,7 @@
 import { Alert, Button, Checkbox, Group, Skeleton, Stack, Text } from '@mantine/core'
 import { useState } from 'react'
 import { useAuth } from '@/shared/auth'
-import { useReports, useHideReport, useUnhideReport } from './api'
+import { useReports, useHideReport, useKeepReport, useUnhideReport } from './api'
 import classes from './Recenze.module.css'
 import type { Report } from './types'
 
@@ -77,9 +77,14 @@ export function ReportsPage() {
 function ReportItem({ report }: { report: Report }) {
   const hideReport = useHideReport(report.id)
   const unhideReport = useUnhideReport(report.id)
+  const keepReport = useKeepReport(report.id)
 
   const handleHide = async () => {
     await hideReport.mutateAsync()
+  }
+
+  const handleKeep = async () => {
+    await keepReport.mutateAsync()
   }
 
   const handleUnhide = async () => {
@@ -122,10 +127,20 @@ function ReportItem({ report }: { report: Report }) {
             </>
           ) : (
             <>
-              <Button variant="default" onClick={handleHide} loading={hideReport.isPending}>
+              <Button
+                variant="default"
+                onClick={handleKeep}
+                loading={keepReport.isPending}
+                disabled={hideReport.isPending}
+              >
                 Ponechat
               </Button>
-              <Button color="red" onClick={handleHide} loading={hideReport.isPending}>
+              <Button
+                color="red"
+                onClick={handleHide}
+                loading={hideReport.isPending}
+                disabled={keepReport.isPending}
+              >
                 Skrýt
               </Button>
             </>

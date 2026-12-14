@@ -158,6 +158,8 @@ export function useSetReaction() {
  * - GET  /api/reviews/reports                  → Report[] (jen admin)
  * - PUT  /api/reviews/reports/{reportId}/hide  → Report
  * - PUT  /api/reviews/reports/{reportId}/show  → Report
+ * - PUT  /api/reviews/reports/{reportId}/keep  → Report (hlášení zamítnuto, recenze zůstává viditelná
+ *                                               a hlášení z přehledu zmizí)
  */
 
 export function useReportReview(reviewId: number) {
@@ -185,6 +187,15 @@ export function useHideReport(reportId: number) {
 
   return useMutation({
     mutationFn: () => fetchJson<Report>(`/reviews/reports/${reportId}/hide`, { method: 'PUT' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recenzeKeys.all }),
+  })
+}
+
+export function useKeepReport(reportId: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => fetchJson<Report>(`/reviews/reports/${reportId}/keep`, { method: 'PUT' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: recenzeKeys.all }),
   })
 }
