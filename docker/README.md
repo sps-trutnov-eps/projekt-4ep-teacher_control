@@ -45,3 +45,24 @@ Email__Password=heslo
 ```
 
 Bez `Email__Host` se kód jen vypíše do logu API.
+
+## Výchozí administrátorský účet
+
+Platí pro `docker-compose.yaml` i `app.docker-compose.yaml`. Do `.env` přidej:
+
+```env
+ADMIN_EMAIL=admin@spstrutnov.cz
+ADMIN_PASSWORD=Silne-heslo-123
+```
+
+Při startu API se vytvoří role `Admin` a účet s tímto e-mailem (už ověřený) a roli se mu přiřadí.
+Heslo musí splňovat pravidla Identity (min. 8 znaků, velké i malé písmeno, číslice a speciální znak),
+jinak API při startu spadne s chybou. Když účet už existuje, heslo se **nepřepisuje** – jen se mu
+doplní role `Admin`. Bez obou proměnných se nic nevytváří; vyplněná jen jedna z nich je chyba.
+
+Při lokálním spuštění přes `dotnet run` použij místo toho user-secrets:
+
+```bash
+dotnet user-secrets set "AdminUser:Email" "admin@spstrutnov.cz" --project src/TeacherControl.Api
+dotnet user-secrets set "AdminUser:Password" "Silne-heslo-123" --project src/TeacherControl.Api
+```
