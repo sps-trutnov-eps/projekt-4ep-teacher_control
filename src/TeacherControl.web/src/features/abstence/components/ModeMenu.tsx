@@ -24,8 +24,9 @@ export function ModeMenu({ value, onChange }: ModeMenuProps) {
           aria-label="Menu profilu učitele"
           radius="xl"
           size={44}
+          color="brand.8"
           variant="filled"
-          style={{ backgroundColor: '#173B70', color: '#FFFFFF', flexShrink: 0 }}
+          style={{ flexShrink: 0 }}
         >
           <HamburgerIcon />
         </ActionIcon>
@@ -40,8 +41,8 @@ export function ModeMenu({ value, onChange }: ModeMenuProps) {
               key={item.value}
               onClick={() => onChange(item.value)}
               fw={isActive ? 700 : 400}
-              c={isActive ? '#173B70' : undefined}
-              bg={isActive ? '#EAF2FF' : undefined}
+              c={isActive ? 'brand.8' : undefined}
+              bg={isActive ? 'brand.0' : undefined}
               rightSection={isActive ? <CheckIcon /> : undefined}
             >
               {item.label}

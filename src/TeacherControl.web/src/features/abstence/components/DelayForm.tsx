@@ -17,8 +17,8 @@ interface DelayFormProps {
  * se zadává přes číslicové pole. Obojí — zpoždění i nálada vybraná v metru — se odesílá až
  * tlačítkem "Uložit", aby se stihla validace Zod a uživatel mohl chybu opravit.
  *
- * Backend má sdílený 30minutový cooldown per učitel (429 + Retry-After) pro zpoždění i náladu,
- * proto se posílá jen to, co se reálně změnilo — jinak by druhé volání vždy skončilo 429.
+ * Backend má 30minutový cooldown per učitel zvlášť pro zpoždění a zvlášť pro náladu
+ * (429 + Retry-After), proto se posílá jen to, co se reálně změnilo.
  */
 export function DelayForm({ teacherId, mood }: DelayFormProps) {
   const submitLateArrival = useSubmitLateArrival(teacherId)
@@ -70,7 +70,7 @@ export function DelayForm({ teacherId, mood }: DelayFormProps) {
         try {
           await submitMood.mutateAsync({ value: mood })
         } catch {
-          // Zpoždění už je uložené — nálada musí počkat, až uběhne cooldown.
+          // Zpoždění už je uložené — nálada musí počkat, až uběhne její cooldown.
           if (delaySaved) {
             notifications.show({
               color: 'yellow',
@@ -126,7 +126,7 @@ export function DelayForm({ teacherId, mood }: DelayFormProps) {
                 label="Vlastní zpoždění (minuty)"
                 placeholder="Např. 7"
                 min={1}
-                max={300}
+                max={480}
                 value={field.value}
                 onChange={(value) => {
                   field.onChange(Number(value))
@@ -143,7 +143,7 @@ export function DelayForm({ teacherId, mood }: DelayFormProps) {
             error={submitLateArrival.error}
             failed="Zpoždění se nepodařilo uložit."
             cooldown={(retryAfter) =>
-              `Zpoždění pro tohohle učitele jsi nedávno nahlašoval, zkus to znovu ${retryAfter}.`
+              `Zápis zpoždění pro tohoto učitele už proběhl v posledních 30 minutách. Zkus to znovu ${retryAfter}.`
             }
           />
 
@@ -152,7 +152,7 @@ export function DelayForm({ teacherId, mood }: DelayFormProps) {
             error={submitMood.error}
             failed="Náladu se nepodařilo uložit."
             cooldown={(retryAfter) =>
-              `Náladu tohohle učitele jsi nedávno měnil, zkus to znovu ${retryAfter}.`
+              `Zápis nálady pro tohoto učitele už proběhl v posledních 30 minutách. Zkus to znovu ${retryAfter}.`
             }
           />
 
