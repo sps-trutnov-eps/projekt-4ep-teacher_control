@@ -11,6 +11,7 @@ namespace TeacherControl.Api.Features.Pololeti.Controllers;
 
 // Celá featura je jen pro přihlášené: odhlášený dostane na všech /api/pololeti/* 401
 // a o učitelích se nic nedozví.
+[Authorize]
 [ApiController]
 [Authorize]
 [Route("api/pololeti")]
@@ -24,7 +25,8 @@ public class PololetiController : ControllerBase
     private readonly PololetiService _pololetiService;
     private readonly UserManager<UserEntity> _userManager;
 
-    public PololetiController(ILogger<PololetiController> logger, PololetiService pololetiService, UserManager<UserEntity> userManager)
+    public PololetiController(ILogger<PololetiController> logger, PololetiService pololetiService,
+        UserManager<UserEntity> userManager)
     {
         _logger = logger;
         _pololetiService = pololetiService;
@@ -61,7 +63,8 @@ public class PololetiController : ControllerBase
         var userId = _userManager.GetUserId(User);
         if (userId is null)
         {
-            _logger.LogError("Hlas pro učitele {TeacherId} odmítnut — chybí identita přihlášeného uživatele", teacherId);
+            _logger.LogError("Hlas pro učitele {TeacherId} odmítnut — chybí identita přihlášeného uživatele",
+                teacherId);
             return Unauthorized();
         }
 
@@ -78,12 +81,17 @@ public class PololetiController : ControllerBase
                 return NotFound();
             case VoteOutcome.Conflict:
                 _logger.LogWarning("Souběžný hlas uživatele {UserId} o titul {TeacherTitleId}", userId, request.TeacherTitleId);
+                _logger.LogError("Souběžný hlas uživatele {UserId} o titul {TeacherTitleId}", userId,
+                    request.TeacherTitleId);
                 return Conflict();
             case VoteOutcome.InternalError:
-                _logger.LogError("Přihlášený uživatel {UserId} nebyl v DB nalezen při hlasování pro učitele {TeacherId}", userId, teacherId);
+                _logger.LogError(
+                    "Přihlášený uživatel {UserId} nebyl v DB nalezen při hlasování pro učitele {TeacherId}", userId,
+                    teacherId);
                 return StatusCode(StatusCodes.Status500InternalServerError);
             default:
-                _logger.LogError("Neočekávaný výsledek hlasování {Outcome} pro učitele {TeacherId}", result.Outcome, teacherId);
+                _logger.LogError("Neočekávaný výsledek hlasování {Outcome} pro učitele {TeacherId}", result.Outcome,
+                    teacherId);
                 return StatusCode(StatusCodes.Status500InternalServerError);
         }
     }

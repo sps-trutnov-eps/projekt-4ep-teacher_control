@@ -1,4 +1,17 @@
-/src/TeacherControl.web/ @capekk23     # frontend
-/src/TeacherControl.web/ @MadrovaN     # design
-/src/TeacherControl.Api/ @kubicekm23   # backend
-*                        @alter-at-sps # repo / git
+# repo root and misc files
+*                              @alter-at-sps
+
+# design files - all changes allways need a go-ahead from the design lead
+/docs/design                   @MadrovaN
+
+# api schema files
+# (should probably be git ignored and automated but whatever at this point; will be catched by the rules bellow anyway)
+/docs/api                      @alter-at-sps @capekk23 @kubicekm23
+
+# frontend source
+/src/TeacherControl.web/       @alter-at-sps @capekk23 @MadrovaN
+
+# backend source
+/src/TeacherControl.slnx       @alter-at-sps @kubicekm23
+/src/TeacherControl.Api/       @alter-at-sps @kubicekm23
+/src/TeacherControl.Api.Tests/ @alter-at-sps @kubicekm23
