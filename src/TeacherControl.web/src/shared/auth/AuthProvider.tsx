@@ -3,20 +3,13 @@ import { api } from '@/shared/api'
 import { AuthContext } from './AuthContext'
 import type { AuthContextValue, Role, User } from './types'
 
-function normalizeUser(user: User): User {
-  return {
-    ...user,
-    roles: user.roles.map((role) => role.toLowerCase() as Role),
-  }
-}
-
 async function restoreSession(): Promise<User | null> {
   try {
     const { data, error } = await api.GET('/api/auth/me')
     if (error || !data) {
       return null
     }
-    return normalizeUser(data as User)
+    return data as User
   } catch {
     return null
   }
@@ -49,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (u?: User) => {
     if (u) {
-      setUser(normalizeUser(u))
+      setUser(u)
       return
     }
     const current = await restoreSession()

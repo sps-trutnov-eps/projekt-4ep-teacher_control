@@ -21,7 +21,7 @@ import { ResultsRanking } from './components/ResultsRanking'
 import { getPololetiErrorMessage } from './errors'
 
 export function ResultsPage() {
-  const { hasRole, isAuthenticated } = useAuth()
+  const { roles, isAuthenticated } = useAuth()
   const [selectedSemester, setSelectedSemester] = useState<number | null>(null)
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null)
   const [confirmSemester, setConfirmSemester] = useState<number | null>(null)
@@ -34,7 +34,7 @@ export function ResultsPage() {
     semesters.data?.[0]
   const results = useSemesterResults(selected?.pololeti)
   const closeSemester = useCloseSemester()
-  const isAdmin = hasRole('admin')
+  const isAdmin = roles.some((role) => role.toLowerCase() === 'admin')
   const categories = results.data?.categories ?? []
   const activeCategory = categories.some((category) => category.teacherTitleId === selectedCategory)
     ? selectedCategory
@@ -213,7 +213,11 @@ export function ResultsPage() {
           </Text>
           {closeSemester.isError ? (
             <Alert color="red" title="Chyba">
-              {getPololetiErrorMessage(closeSemester.error, 'Pololetí se nepodařilo uzavřít.')}
+              {getPololetiErrorMessage(
+                closeSemester.error,
+                'Pololetí se nepodařilo uzavřít.',
+                'Toto pololetí již bylo uzavřeno.',
+              )}
             </Alert>
           ) : null}
           <Group justify="end">

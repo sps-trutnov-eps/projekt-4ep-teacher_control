@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, fetchJson } from '@/shared/api'
+import { api } from '@/shared/api'
 import { useAuth } from '@/shared/auth'
 import type {
   CloseSemesterResponse,
@@ -17,10 +17,11 @@ import type {
  * - GET  /api/pololeti/teachers/{teacherId}        → karta učitele (veřejná, přihlášenému přidá jeho hlasy)
  * - POST /api/pololeti/teachers/{teacherId}/votes  { teacherTitleId } → hlas o titul (jen přihlášený)
  *
- * - GET  /api/pololeti/categories                 → přehled kategorií a mých hlasů (zatím jen mock, není v OpenAPI)
+ * - GET  /api/pololeti/categories                 → přehled kategorií a mých hlasů
+ * - GET  /api/pololeti/semesters, /results a /teachers/{teacherId}/awards → výsledky a ocenění
+ * - POST /api/pololeti/close                      → uzavření pololetí
  *
- * Schéma dokumentuje jen 200, ale backend posílá i 401/404/409. Proto se kontroluje
- * `response.ok` místo `error` z klienta.
+ * Stav HTTP se čte přímo z response.status, nikoliv z textu chyby.
  */
 
 /** Query key konvence: [featura, typ, ...parametry]. */
@@ -41,22 +42,13 @@ export class ApiError extends Error {
   }
 }
 
-/** `fetchJson` hlásí chybu jen textem „… skončilo 401.“, ze kterého se vytáhne stavový kód. */
-function toApiError(error: unknown): unknown {
-  const status = error instanceof Error ? /skončilo (\d{3})\./.exec(error.message)?.[1] : undefined
-
-  return status === undefined ? error : new ApiError(Number(status))
-}
-
 export function usePololetiOverview() {
   return useQuery({
     queryKey: pololetiKeys.overview(),
-    queryFn: async () => {
-      try {
-        return await fetchJson<PololetiOverview>('/pololeti/categories')
-      } catch (error) {
-        throw toApiError(error)
-      }
+    queryFn: async ({ signal }) => {
+      const { data, response } = await api.GET('/api/pololeti/categories', { signal })
+      if (!response.ok || data === undefined) throw new ApiError(response.status)
+      return data as PololetiOverview
     },
   })
 }
@@ -114,20 +106,16 @@ export function useCastVote(teacherId: number) {
   })
 }
 
-async function resultsRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  try {
-    return await fetchJson<T>(path, init)
-  } catch (error) {
-    throw toApiError(error)
-  }
-}
-
 export function useSemesters() {
   const { user, isAuthenticated } = useAuth()
 
   return useQuery({
     queryKey: [...pololetiKeys.all, 'semesters', user?.email ?? user?.id],
-    queryFn: ({ signal }) => resultsRequest<Semester[]>('/pololeti/semesters', { signal }),
+    queryFn: async ({ signal }) => {
+      const { data, response } = await api.GET('/api/pololeti/semesters', { signal })
+      if (!response.ok || data === undefined) throw new ApiError(response.status)
+      return data as Semester[]
+    },
     enabled: isAuthenticated,
     refetchOnMount: 'always',
   })
@@ -138,9 +126,14 @@ export function useSemesterResults(pololeti: number | undefined) {
 
   return useQuery({
     queryKey: [...pololetiKeys.all, 'results', user?.email ?? user?.id, pololeti],
-    queryFn: ({ signal }) => {
+    queryFn: async ({ signal }) => {
       if (pololeti === undefined) throw new Error('Chybí pololetí.')
-      return resultsRequest<SemesterResults>(`/pololeti/results?pololeti=${pololeti}`, { signal })
+      const { data, response } = await api.GET('/api/pololeti/results', {
+        params: { query: { pololeti } },
+        signal,
+      })
+      if (!response.ok || data === undefined) throw new ApiError(response.status)
+      return data as SemesterResults
     },
     enabled: isAuthenticated && pololeti !== undefined,
     refetchOnMount: 'always',
@@ -152,8 +145,14 @@ export function useTeacherAwards(teacherId: number) {
 
   return useQuery({
     queryKey: [...pololetiKeys.all, 'awards', user?.email ?? user?.id, teacherId],
-    queryFn: ({ signal }) =>
-      resultsRequest<TeacherAward[]>(`/pololeti/teachers/${teacherId}/awards`, { signal }),
+    queryFn: async ({ signal }) => {
+      const { data, response } = await api.GET('/api/pololeti/teachers/{teacherId}/awards', {
+        params: { path: { teacherId } },
+        signal,
+      })
+      if (!response.ok || data === undefined) throw new ApiError(response.status)
+      return data as TeacherAward[]
+    },
     enabled: isAuthenticated,
     refetchOnMount: 'always',
   })
@@ -163,11 +162,11 @@ export function useCloseSemester() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (pololeti: number) =>
-      resultsRequest<CloseSemesterResponse>('/pololeti/close', {
-        method: 'POST',
-        body: JSON.stringify({ pololeti }),
-      }),
+    mutationFn: async (pololeti: number) => {
+      const { data, response } = await api.POST('/api/pololeti/close', { body: { pololeti } })
+      if (!response.ok || data === undefined) throw new ApiError(response.status)
+      return data as CloseSemesterResponse
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: pololetiKeys.all }),
   })
 }

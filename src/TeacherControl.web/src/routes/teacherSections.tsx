@@ -1,3 +1,4 @@
+import { TeacherAwards } from '@/features/pololeti'
 import type { TeacherSection } from '@/shared/teachers'
 
 /**
@@ -9,6 +10,6 @@ export const TEACHER_SECTIONS: TeacherSection[] = [
   { id: 'rating', title: 'Hodnocení' },
   { id: 'recenze', title: 'Recenze' },
   { id: 'abstence', title: 'Nálada a pozdní příchody' },
-  { id: 'pololeti', title: 'Pololetní hlasování' },
+  { id: 'pololeti', title: 'Pololetní hlasování', Component: TeacherAwards },
   { id: 'bingo', title: 'Hlášky' },
 ]

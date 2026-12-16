@@ -3,7 +3,7 @@ import { RequireAuth } from '@/shared/auth'
 import { BingoPage } from '@/features/bingo'
 import { VzorPage } from '@/features/vzor'
 import { AbstencePage } from '@/features/abstence'
-import { PololetiPage } from '@/features/pololeti'
+import { PololetiPage, ResultsPage } from '@/features/pololeti'
 import { RatingPage } from '@/features/rating'
 import { LoginPage, RegisterPage } from '@/features/auth'
 import { UserPage } from '@/features/user'
@@ -29,6 +29,7 @@ export const APP_ROUTES = [
   { path: '/recenze', label: 'Recenze', element: <RecenzePage /> },
   { path: '/abstence', label: 'Abstence', element: <AbstencePage /> },
   { path: '/pololeti', label: 'Pololetní hlasování', element: <PololetiPage /> },
+  { path: '/pololeti/vysledky', element: <ResultsPage /> },
   { path: '/ucitel/:id', element: <TeacherProfilePage sections={TEACHER_SECTIONS} /> },
   { path: '/user', label: 'Můj profil', element: <UserPage /> },
   { path: '/profile', element: <UserPage /> },

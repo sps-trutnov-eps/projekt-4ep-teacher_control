@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { AuthContext, RequireAuth, type AuthContextValue, type User } from '@/shared/auth'
 import { fetchJson } from '@/shared/api'
 import { theme } from '@/shared/theme'
@@ -47,9 +47,16 @@ function renderPage(user: User | null, children: ReactNode = <ResultsPage />) {
   )
 }
 
-beforeEach(() => localStorage.removeItem('teacher-control.pololeti.mock-v1'))
+beforeEach(() => {
+  localStorage.removeItem('teacher-control.pololeti.mock-v1')
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+    configurable: true,
+    value: vi.fn(),
+  })
+})
 afterEach(() => {
   cleanup()
+  Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
   localStorage.removeItem('teacher-control.pololeti.mock-v1')
   setSession(null)
 })

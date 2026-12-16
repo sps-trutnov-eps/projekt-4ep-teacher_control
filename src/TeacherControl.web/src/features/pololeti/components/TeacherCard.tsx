@@ -70,6 +70,7 @@ function TeacherCardContent({ teacherId }: { teacherId: number }) {
             {getPololetiErrorMessage(
               vote.error,
               'Hlas se nepodařilo uložit. Zkus to prosím znovu.',
+              'Hlas byl změněn souběžně. Zkus to prosím znovu.',
             )}
           </Alert>
         ) : null}
