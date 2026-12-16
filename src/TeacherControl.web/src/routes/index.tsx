@@ -27,6 +27,14 @@ export const APP_ROUTES = [
   { path: '/bingo', label: 'Bingo', element: <BingoPage /> },
   { path: '/rating', label: 'Hodnocení', element: <RatingPage /> },
   { path: '/recenze', label: 'Recenze', element: <RecenzePage /> },
+  {
+    path: '/recenze/reports',
+    element: (
+      <RequireRole role="admin">
+        <ReportsPage />
+      </RequireRole>
+    ),
+  },
   { path: '/abstence', label: 'Abstence', element: <AbstencePage /> },
   { path: '/pololeti', label: 'Pololetní hlasování', element: <PololetiPage /> },
   { path: '/ucitel/:id', element: <TeacherProfilePage sections={TEACHER_SECTIONS} /> },
@@ -49,16 +57,6 @@ export function AppRoutes() {
           element={<RequireAuth>{route.element}</RequireAuth>}
         />
       ))}
-      <Route
-        path="/recenze/reports"
-        element={
-          <RequireAuth>
-            <RequireRole role="admin">
-              <ReportsPage />
-            </RequireRole>
-          </RequireAuth>
-        }
-      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

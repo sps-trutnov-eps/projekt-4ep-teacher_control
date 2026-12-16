@@ -1,46 +1,41 @@
-import { Alert, Button, Checkbox, Group, Skeleton, Stack, Text } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  Divider,
+  Group,
+  Paper,
+  Skeleton,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { useState } from 'react'
-import { useAuth } from '@/shared/auth'
+import { PageHeader } from '@/shared/ui'
 import { useReports, useHideReport, useKeepReport, useUnhideReport } from './api'
-import classes from './Recenze.module.css'
 import type { Report } from './types'
 
 type ReportFilter = 'active' | 'hidden'
 
 /**
  * Stránka pro správce (admin) - zobrazení nahlášených recenzí.
- * Přístup mají jen uživatelé s rolí 'admin'.
+ * Přístup hlídá RequireRole v routes/index.tsx.
  */
 export function ReportsPage() {
-  const { hasRole } = useAuth()
   const reportsQuery = useReports()
   const [filter, setFilter] = useState<ReportFilter>('active')
-
-  // Kontrola oprávnění
-  if (!hasRole('admin')) {
-    return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <Alert color="red" title="Přístup zamítnut">
-          Na tuto stránku nemáš oprávnění. Stránka je určena jen pro správce.
-        </Alert>
-      </div>
-    )
-  }
 
   const reports = reportsQuery.data ?? []
   const filtered =
     filter === 'active' ? reports.filter((r) => !r.isHidden) : reports.filter((r) => r.isHidden)
 
   return (
-    <div style={{ padding: '2rem' }}>
+    <>
+      <PageHeader
+        title="Nahlášené recenze"
+        description="Zde vidíš recenze nahlášené studenty. Můžeš je skrýt, ponechat nebo zobrazit."
+      />
       <Stack gap="lg">
-        <div>
-          <h1 className={classes.title}>Nahlášené recenze</h1>
-          <p className={classes.subtitle}>
-            Zde vidíš recenze nahlášené studenty. Můžeš je skrýt, ponechat nebo zobrazit.
-          </p>
-        </div>
-
         <Group>
           <Checkbox
             label="Skryté"
@@ -59,7 +54,7 @@ export function ReportsPage() {
             Nahlášení se nepodařilo načíst. Zkus to prosím znovu.
           </Alert>
         ) : filtered.length === 0 ? (
-          <Text className={classes.muted}>
+          <Text c="dimmed" size="sm">
             {filter === 'active' ? 'Zatím žádné nahlášení.' : 'Zatím žádné skryté nahlášení.'}
           </Text>
         ) : (
@@ -70,7 +65,7 @@ export function ReportsPage() {
           </Stack>
         )}
       </Stack>
-    </div>
+    </>
   )
 }
 
@@ -92,30 +87,28 @@ function ReportItem({ report }: { report: Report }) {
   }
 
   return (
-    <div className={classes.panel}>
+    <Card>
       <Stack gap="md">
-        <Group justify="space-between" align="flex-start">
-          <Stack gap={4} style={{ flex: 1 }}>
-            <Text fw={600}>Recenze nahlášena {report.authorName}</Text>
-            <Text size="sm" c="dimmed">
-              Email: {report.authorEmail}
-            </Text>
-            <Text size="sm" fw={500} mt="sm">
-              Důvod hlášení:
-            </Text>
-            <Text size="sm">{report.reason}</Text>
-          </Stack>
-        </Group>
+        <Stack gap={4}>
+          <Text fw={600}>Recenze nahlášena {report.authorName}</Text>
+          <Text size="sm" c="dimmed">
+            Email: {report.authorEmail}
+          </Text>
+          <Text size="sm" fw={500} mt="sm">
+            Důvod hlášení:
+          </Text>
+          <Text size="sm">{report.reason}</Text>
+        </Stack>
 
-        <Stack gap={8} style={{ borderTop: '1px solid #D9E3F0', paddingTop: '1rem' }}>
+        <Divider />
+
+        <Stack gap="xs">
           <Text size="sm" fw={600}>
             Nahlášená recenze:
           </Text>
-          <div style={{ backgroundColor: '#F4F7FB', padding: '0.75rem', borderRadius: '8px' }}>
-            <Text size="sm" mt="sm">
-              {report.review.content}
-            </Text>
-          </div>
+          <Paper bg="brand.0" p="sm">
+            <Text size="sm">{report.review.content}</Text>
+          </Paper>
         </Stack>
 
         <Group gap="sm" justify="flex-end">
@@ -147,6 +140,6 @@ function ReportItem({ report }: { report: Report }) {
           )}
         </Group>
       </Stack>
-    </div>
+    </Card>
   )
 }
