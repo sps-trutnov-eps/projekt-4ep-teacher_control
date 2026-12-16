@@ -113,3 +113,31 @@ export function IconThumbDown(props: IconProps) {
     </Icon>
   )
 }
+
+export function IconDots(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="6" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="18" cy="12" r="1" />
+    </Icon>
+  )
+}
+
+export function IconTrash(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M5 6v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6M9 6v8M15 6v8" />
+    </Icon>
+  )
+}
+
+export function IconFlag(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 15s1-1 4-1c3 0 4 1 7 1s4-1 7-1" />
+      <path d="M9 9l.01 0M5 5v14" />
+    </Icon>
+  )
+}

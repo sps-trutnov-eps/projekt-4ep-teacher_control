@@ -1,9 +1,11 @@
-import { Avatar, Button, Group, Select, Stack, Text } from '@mantine/core'
+import { ActionIcon, Avatar, Button, Group, Select, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useDeleteReview } from '../api'
 import classes from '../Recenze.module.css'
 import { formatReviewDate } from '../format'
+import { IconFlag } from './icons'
+import { ReportDialog } from './ReportDialog'
 import type { Review, ReviewSort } from '../types'
 
 const PAGE_SIZE = 5
@@ -75,6 +77,7 @@ export function ReviewList({ reviews, onEdit }: ReviewListProps) {
 
 function ReviewItem({ review, onEdit }: { review: Review; onEdit: (review: Review) => void }) {
   const deleteReview = useDeleteReview()
+  const [reportOpened, setReportOpened] = useState(false)
   const author = review.isMine ? 'Moje recenze' : 'Student (anonymně)'
   const meta = [formatReviewDate(review.createdAt), review.updatedAt ? 'upraveno' : null]
     .filter(Boolean)
@@ -95,14 +98,28 @@ function ReviewItem({ review, onEdit }: { review: Review; onEdit: (review: Revie
   return (
     <article className={classes.reviewCard}>
       <Stack gap={10}>
-        <Group gap="sm" wrap="nowrap" miw={0}>
-          <Avatar radius="xl" size={40} classNames={{ placeholder: classes.avatar }} />
-          <Stack gap={0} miw={0}>
-            <Text className={classes.reviewAuthor} truncate>
-              {author}
-            </Text>
-            <Text className={classes.muted}>{meta}</Text>
-          </Stack>
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <Group gap="sm" wrap="nowrap" miw={0}>
+            <Avatar radius="xl" size={40} classNames={{ placeholder: classes.avatar }} />
+            <Stack gap={0} miw={0}>
+              <Text className={classes.reviewAuthor} truncate>
+                {author}
+              </Text>
+              <Text className={classes.muted}>{meta}</Text>
+            </Stack>
+          </Group>
+
+          {review.isMine ? null : (
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              onClick={() => setReportOpened(true)}
+              title="Nahlásit recenzi"
+              aria-label="Nahlásit recenzi"
+            >
+              <IconFlag size={18} />
+            </ActionIcon>
+          )}
         </Group>
 
         <p className={classes.reviewText}>{review.content}</p>
@@ -125,6 +142,14 @@ function ReviewItem({ review, onEdit }: { review: Review; onEdit: (review: Revie
           </Group>
         ) : null}
       </Stack>
+
+      {review.isMine ? null : (
+        <ReportDialog
+          reviewId={review.id}
+          opened={reportOpened}
+          onClose={() => setReportOpened(false)}
+        />
+      )}
     </article>
   )
 }

@@ -3093,6 +3093,8 @@
         "required": [
           "id",
           "name",
+          "firstName",
+          "lastName",
           "nickname",
           "photoUrl",
           "description",
@@ -3115,6 +3117,12 @@
             "format": "int32"
           },
           "name": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
             "type": "string"
           },
           "nickname": {
@@ -3194,6 +3202,9 @@
         "required": [
           "id",
           "name",
+          "firstName",
+          "lastName",
+          "nickname",
           "photoUrl",
           "description",
           "averageRating",
@@ -3214,6 +3225,18 @@
           },
           "name": {
             "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "photoUrl": {
             "type": [

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from '@/shared/api'
-import type { ReviewFormValues } from './schema'
-import type { ReactionValue, ReviewTeacher, ReviewTeacherDetail } from './types'
+import { api, fetchJson } from '@/shared/api'
+import type { ReportFormValues, ReviewFormValues } from './schema'
+import type { ReactionValue, Report, ReviewTeacher, ReviewTeacherDetail } from './types'
 
 /**
  * Endpointy featury Recenze jsou ve vygenerovaném schématu (docs/api/TeacherControl.Api.json):
@@ -20,6 +20,7 @@ const recenzeKeys = {
   all: ['recenze'] as const,
   teachers: () => [...recenzeKeys.all, 'teachers'] as const,
   teacher: (teacherId: number) => [...recenzeKeys.all, 'teacher', teacherId] as const,
+  reports: () => [...recenzeKeys.all, 'reports'] as const,
 }
 
 export class RecenzeApiError extends Error {
@@ -146,6 +147,64 @@ export function useSetReaction() {
         throw new RecenzeApiError(response.status)
       }
     },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recenzeKeys.all }),
+  })
+}
+
+/*
+ * Nahlašování recenzí. Endpointy zatím v OpenAPI nejsou, proto dočasně přes `fetchJson`
+ * (tvary v types.ts, mocky v mocks.ts). Až je backend dodá, přepsat na `api`.
+ * - POST /api/reviews/{reviewId}/report        { reason } → 201 Report
+ * - GET  /api/reviews/reports                  → Report[] (jen admin)
+ * - PUT  /api/reviews/reports/{reportId}/hide  → Report
+ * - PUT  /api/reviews/reports/{reportId}/show  → Report
+ * - PUT  /api/reviews/reports/{reportId}/keep  → Report (hlášení zamítnuto, recenze zůstává viditelná
+ *                                               a hlášení z přehledu zmizí)
+ */
+
+export function useReportReview(reviewId: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (values: ReportFormValues) =>
+      fetchJson<Report>(`/reviews/${reviewId}/report`, {
+        method: 'POST',
+        body: JSON.stringify(values),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recenzeKeys.reports() }),
+  })
+}
+
+export function useReports() {
+  return useQuery({
+    queryKey: recenzeKeys.reports(),
+    queryFn: () => fetchJson<Report[]>('/reviews/reports'),
+  })
+}
+
+export function useHideReport(reportId: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => fetchJson<Report>(`/reviews/reports/${reportId}/hide`, { method: 'PUT' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recenzeKeys.all }),
+  })
+}
+
+export function useKeepReport(reportId: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => fetchJson<Report>(`/reviews/reports/${reportId}/keep`, { method: 'PUT' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recenzeKeys.all }),
+  })
+}
+
+export function useUnhideReport(reportId: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => fetchJson<Report>(`/reviews/reports/${reportId}/show`, { method: 'PUT' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: recenzeKeys.all }),
   })
 }

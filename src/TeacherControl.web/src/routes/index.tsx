@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
-import { RequireAuth } from '@/shared/auth'
+import { RequireAuth, RequireRole } from '@/shared/auth'
 import { BingoPage } from '@/features/bingo'
 import { VzorPage } from '@/features/vzor'
 import { AbstencePage } from '@/features/abstence'
@@ -7,7 +7,7 @@ import { PololetiPage } from '@/features/pololeti'
 import { RatingPage } from '@/features/rating'
 import { LoginPage, RegisterPage } from '@/features/auth'
 import { UserPage } from '@/features/user'
-import { RecenzePage } from '@/features/recenze'
+import { RecenzePage, ReportsPage } from '@/features/recenze'
 import { HomePage } from '@/features/home'
 import { TeacherProfilePage } from '@/features/ucitel'
 import { TEACHER_SECTIONS } from './teacherSections'
@@ -27,6 +27,14 @@ export const APP_ROUTES = [
   { path: '/bingo', label: 'Bingo', element: <BingoPage /> },
   { path: '/rating', label: 'Hodnocení', element: <RatingPage /> },
   { path: '/recenze', label: 'Recenze', element: <RecenzePage /> },
+  {
+    path: '/recenze/reports',
+    element: (
+      <RequireRole role="admin">
+        <ReportsPage />
+      </RequireRole>
+    ),
+  },
   { path: '/abstence', label: 'Abstence', element: <AbstencePage /> },
   { path: '/pololeti', label: 'Pololetní hlasování', element: <PololetiPage /> },
   { path: '/ucitel/:id', element: <TeacherProfilePage sections={TEACHER_SECTIONS} /> },

@@ -1787,6 +1787,8 @@ export interface components {
             /** Format: int32 */
             id: number | string;
             name: string;
+            firstName: string;
+            lastName: string;
             nickname: null | string;
             photoUrl: null | string;
             description: string;
@@ -1808,6 +1810,9 @@ export interface components {
             /** Format: int32 */
             id: number | string;
             name: string;
+            firstName: string;
+            lastName: string;
+            nickname: null | string;
             photoUrl: null | string;
             description: string;
             /** Format: double */
