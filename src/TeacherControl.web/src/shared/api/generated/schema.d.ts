@@ -567,6 +567,261 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reviews/teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReviewsTeacherResponse"][];
+                        "application/json": components["schemas"]["ReviewsTeacherResponse"][];
+                        "text/json": components["schemas"]["ReviewsTeacherResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/teachers/{teacherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReviewsTeacherProfileResponse"];
+                        "application/json": components["schemas"]["ReviewsTeacherProfileResponse"];
+                        "text/json": components["schemas"]["ReviewsTeacherProfileResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/teachers/{teacherId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReviewsReviewResponse"][];
+                        "application/json": components["schemas"]["ReviewsReviewResponse"][];
+                        "text/json": components["schemas"]["ReviewsReviewResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReviewRequest"];
+                    "text/json": components["schemas"]["ReviewRequest"];
+                    "application/*+json": components["schemas"]["ReviewRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReviewsReviewResponse"];
+                        "application/json": components["schemas"]["ReviewsReviewResponse"];
+                        "text/json": components["schemas"]["ReviewsReviewResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    reviewId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReviewRequest"];
+                    "text/json": components["schemas"]["ReviewRequest"];
+                    "application/*+json": components["schemas"]["ReviewRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReviewsReviewResponse"];
+                        "application/json": components["schemas"]["ReviewsReviewResponse"];
+                        "text/json": components["schemas"]["ReviewsReviewResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    reviewId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/teachers/{teacherId}/reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReactionRequest"];
+                    "text/json": components["schemas"]["ReactionRequest"];
+                    "application/*+json": components["schemas"]["ReactionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ReactionResponse"];
+                        "application/json": components["schemas"]["ReactionResponse"];
+                        "text/json": components["schemas"]["ReactionResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rating": {
         parameters: {
             query?: never;
@@ -910,6 +1165,424 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pololeti/teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PololetiTeacherDto"][];
+                        "application/json": components["schemas"]["PololetiTeacherDto"][];
+                        "text/json": components["schemas"]["PololetiTeacherDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pololeti/teachers/{teacherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeacherCardDto"];
+                        "application/json": components["schemas"]["TeacherCardDto"];
+                        "text/json": components["schemas"]["TeacherCardDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pololeti/teachers/{teacherId}/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    teacherId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CastVoteRequest"];
+                    "text/json": components["schemas"]["CastVoteRequest"];
+                    "application/*+json": components["schemas"]["CastVoteRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeacherCardDto"];
+                        "application/json": components["schemas"]["TeacherCardDto"];
+                        "text/json": components["schemas"]["TeacherCardDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RegisterRequest"];
+                    "text/json": components["schemas"]["RegisterRequest"];
+                    "application/*+json": components["schemas"]["RegisterRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RegisterResponse"];
+                        "application/json": components["schemas"]["RegisterResponse"];
+                        "text/json": components["schemas"]["RegisterResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/confirm-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ConfirmCodeRequest"];
+                    "text/json": components["schemas"]["ConfirmCodeRequest"];
+                    "application/*+json": components["schemas"]["ConfirmCodeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ConfirmCodeResponse"];
+                        "application/json": components["schemas"]["ConfirmCodeResponse"];
+                        "text/json": components["schemas"]["ConfirmCodeResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/resend-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResendCodeRequest"];
+                    "text/json": components["schemas"]["ResendCodeRequest"];
+                    "application/*+json": components["schemas"]["ResendCodeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResendCodeResponse"];
+                        "application/json": components["schemas"]["ResendCodeResponse"];
+                        "text/json": components["schemas"]["ResendCodeResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LoginRequest"];
+                    "text/json": components["schemas"]["LoginRequest"];
+                    "application/*+json": components["schemas"]["LoginRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LoginResponse"];
+                        "application/json": components["schemas"]["LoginResponse"];
+                        "text/json": components["schemas"]["LoginResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserDto"];
+                        "application/json": components["schemas"]["UserDto"];
+                        "text/json": components["schemas"]["UserDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/abstence": {
         parameters: {
             query?: never;
@@ -1104,9 +1777,21 @@ export interface components {
             id: string;
             name: string;
         };
+        CastVoteRequest: {
+            /** Format: int32 */
+            teacherTitleId: number | string;
+        };
         ClaimDailyBingoWinnerRequest: {
             boardId: string;
             displayName: string;
+        };
+        ConfirmCodeRequest: {
+            email: string;
+            code: string;
+        };
+        ConfirmCodeResponse: {
+            message: string;
+            user: components["schemas"]["UserDto"];
         };
         CreateBingoBoardRequest: {
             /**
@@ -1138,6 +1823,20 @@ export interface components {
             /** Format: date-time */
             completedAt: string;
         };
+        LoginRequest: {
+            email: string;
+            password: string;
+        };
+        LoginResponse: {
+            message: string;
+            user: components["schemas"]["UserDto"];
+        };
+        PololetiTeacherDto: {
+            /** Format: int32 */
+            teacherId: number | string;
+            name: string;
+            photoUrl: null | string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -1145,6 +1844,35 @@ export interface components {
             status?: null | number | string;
             detail?: null | string;
             instance?: null | string;
+        };
+        ReactionRequest: {
+            /** Format: int32 */
+            value?: number | string;
+        };
+        ReactionResponse: {
+            /** Format: int32 */
+            likes: number | string;
+            /** Format: int32 */
+            dislikes: number | string;
+            /** Format: int32 */
+            myReaction: null | number | string;
+        };
+        RegisterRequest: {
+            email: string;
+            password: string;
+        };
+        RegisterResponse: {
+            message: string;
+            email: string;
+        };
+        ResendCodeRequest: {
+            email: string;
+        };
+        ResendCodeResponse: {
+            message: string;
+        };
+        ReviewRequest: {
+            content: string;
         };
         ReviewResponse: {
             /** Format: int32 */
@@ -1156,6 +1884,56 @@ export interface components {
             /** Format: int32 */
             teacherId: number | string;
             studentId: string;
+        };
+        ReviewsReviewResponse: {
+            /** Format: int32 */
+            id: number | string;
+            /** Format: int32 */
+            teacherId: number | string;
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: null | string;
+            isMine: boolean;
+        };
+        ReviewsTeacherProfileResponse: {
+            /** Format: int32 */
+            id: number | string;
+            name: string;
+            nickname: null | string;
+            photoUrl: null | string;
+            description: string;
+            /** Format: float */
+            mood: number | string;
+            /** Format: double */
+            averageRating: null | number | string;
+            /** Format: int32 */
+            reviewCount: number | string;
+            /** Format: int32 */
+            likes: number | string;
+            /** Format: int32 */
+            dislikes: number | string;
+            /** Format: int32 */
+            myReaction: null | number | string;
+            reviews: components["schemas"]["ReviewsReviewResponse"][];
+        };
+        ReviewsTeacherResponse: {
+            /** Format: int32 */
+            id: number | string;
+            name: string;
+            photoUrl: null | string;
+            description: string;
+            /** Format: double */
+            averageRating: null | number | string;
+            /** Format: int32 */
+            reviewCount: number | string;
+            /** Format: int32 */
+            likes: number | string;
+            /** Format: int32 */
+            dislikes: number | string;
+            /** Format: int32 */
+            myReaction: null | number | string;
         };
         SubmitLateArrivalRequest: {
             /** Format: int32 */
@@ -1182,6 +1960,17 @@ export interface components {
             /** Format: int32 */
             year: number | string;
         };
+        TeacherCardDto: {
+            /** Format: int32 */
+            teacherId: number | string;
+            name: string;
+            photoUrl: null | string;
+            description: string;
+            /** Format: int32 */
+            pololeti: number | string;
+            pololetiText: string;
+            titles: components["schemas"]["TitleVotesDto"][];
+        };
         TeacherListItemResponse: {
             /** Format: int32 */
             id: number | string;
@@ -1204,6 +1993,15 @@ export interface components {
             teacherName: string;
             quote: string;
         };
+        TitleVotesDto: {
+            /** Format: int32 */
+            teacherTitleId: number | string;
+            title: string;
+            /** Format: int32 */
+            votes: number | string;
+            /** Format: int32 */
+            myVoteTeacherId: null | number | string;
+        };
         ToggleBingoCellDto: {
             board: components["schemas"]["BingoBoardDto"];
             newBingoAchieved: boolean;
@@ -1222,6 +2020,12 @@ export interface components {
             totalBingos: number | string;
             /** Format: int32 */
             completedBoards: number | string;
+        };
+        UserDto: {
+            id: string;
+            displayName: string;
+            email?: null | string;
+            roles: string[];
         };
         VersionDto: {
             sha?: null | string;
