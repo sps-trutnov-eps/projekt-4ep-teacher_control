@@ -11,11 +11,12 @@ import type {
 } from './types'
 
 const DEFAULT_GRID_SIZE = 3
+type MockTeacherQuote = TeacherQuote & { createdAt?: string }
 
 /**
  * Databáze hlášek učitelů s jejich ID a jmény.
  */
-const defaultTeacherQuotes: TeacherQuote[] = [
+const defaultTeacherQuotes: MockTeacherQuote[] = [
   {
     id: 'q-1',
     teacherId: 't-novak',
@@ -115,7 +116,7 @@ const defaultTeacherQuotes: TeacherQuote[] = [
 ]
 
 interface PersistedBingoState {
-  teacherQuotes: TeacherQuote[]
+  teacherQuotes: MockTeacherQuote[]
   userBoards: [string, BingoBoard][]
   dailyWinner: DailyBingoWinner | null
 }
@@ -147,7 +148,7 @@ if (persistedState.teacherQuotes && !Array.isArray(persistedState.teacherQuotes)
 if (persistedState.userBoards && !Array.isArray(persistedState.userBoards)) {
   throw new Error('Uložené bingo desky nemají platný formát.')
 }
-let teacherQuotes = persistedState.teacherQuotes ?? defaultTeacherQuotes
+let teacherQuotes: MockTeacherQuote[] = persistedState.teacherQuotes ?? defaultTeacherQuotes
 
 /**
  * Ukládání bingo desek jednotlivých uživatelů (klíčem je userId).
@@ -309,7 +310,6 @@ export const bingoHandlers = [
     )
     return HttpResponse.json(Array.from(teachers, ([id, name]) => ({ id, name })))
   }),
-
   // 1. Získání aktuální aktivní desky přihlášeného uživatele (pokud nemá, vytvoří se nová)
   http.get('*/api/bingo/board', () => {
     const userId = getActiveUserId()
@@ -449,11 +449,12 @@ export const bingoHandlers = [
       )
     }
 
-    const newQuote: TeacherQuote = {
+    const newQuote: MockTeacherQuote = {
       id: `q-${teacherQuotes.length + 1}`,
       teacherId: body.teacherId.trim(),
       teacherName: body.teacherName.trim(),
       quote: body.quote.trim(),
+      createdAt: new Date().toISOString(),
     }
 
     teacherQuotes = [...teacherQuotes, newQuote]
