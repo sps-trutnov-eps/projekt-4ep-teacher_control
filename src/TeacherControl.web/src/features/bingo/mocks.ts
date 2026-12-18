@@ -5,7 +5,6 @@ import type {
   ClaimDailyBingoWinnerRequest,
   CreateQuoteRequest,
   DailyBingoWinner,
-  PendingQuote,
   TeacherQuote,
   ToggleCellResponse,
   UserBingoStats,
@@ -23,118 +22,101 @@ const defaultTeacherQuotes: MockTeacherQuote[] = [
     teacherId: 't-novak',
     teacherName: 'Mgr. Jan Novák',
     quote: 'Zvoní pro učitele, ne pro vás!',
-    createdAt: '2026-09-01T08:00:00.000Z',
   },
   {
     id: 'q-2',
     teacherId: 't-dvorak',
     teacherName: 'Ing. Petr Dvořák',
     quote: 'Tohle byste měli znát už ze základní školy.',
-    createdAt: '2026-09-01T08:05:00.000Z',
   },
   {
     id: 'q-3',
     teacherId: 't-svoboda',
     teacherName: 'RNDr. Pavel Svoboda',
     quote: 'Vyndejte si papíry, dáme si rychlou pětiminutovku.',
-    createdAt: '2026-09-01T08:10:00.000Z',
   },
   {
     id: 'q-4',
     teacherId: 't-cerna',
     teacherName: 'Mgr. Eva Černá',
     quote: 'Tady se někdo baví a já to nejsem.',
-    createdAt: '2026-09-01T08:15:00.000Z',
   },
   {
     id: 'q-5',
     teacherId: 't-vesely',
     teacherName: 'Ing. Martin Veselý',
     quote: 'Kdo to nemá odevzdané včas, má automaticky za 5.',
-    createdAt: '2026-09-01T08:20:00.000Z',
   },
   {
     id: 'q-6',
     teacherId: 't-kral',
     teacherName: 'Mgr. Tomáš Král',
     quote: 'Ticho vzadu!',
-    createdAt: '2026-09-01T08:25:00.000Z',
   },
   {
     id: 'q-7',
     teacherId: 't-prochazka',
     teacherName: 'Ing. Aleš Procházka',
     quote: 'Příště už zkouším u tabule bez nápovědy.',
-    createdAt: '2026-09-01T08:30:00.000Z',
   },
   {
     id: 'q-8',
     teacherId: 't-kucera',
     teacherName: 'Mgr. Jiří Kučera',
     quote: 'Já mám času dost, my to v klidu doženeme o prázdninách.',
-    createdAt: '2026-09-01T08:35:00.000Z',
   },
   {
     id: 'q-9',
     teacherId: 't-moravec',
     teacherName: 'Ing. Roman Moravec',
     quote: 'Tohle je přesně ta otázka, která bude u maturity.',
-    createdAt: '2026-09-01T08:40:00.000Z',
   },
   {
     id: 'q-10',
     teacherId: 't-horak',
     teacherName: 'Mgr. Libor Horák',
     quote: 'Nezajímá mě, že vám nefunguje počítač.',
-    createdAt: '2026-09-01T08:45:00.000Z',
   },
   {
     id: 'q-11',
     teacherId: 't-sedlacek',
     teacherName: 'Ing. David Sedláček',
     quote: 'Smažte někdo tu tabuli, ať můžeme psát.',
-    createdAt: '2026-09-01T08:50:00.000Z',
   },
   {
     id: 'q-12',
     teacherId: 't-urban',
     teacherName: 'Mgr. Ondřej Urban',
     quote: 'Dneska jste nějak podezřele potichu, co se děje?',
-    createdAt: '2026-09-01T08:55:00.000Z',
   },
   {
     id: 'q-13',
     teacherId: 't-pokorny',
     teacherName: 'Ing. Milan Pokorný',
     quote: 'Kdo nedává pozor, ten to teď vysvětlí celé třídě.',
-    createdAt: '2026-09-01T09:00:00.000Z',
   },
   {
     id: 'q-14',
     teacherId: 't-kovar',
     teacherName: 'Mgr. Michal Kovář',
     quote: 'Mě nezajímá, co bylo včera, zajímá mě dnešek.',
-    createdAt: '2026-09-01T09:05:00.000Z',
   },
   {
     id: 'q-15',
     teacherId: 't-blaha',
     teacherName: 'Ing. Stanislav Bláha',
     quote: 'Tohle je naprosto triviální úloha na dvě minuty.',
-    createdAt: '2026-09-01T09:10:00.000Z',
   },
   {
     id: 'q-16',
     teacherId: 't-valenta',
     teacherName: 'Mgr. Václav Valenta',
     quote: 'Mobil schovej do batohu, nebo ti ho do konce hodiny zabavím.',
-    createdAt: '2026-09-01T09:15:00.000Z',
   },
 ]
 
 interface PersistedBingoState {
   teacherQuotes: MockTeacherQuote[]
-  pendingQuotes: PendingQuote[]
   userBoards: [string, BingoBoard][]
   dailyWinner: DailyBingoWinner | null
 }
@@ -167,7 +149,6 @@ if (persistedState.userBoards && !Array.isArray(persistedState.userBoards)) {
   throw new Error('Uložené bingo desky nemají platný formát.')
 }
 let teacherQuotes: MockTeacherQuote[] = persistedState.teacherQuotes ?? defaultTeacherQuotes
-let pendingQuotes = persistedState.pendingQuotes ?? []
 
 /**
  * Ukládání bingo desek jednotlivých uživatelů (klíčem je userId).
@@ -178,7 +159,6 @@ let dailyWinner = persistedState.dailyWinner ?? null
 function persistState(): void {
   const state: PersistedBingoState = {
     teacherQuotes,
-    pendingQuotes,
     userBoards: Array.from(userBoards.entries()),
     dailyWinner,
   }
@@ -265,7 +245,7 @@ function getLocalDate(): string {
 function createNewBoard(
   userId: string,
   requestedSize = DEFAULT_GRID_SIZE,
-  selectedTeacherIds?: string[]
+  selectedTeacherIds?: string[],
 ): BingoBoard {
   const size = Math.max(2, Math.min(requestedSize, 6))
 
@@ -288,7 +268,6 @@ function createNewBoard(
               teacherId: 't-unknown',
               teacherName: 'Učitel',
               quote: `Běžná hláška #${quoteIndex + 1}`,
-              createdAt: new Date().toISOString(),
             }
 
       const randomSuffix = Math.random().toString(36).substring(2, 8)
@@ -366,8 +345,14 @@ export const bingoHandlers = [
       }
     }
 
-    if (teacherIds && !teacherIds.some((teacherId) => teacherQuotes.some((quote) => quote.teacherId === teacherId))) {
-      return HttpResponse.json({ title: 'Vyberte alespoň jednoho učitele', status: 400 }, { status: 400 })
+    if (
+      teacherIds &&
+      !teacherIds.some((teacherId) => teacherQuotes.some((quote) => quote.teacherId === teacherId))
+    ) {
+      return HttpResponse.json(
+        { title: 'Vyberte alespoň jednoho učitele', status: 400 },
+        { status: 400 },
+      )
     }
 
     const newBoard = createNewBoard(userId, size, teacherIds)
@@ -375,69 +360,66 @@ export const bingoHandlers = [
   }),
 
   // 3. Označení / odznačení políčka a přepočet Bingo counteru
-  http.post(
-    '*/api/bingo/cells/:cellId/toggle',
-    ({ params }: { params: { cellId?: string } }) => {
-      const rawCellId = params.cellId
-      const cellId = Array.isArray(rawCellId) ? rawCellId[0] : rawCellId
+  http.post('*/api/bingo/cells/:cellId/toggle', ({ params }: { params: { cellId?: string } }) => {
+    const rawCellId = params.cellId
+    const cellId = Array.isArray(rawCellId) ? rawCellId[0] : rawCellId
 
-      if (!cellId) {
-        return HttpResponse.json({ title: 'Chybí ID políčka', status: 400 }, { status: 400 })
-      }
-
-      const userId = getActiveUserId()
-      const board = userBoards.get(userId)
-
-      if (!board) {
-        return HttpResponse.json({ title: 'Deska nenalezena', status: 404 }, { status: 404 })
-      }
-
-      const cell = board.cells.find((c) => c.id === cellId)
-      if (!cell) {
-        return HttpResponse.json({ title: 'Políčko nenalezeno', status: 404 }, { status: 404 })
-      }
-
-      // Přepnutí stavu označení
-      cell.isMarked = !cell.isMarked
-
-      const previousCount = Number(board.bingoCount)
-      const newCount = calculateBingoCount(board.cells, Number(board.gridSize))
-      board.bingoCount = newCount
-
-      const stats = getOrCreateUserStats(userId)
-      let newBingoAchieved = false
-
-      if (newCount > previousCount) {
-        const difference = newCount - previousCount
-        stats.totalBingos = Number(stats.totalBingos) + difference
-        newBingoAchieved = true
-      } else if (newCount < previousCount) {
-        const difference = previousCount - newCount
-        stats.totalBingos = Math.max(0, Number(stats.totalBingos) - difference)
-      }
-
-      if (board.cells.length > 0 && board.cells.every((c) => c.isMarked)) {
-        if (!board.isCompleted) {
-          board.isCompleted = true
-          stats.completedBoards = Number(stats.completedBoards) + 1
-        }
-      } else {
-        if (board.isCompleted) {
-          board.isCompleted = false
-          stats.completedBoards = Math.max(0, Number(stats.completedBoards) - 1)
-        }
-      }
-
-      persistState()
-      const response: ToggleCellResponse = {
-        board,
-        newBingoAchieved,
-        totalBingos: stats.totalBingos,
-      }
-
-      return HttpResponse.json(response)
+    if (!cellId) {
+      return HttpResponse.json({ title: 'Chybí ID políčka', status: 400 }, { status: 400 })
     }
-  ),
+
+    const userId = getActiveUserId()
+    const board = userBoards.get(userId)
+
+    if (!board) {
+      return HttpResponse.json({ title: 'Deska nenalezena', status: 404 }, { status: 404 })
+    }
+
+    const cell = board.cells.find((c) => c.id === cellId)
+    if (!cell) {
+      return HttpResponse.json({ title: 'Políčko nenalezeno', status: 404 }, { status: 404 })
+    }
+
+    // Přepnutí stavu označení
+    cell.isMarked = !cell.isMarked
+
+    const previousCount = Number(board.bingoCount)
+    const newCount = calculateBingoCount(board.cells, Number(board.gridSize))
+    board.bingoCount = newCount
+
+    const stats = getOrCreateUserStats(userId)
+    let newBingoAchieved = false
+
+    if (newCount > previousCount) {
+      const difference = newCount - previousCount
+      stats.totalBingos = Number(stats.totalBingos) + difference
+      newBingoAchieved = true
+    } else if (newCount < previousCount) {
+      const difference = previousCount - newCount
+      stats.totalBingos = Math.max(0, Number(stats.totalBingos) - difference)
+    }
+
+    if (board.cells.length > 0 && board.cells.every((c) => c.isMarked)) {
+      if (!board.isCompleted) {
+        board.isCompleted = true
+        stats.completedBoards = Number(stats.completedBoards) + 1
+      }
+    } else {
+      if (board.isCompleted) {
+        board.isCompleted = false
+        stats.completedBoards = Math.max(0, Number(stats.completedBoards) - 1)
+      }
+    }
+
+    persistState()
+    const response: ToggleCellResponse = {
+      board,
+      newBingoAchieved,
+      totalBingos: stats.totalBingos,
+    }
+
+    return HttpResponse.json(response)
+  }),
 
   // 4. Seznam učitelských hlášek (s možností filtru podle teacherId)
   http.get('*/api/bingo/quotes', ({ request }: { request: Request }) => {
@@ -463,46 +445,21 @@ export const bingoHandlers = [
     if (!body || !body.teacherId?.trim() || !body.quote?.trim() || !body.teacherName?.trim()) {
       return HttpResponse.json(
         { title: 'Chybí povinná pole (teacherId, teacherName, quote)', status: 400 },
-        { status: 400 }
+        { status: 400 },
       )
     }
 
-    const newQuote: PendingQuote = {
-      id: `pending-${pendingQuotes.length + 1}-${Date.now()}`,
+    const newQuote: MockTeacherQuote = {
+      id: `q-${teacherQuotes.length + 1}`,
       teacherId: body.teacherId.trim(),
       teacherName: body.teacherName.trim(),
       quote: body.quote.trim(),
-    }
-
-    pendingQuotes = [...pendingQuotes, newQuote]
-    persistState()
-    return HttpResponse.json(newQuote, { status: 201 })
-  }),
-
-  http.get('*/api/bingo/quotes/pending', () => HttpResponse.json(pendingQuotes)),
-
-  http.post('*/api/bingo/quotes/:quoteId/approve', ({ params }) => {
-    const quoteId = Array.isArray(params.quoteId) ? params.quoteId[0] : params.quoteId
-    const pending = pendingQuotes.find((quote) => quote.id === quoteId)
-    if (!pending) {
-      return HttpResponse.json({ title: 'Hláška nebyla nalezena', status: 404 }, { status: 404 })
-    }
-
-    const approved: MockTeacherQuote = {
-      ...pending,
       createdAt: new Date().toISOString(),
     }
-    pendingQuotes = pendingQuotes.filter((quote) => quote.id !== quoteId)
-    teacherQuotes = [...teacherQuotes, approved]
-    persistState()
-    return HttpResponse.json(approved)
-  }),
 
-  http.post('*/api/bingo/quotes/:quoteId/reject', ({ params }) => {
-    const quoteId = Array.isArray(params.quoteId) ? params.quoteId[0] : params.quoteId
-    pendingQuotes = pendingQuotes.filter((quote) => quote.id !== quoteId)
+    teacherQuotes = [...teacherQuotes, newQuote]
     persistState()
-    return new HttpResponse(null, { status: 204 })
+    return HttpResponse.json(newQuote, { status: 201 })
   }),
 
   // 6. Načtení nebo atomické zapsání dnešního krále/královny
@@ -523,7 +480,7 @@ export const bingoHandlers = [
     if (
       !board ||
       board.id !== body.boardId ||
-      Number(board.bingoCount) === 0 ||
+      board.bingoCount === 0 ||
       !body.displayName?.trim()
     ) {
       return HttpResponse.json({ title: 'Bingo deska není platná', status: 400 }, { status: 400 })
