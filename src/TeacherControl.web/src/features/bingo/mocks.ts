@@ -495,7 +495,7 @@ export const bingoHandlers = [
     const quoteId = Array.isArray(params.quoteId) ? params.quoteId[0] : params.quoteId
     pendingQuotes = pendingQuotes.filter((quote) => quote.id !== quoteId)
     persistState()
-    return HttpResponse.json(null)
+    return new HttpResponse(null, { status: 204 })
   }),
 
   // 6. Načtení nebo atomické zapsání dnešního krále/královny

@@ -162,7 +162,7 @@ public class TeacherBingoController : ControllerBase
     public async Task<IActionResult> RejectQuote(int quoteId, CancellationToken cancellationToken)
     {
         return await _teacherBingoService.RejectQuoteAsync(quoteId, cancellationToken)
-            ? Ok()
+            ? NoContent()
             : NotFound();
     }
 

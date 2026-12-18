@@ -29,12 +29,11 @@ import {
 import coconutImage from './assets/coconut.jpg'
 import { DailyBingoWinnerCard } from './DailyBingoWinnerCard'
 import { TeacherQuoteForm } from './TeacherQuoteForm'
+import { HEADING_COLOR, MUTED_TEXT_COLOR } from './constants'
 
 const GRID_SIZES = [3, 4, 5, 6].map((size) => ({ value: String(size), label: `${size} × ${size}` }))
-const MUTED_TEXT_COLOR = '#64748B'
 const ERROR_COLOR = '#DC2626'
 const PRIMARY_BUTTON_COLOR = '#1655A3'
-const HEADING_COLOR = '#173B70'
 
 export function BingoPage() {
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<string[] | null>(null)

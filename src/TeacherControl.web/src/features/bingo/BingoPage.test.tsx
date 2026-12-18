@@ -101,6 +101,27 @@ test('správce může schválit novou hlášku', async () => {
   await waitFor(() => expect(screen.queryByText('Hláška čekající na schválení.')).toBeNull())
 })
 
+test('správce může odmítnout hlášku při prázdné odpovědi API', async () => {
+  sessionStorage.setItem('teacher-control.mock-user-id', 'u-admin')
+  localStorage.removeItem('teacher-control.bingo-state')
+  renderPage()
+
+  fireEvent.click(await screen.findByRole('combobox', { name: 'Učitel' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Mgr. Jan Novák', hidden: true }))
+  fireEvent.change(screen.getByRole('textbox', { name: 'Hláška' }), {
+    target: { value: 'Hláška k odmítnutí.' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Odeslat hlášku' }))
+
+  const pendingText = await screen.findByText('Hláška k odmítnutí.')
+  const pendingPanel = pendingText.closest('.mantine-Paper-root')
+  if (!(pendingPanel instanceof HTMLElement))
+    throw new Error('Panel čekající hlášky nebyl nalezen.')
+  fireEvent.click(within(pendingPanel).getByRole('button', { name: 'Odmítnout' }))
+
+  await waitFor(() => expect(screen.queryByText('Hláška k odmítnutí.')).toBeNull())
+})
+
 test('ukládá označení políčka do persistentního mockového stavu', async () => {
   localStorage.removeItem('teacher-control.bingo-state')
   sessionStorage.removeItem('teacher-control.mock-user-id')

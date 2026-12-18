@@ -24,5 +24,9 @@ export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T>
     throw new Error(`${init?.method ?? 'GET'} ${path} skončilo ${response.status}.`)
   }
 
+  if (response.status === 204) {
+    return undefined as T
+  }
+
   return (await response.json()) as T
 }
