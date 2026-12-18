@@ -40,6 +40,7 @@ public class AppDbContext : IdentityDbContext<UserEntity>
     public DbSet<TeacherTitleEntity> TeacherTitles { get; set; }
     public DbSet<TitleVoteEntity> TitleVotes { get; set; }
     public DbSet<HistoricTitleEntity> HistoricTitles { get; set; }
+    public DbSet<ClosedPololetiEntity> ClosedPololeti { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -130,5 +131,9 @@ public class AppDbContext : IdentityDbContext<UserEntity>
             t.HasCheckConstraint("CK_TitleVotes_Pololeti", "\"Pololeti\" >= 0"));
         modelBuilder.Entity<HistoricTitleEntity>().ToTable(t =>
             t.HasCheckConstraint("CK_HistoricTitles_Pololeti", "\"Pololeti\" >= 0"));
+        modelBuilder.Entity<HistoricTitleEntity>()
+            .HasIndex(h => new { h.Pololeti, h.TeacherTitleId, h.WinningTeacherId }).IsUnique();
+        modelBuilder.Entity<ClosedPololetiEntity>().ToTable(t =>
+            t.HasCheckConstraint("CK_ClosedPololeti_Pololeti", "\"Pololeti\" >= 0"));
     }
 }
