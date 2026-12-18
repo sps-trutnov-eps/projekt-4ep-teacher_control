@@ -61,7 +61,7 @@ export function TeacherRatingSection({ teacherId }: TeacherSectionProps) {
         </Title>
         {details.awards.length > 0 ? (
           <Stack gap="xs">
-            {details.awards.map((item, idx) => {
+            {details.awards.slice(0, 5).map((item, idx) => {
               const displayYear = formatAwardYear(item.year)
               return (
                 <Anchor key={idx} component={Link} to="/pololeti" size="md">
