@@ -39,7 +39,7 @@ function renderPage() {
 test('vyhledává učitele a umožňuje je jednotlivě vybrat', async () => {
   renderPage()
 
-  const teacherCheckbox = await screen.findByRole('checkbox', { name: 'Mgr. Jan Novák' })
+  const teacherCheckbox = await screen.findByRole('checkbox', { name: 'Jana Nováková' })
   expect((teacherCheckbox as HTMLInputElement).checked).toBe(true)
 
   fireEvent.click(teacherCheckbox)
@@ -48,20 +48,20 @@ test('vyhledává učitele a umožňuje je jednotlivě vybrat', async () => {
   fireEvent.change(screen.getByRole('textbox', { name: 'Vyhledat učitele' }), {
     target: { value: 'Dvořák' },
   })
-  expect(await screen.findByRole('checkbox', { name: 'Ing. Petr Dvořák' })).toBeDefined()
-  expect(screen.queryByRole('checkbox', { name: 'Mgr. Jan Novák' })).toBeNull()
+  expect(await screen.findByRole('checkbox', { name: 'Eva Dvořáková' })).toBeDefined()
+  expect(screen.queryByRole('checkbox', { name: 'Jana Nováková' })).toBeNull()
 })
 
 test('umožňuje zrušit výběr všech učitelů', async () => {
   renderPage()
 
-  const teacherCheckbox = await screen.findByRole('checkbox', { name: 'Mgr. Jan Novák' })
+  const teacherCheckbox = await screen.findByRole('checkbox', { name: 'Jana Nováková' })
   expect((teacherCheckbox as HTMLInputElement).checked).toBe(true)
 
   fireEvent.click(screen.getByRole('button', { name: 'Zrušit výběr' }))
 
   expect((teacherCheckbox as HTMLInputElement).checked).toBe(false)
-  expect(screen.getByText('0 z 16 vybráno')).toBeDefined()
+  expect(screen.getByText('0 z 4 vybráno')).toBeDefined()
   expect((screen.getByRole('button', { name: 'Zrušit výběr' }) as HTMLButtonElement).disabled).toBe(
     true,
   )
@@ -71,7 +71,7 @@ test('odešle novou hlášku vybraného učitele', async () => {
   renderPage()
 
   fireEvent.click(await screen.findByRole('combobox', { name: 'Učitel' }))
-  fireEvent.click(await screen.findByRole('option', { name: 'Mgr. Jan Novák', hidden: true }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Jana Nováková', hidden: true }))
   fireEvent.change(screen.getByRole('textbox', { name: 'Hláška' }), {
     target: { value: 'Nová hláška od studenta.' },
   })
@@ -109,25 +109,12 @@ test('zobrazí prvního hráče, který dnes dokončí bingo', async () => {
   expect(await screen.findByText('Učitel Svoboda')).toBeDefined()
 })
 
-test('správce schválí čekající hlášku a žák ji neuvidí', async () => {
-  localStorage.removeItem('teacher-control.bingo-state')
+test('čekající hlášky se na stránce binga nezobrazují ani správci', async () => {
   sessionStorage.setItem('teacher-control.mock-user-id', 'u-admin')
   renderPage()
 
-  fireEvent.click(await screen.findByRole('combobox', { name: 'Učitel' }))
-  fireEvent.click(await screen.findByRole('option', { name: 'Mgr. Jan Novák', hidden: true }))
-  fireEvent.change(screen.getByRole('textbox', { name: 'Hláška' }), {
-    target: { value: 'Hlaska cekajici na schvaleni.' },
-  })
-  fireEvent.click(screen.getByRole('button', { name: 'Odeslat hlášku' }))
-
-  expect(await screen.findByRole('status')).toBeDefined()
-  expect(await screen.findByText('Hlaska cekajici na schvaleni.')).toBeDefined()
-  fireEvent.click(screen.getAllByRole('button', { name: '👍 Schválit' }).at(-1)!)
-
-  await waitFor(() => expect(screen.queryByText('Hlaska cekajici na schvaleni.')).toBeNull())
-
-  sessionStorage.setItem('teacher-control.mock-user-id', 'u-student')
+  expect(await screen.findByText('Učitelské bingo')).toBeDefined()
+  expect(screen.queryByText('Čekající hlášky')).toBeNull()
 })
 
 test('po změně profilu načte bingo desku jiného uživatele bez reloadu', async () => {

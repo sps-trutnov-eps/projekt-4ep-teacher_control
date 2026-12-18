@@ -1,4 +1,5 @@
 import type { TeacherSection } from '@/shared/teachers'
+import { TeacherQuotesSection } from '@/features/bingo'
 
 /**
  * Sekce profilu učitele (`/ucitel/<id>`), každá featura má jednu.
@@ -10,5 +11,5 @@ export const TEACHER_SECTIONS: TeacherSection[] = [
   { id: 'recenze', title: 'Recenze' },
   { id: 'abstence', title: 'Nálada a pozdní příchody' },
   { id: 'pololeti', title: 'Pololetní hlasování' },
-  { id: 'bingo', title: 'Hlášky' },
+  { id: 'bingo', title: 'Hlášky z binga', Component: TeacherQuotesSection },
 ]
