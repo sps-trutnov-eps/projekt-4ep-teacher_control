@@ -12,11 +12,12 @@ import type {
 } from './types'
 
 const DEFAULT_GRID_SIZE = 3
+type MockTeacherQuote = TeacherQuote & { createdAt?: string }
 
 /**
  * Databáze hlášek učitelů s jejich ID a jmény.
  */
-const defaultTeacherQuotes: TeacherQuote[] = [
+const defaultTeacherQuotes: MockTeacherQuote[] = [
   {
     id: 'q-1',
     teacherId: 't-novak',
@@ -132,7 +133,7 @@ const defaultTeacherQuotes: TeacherQuote[] = [
 ]
 
 interface PersistedBingoState {
-  teacherQuotes: TeacherQuote[]
+  teacherQuotes: MockTeacherQuote[]
   pendingQuotes: PendingQuote[]
   userBoards: [string, BingoBoard][]
   dailyWinner: DailyBingoWinner | null
@@ -165,7 +166,7 @@ if (persistedState.teacherQuotes && !Array.isArray(persistedState.teacherQuotes)
 if (persistedState.userBoards && !Array.isArray(persistedState.userBoards)) {
   throw new Error('Uložené bingo desky nemají platný formát.')
 }
-let teacherQuotes = persistedState.teacherQuotes ?? defaultTeacherQuotes
+let teacherQuotes: MockTeacherQuote[] = persistedState.teacherQuotes ?? defaultTeacherQuotes
 let pendingQuotes = persistedState.pendingQuotes ?? []
 
 /**
@@ -222,7 +223,7 @@ function calculateBingoCount(cells: BingoCell[], size: number): number {
 
   // Kontrola řad
   for (let r = 0; r < size; r++) {
-    const rowCells = cells.filter((c) => c.row === r)
+    const rowCells = cells.filter((c) => Number(c.row) === r)
     if (rowCells.length === size && rowCells.every((c) => c.isMarked)) {
       bingos++
     }
@@ -230,20 +231,20 @@ function calculateBingoCount(cells: BingoCell[], size: number): number {
 
   // Kontrola sloupců
   for (let col = 0; col < size; col++) {
-    const colCells = cells.filter((c) => c.col === col)
+    const colCells = cells.filter((c) => Number(c.col) === col)
     if (colCells.length === size && colCells.every((c) => c.isMarked)) {
       bingos++
     }
   }
 
   // Hlavní diagonála (0,0), (1,1), (2,2)...
-  const mainDiag = cells.filter((c) => c.row === c.col)
+  const mainDiag = cells.filter((c) => Number(c.row) === Number(c.col))
   if (mainDiag.length === size && mainDiag.every((c) => c.isMarked)) {
     bingos++
   }
 
   // Vedlejší diagonála (0, size-1), (1, size-2)...
-  const antiDiag = cells.filter((c) => c.row + c.col === size - 1)
+  const antiDiag = cells.filter((c) => Number(c.row) + Number(c.col) === size - 1)
   if (antiDiag.length === size && antiDiag.every((c) => c.isMarked)) {
     bingos++
   }
@@ -399,8 +400,8 @@ export const bingoHandlers = [
       // Přepnutí stavu označení
       cell.isMarked = !cell.isMarked
 
-      const previousCount = board.bingoCount
-      const newCount = calculateBingoCount(board.cells, board.gridSize)
+      const previousCount = Number(board.bingoCount)
+      const newCount = calculateBingoCount(board.cells, Number(board.gridSize))
       board.bingoCount = newCount
 
       const stats = getOrCreateUserStats(userId)
@@ -408,22 +409,22 @@ export const bingoHandlers = [
 
       if (newCount > previousCount) {
         const difference = newCount - previousCount
-        stats.totalBingos += difference
+        stats.totalBingos = Number(stats.totalBingos) + difference
         newBingoAchieved = true
       } else if (newCount < previousCount) {
         const difference = previousCount - newCount
-        stats.totalBingos = Math.max(0, stats.totalBingos - difference)
+        stats.totalBingos = Math.max(0, Number(stats.totalBingos) - difference)
       }
 
       if (board.cells.length > 0 && board.cells.every((c) => c.isMarked)) {
         if (!board.isCompleted) {
           board.isCompleted = true
-          stats.completedBoards++
+          stats.completedBoards = Number(stats.completedBoards) + 1
         }
       } else {
         if (board.isCompleted) {
           board.isCompleted = false
-          stats.completedBoards = Math.max(0, stats.completedBoards - 1)
+          stats.completedBoards = Math.max(0, Number(stats.completedBoards) - 1)
         }
       }
 
@@ -487,7 +488,7 @@ export const bingoHandlers = [
       return HttpResponse.json({ title: 'Hláška nebyla nalezena', status: 404 }, { status: 404 })
     }
 
-    const approved: TeacherQuote = {
+    const approved: MockTeacherQuote = {
       ...pending,
       createdAt: new Date().toISOString(),
     }
@@ -519,7 +520,12 @@ export const bingoHandlers = [
 
     const userId = getActiveUserId()
     const board = userBoards.get(userId)
-    if (!board || board.id !== body.boardId || board.bingoCount === 0 || !body.displayName?.trim()) {
+    if (
+      !board ||
+      board.id !== body.boardId ||
+      Number(board.bingoCount) === 0 ||
+      !body.displayName?.trim()
+    ) {
       return HttpResponse.json({ title: 'Bingo deska není platná', status: 400 }, { status: 400 })
     }
 

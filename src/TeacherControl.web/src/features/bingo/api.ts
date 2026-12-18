@@ -74,7 +74,9 @@ export function useToggleBingoCell() {
 
   return useMutation({
     mutationFn: (cellId: string) =>
-      fetchJson<ToggleCellResponse>(`/bingo/cells/${encodeURIComponent(cellId)}/toggle`, { method: 'POST' }),
+      fetchJson<ToggleCellResponse>(`/bingo/cells/${encodeURIComponent(cellId)}/toggle`, {
+        method: 'POST',
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: bingoKeys.board() })
       queryClient.invalidateQueries({ queryKey: bingoKeys.stats() })
@@ -90,7 +92,9 @@ export function useTeacherQuotes(filters: QuoteFilters = {}) {
     queryKey: bingoKeys.quotes(filters.teacherId),
     queryFn: () =>
       fetchJson<TeacherQuote[]>(
-        filters.teacherId ? `/bingo/quotes?teacherId=${encodeURIComponent(filters.teacherId)}` : '/bingo/quotes'
+        filters.teacherId
+          ? `/bingo/quotes?teacherId=${encodeURIComponent(filters.teacherId)}`
+          : '/bingo/quotes',
       ),
   })
 }
@@ -103,7 +107,10 @@ export function useCreateTeacherQuote() {
 
   return useMutation({
     mutationFn: (values: CreateQuoteRequest) =>
-      fetchJson<TeacherQuote>('/bingo/quotes', { method: 'POST', body: JSON.stringify(values) }),
+      fetchJson<TeacherQuote>('/bingo/quotes', {
+        method: 'POST',
+        body: JSON.stringify(values),
+      }),
     onSuccess: () => {
       // Invaliduje všechny dotazy na hlášky (filtrované i celkové)
       queryClient.invalidateQueries({ queryKey: bingoKeys.quotes() })
@@ -111,9 +118,6 @@ export function useCreateTeacherQuote() {
   })
 }
 
-/**
- * Načte statistiky a bingo counter uživatele.
- */
 export function usePendingQuotes(enabled = false) {
   return useQuery({
     queryKey: bingoKeys.pendingQuotes(),
@@ -127,7 +131,9 @@ export function useApproveTeacherQuote() {
 
   return useMutation({
     mutationFn: (quoteId: string) =>
-      fetchJson<TeacherQuote>(`/bingo/quotes/${encodeURIComponent(quoteId)}/approve`, { method: 'POST' }),
+      fetchJson<TeacherQuote>(`/bingo/quotes/${encodeURIComponent(quoteId)}/approve`, {
+        method: 'POST',
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: bingoKeys.pendingQuotes() })
       queryClient.invalidateQueries({ queryKey: bingoKeys.quotes() })
@@ -148,6 +154,9 @@ export function useRejectTeacherQuote() {
   })
 }
 
+/**
+ * Načte statistiky a bingo counter uživatele.
+ */
 export function useBingoStats() {
   return useQuery({
     queryKey: bingoKeys.stats(),

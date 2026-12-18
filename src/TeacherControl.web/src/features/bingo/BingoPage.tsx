@@ -14,7 +14,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAuth } from '@/shared/auth'
 import {
   useBingoTeachers,
@@ -26,7 +26,7 @@ import {
   useRejectTeacherQuote,
   useToggleBingoCell,
 } from './api'
-import coconutImage from './assets/coconut.jpg'
+import coconutPng from './assets/coconut.png'
 import { DailyBingoWinnerCard } from './DailyBingoWinnerCard'
 import { TeacherQuoteForm } from './TeacherQuoteForm'
 import { HEADING_COLOR, MUTED_TEXT_COLOR } from './constants'
@@ -50,7 +50,7 @@ export function BingoPage() {
   const toggleCell = useToggleBingoCell()
   const claimDailyWinner = useClaimDailyBingoWinner()
 
-  const teachers = teachersQuery.data ?? []
+  const teachers = useMemo(() => teachersQuery.data ?? [], [teachersQuery.data])
   const activeTeacherIds = selectedTeacherIds ?? teachers.map((teacher) => teacher.id)
   const selectedTeachers = teachers.filter((teacher) => activeTeacherIds.includes(teacher.id))
   const normalizedSearch = teacherSearch.trim().toLocaleLowerCase('cs')
@@ -113,8 +113,8 @@ export function BingoPage() {
               Vaše deska
             </Title>
             {board ? (
-              <Badge color={board.bingoCount > 0 ? 'teal' : 'gray'} size="lg">
-                {board.bingoCount} {board.bingoCount === 1 ? 'bingo' : 'bing'}
+              <Badge color={Number(board.bingoCount) > 0 ? 'teal' : 'gray'} size="lg">
+                {board.bingoCount} {Number(board.bingoCount) === 1 ? 'bingo' : 'bing'}
               </Badge>
             ) : null}
           </Group>
@@ -145,7 +145,7 @@ export function BingoPage() {
           {board ? (
             <>
               <SimpleGrid
-                cols={board.gridSize}
+                cols={Number(board.gridSize)}
                 spacing={0}
                 w="100%"
                 maw={760}
@@ -320,7 +320,7 @@ export function BingoPage() {
                           label={
                             <Group gap="xs" wrap="nowrap" ml="xs">
                               <Image
-                                src={coconutImage}
+                                src={coconutPng}
                                 alt=""
                                 w={32}
                                 h={32}
