@@ -5,7 +5,6 @@ on:
     branches:
       - main
       - staging
-      - feat/*
 
   pull_request:
     paths:
@@ -40,11 +39,11 @@ jobs:
       - name: Run typecheck
         run: pnpm typecheck
 
-      - name: Run tests
-        run: pnpm test
-
       - name: Build project
         run: pnpm build
+
+      - name: Run tests
+        run: pnpm test
 
   format:
     runs-on: ubuntu-slim
