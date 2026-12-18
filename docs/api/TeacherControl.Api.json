@@ -4026,6 +4026,25 @@
           "pololeti",
           "pololetiText",
           "isClosed"
+        ],
+        "type": "object",
+        "properties": {
+          "pololeti": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pololetiText": {
+            "type": "string"
+          },
+          "isClosed": {
+            "type": "boolean"
+          }
+        }
+      },
       "SchoolTermDto": {
         "required": [
           "pololeti",
@@ -4043,11 +4062,16 @@
             ],
             "format": "int32"
           },
-          "pololetiText": {
+          "text": {
             "type": "string"
           },
-          "isClosed": {
-            "type": "boolean"
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
           }
         }
       },
@@ -4079,16 +4103,6 @@
             "items": {
               "$ref": "#/components/schemas/CategoryResultDto"
             }
-          "text": {
-            "type": "string"
-          },
-          "startsOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "endsOn": {
-            "type": "string",
-            "format": "date"
           }
         }
       },
