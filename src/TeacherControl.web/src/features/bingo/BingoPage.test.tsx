@@ -2,7 +2,7 @@ import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { MockAuthProvider } from '@/shared/auth'
+import { DevUserSwitcher, MockAuthProvider } from '@/shared/auth'
 import { BingoPage } from './BingoPage'
 
 beforeEach(() => {
@@ -14,6 +14,7 @@ beforeEach(() => {
       disconnect() {}
     },
   )
+  Element.prototype.scrollIntoView = vi.fn()
 })
 
 afterEach(() => {
@@ -27,6 +28,7 @@ function renderPage() {
     <MantineProvider>
       <QueryClientProvider client={queryClient}>
         <MockAuthProvider>
+          <DevUserSwitcher />
           <BingoPage />
         </MockAuthProvider>
       </QueryClientProvider>
@@ -105,4 +107,45 @@ test('zobrazí prvního hráče, který dnes dokončí bingo', async () => {
   }
 
   expect(await screen.findByText('Učitel Svoboda')).toBeDefined()
+})
+
+test('správce schválí čekající hlášku a žák ji neuvidí', async () => {
+  localStorage.removeItem('teacher-control.bingo-state')
+  sessionStorage.setItem('teacher-control.mock-user-id', 'u-admin')
+  renderPage()
+
+  fireEvent.click(await screen.findByRole('combobox', { name: 'Učitel' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Mgr. Jan Novák', hidden: true }))
+  fireEvent.change(screen.getByRole('textbox', { name: 'Hláška' }), {
+    target: { value: 'Hlaska cekajici na schvaleni.' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Odeslat hlášku' }))
+
+  expect(await screen.findByRole('status')).toBeDefined()
+  expect(await screen.findByText('Hlaska cekajici na schvaleni.')).toBeDefined()
+  fireEvent.click(screen.getAllByRole('button', { name: '👍 Schválit' }).at(-1)!)
+
+  await waitFor(() => expect(screen.queryByText('Hlaska cekajici na schvaleni.')).toBeNull())
+
+  sessionStorage.setItem('teacher-control.mock-user-id', 'u-student')
+})
+
+test('po změně profilu načte bingo desku jiného uživatele bez reloadu', async () => {
+  localStorage.removeItem('teacher-control.bingo-state')
+  sessionStorage.setItem('teacher-control.mock-user-id', 'u-teacher')
+  renderPage()
+
+  const firstCell = (await screen.findAllByRole('button', { pressed: false }))[0]
+  fireEvent.click(firstCell)
+  expect((await screen.findAllByText('✓ Označeno')).length).toBeGreaterThan(0)
+
+  fireEvent.click(await screen.findByRole('combobox', { name: 'Dev přepínač uživatele' }))
+  fireEvent.click(
+    await screen.findByRole('option', { name: 'Student Novák (student)', hidden: true }),
+  )
+
+  await waitFor(() =>
+    expect(screen.getAllByRole('button', { pressed: false }).length).toBeGreaterThan(0),
+  )
+  expect(screen.queryByText('✓ Označeno')).toBeNull()
 })

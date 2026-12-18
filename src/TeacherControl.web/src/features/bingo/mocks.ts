@@ -117,6 +117,7 @@ const defaultTeacherQuotes: MockTeacherQuote[] = [
 
 interface PersistedBingoState {
   teacherQuotes: MockTeacherQuote[]
+  pendingTeacherQuotes: MockTeacherQuote[]
   userBoards: [string, BingoBoard][]
   dailyWinner: DailyBingoWinner | null
 }
@@ -145,10 +146,17 @@ const persistedState = readPersistedState()
 if (persistedState.teacherQuotes && !Array.isArray(persistedState.teacherQuotes)) {
   throw new Error('Uložený seznam hlášek nemá platný formát.')
 }
+if (persistedState.pendingTeacherQuotes && !Array.isArray(persistedState.pendingTeacherQuotes)) {
+  throw new Error('Uložený seznam čekajících hlášek nemá platný formát.')
+}
 if (persistedState.userBoards && !Array.isArray(persistedState.userBoards)) {
   throw new Error('Uložené bingo desky nemají platný formát.')
 }
 let teacherQuotes: MockTeacherQuote[] = persistedState.teacherQuotes ?? defaultTeacherQuotes
+let pendingTeacherQuotes: MockTeacherQuote[] =
+  persistedState.pendingTeacherQuotes && Array.isArray(persistedState.pendingTeacherQuotes)
+    ? persistedState.pendingTeacherQuotes
+    : []
 
 /**
  * Ukládání bingo desek jednotlivých uživatelů (klíčem je userId).
@@ -159,6 +167,7 @@ let dailyWinner = persistedState.dailyWinner ?? null
 function persistState(): void {
   const state: PersistedBingoState = {
     teacherQuotes,
+    pendingTeacherQuotes,
     userBoards: Array.from(userBoards.entries()),
     dailyWinner,
   }
@@ -450,16 +459,50 @@ export const bingoHandlers = [
     }
 
     const newQuote: MockTeacherQuote = {
-      id: `q-${teacherQuotes.length + 1}`,
+      id: `q-${teacherQuotes.length + pendingTeacherQuotes.length + 1}`,
       teacherId: body.teacherId.trim(),
       teacherName: body.teacherName.trim(),
       quote: body.quote.trim(),
       createdAt: new Date().toISOString(),
     }
 
-    teacherQuotes = [...teacherQuotes, newQuote]
+    pendingTeacherQuotes = [...pendingTeacherQuotes, newQuote]
     persistState()
     return HttpResponse.json(newQuote, { status: 201 })
+  }),
+
+  http.get('*/api/bingo/quotes/pending', () => {
+    return HttpResponse.json(pendingTeacherQuotes)
+  }),
+
+  http.post('*/api/bingo/quotes/:quoteId/approve', ({ params }) => {
+    const quoteId = String(params.quoteId)
+    const quote = pendingTeacherQuotes.find((item) => item.id === quoteId)
+    if (!quote) {
+      return HttpResponse.json(
+        { title: 'Čekající hláška nebyla nalezena', status: 404 },
+        { status: 404 },
+      )
+    }
+
+    pendingTeacherQuotes = pendingTeacherQuotes.filter((item) => item.id !== quoteId)
+    teacherQuotes = [...teacherQuotes, quote]
+    persistState()
+    return HttpResponse.json(quote)
+  }),
+
+  http.post('*/api/bingo/quotes/:quoteId/reject', ({ params }) => {
+    const quoteId = String(params.quoteId)
+    if (!pendingTeacherQuotes.some((item) => item.id === quoteId)) {
+      return HttpResponse.json(
+        { title: 'Čekající hláška nebyla nalezena', status: 404 },
+        { status: 404 },
+      )
+    }
+
+    pendingTeacherQuotes = pendingTeacherQuotes.filter((item) => item.id !== quoteId)
+    persistState()
+    return new HttpResponse(null, { status: 204 })
   }),
 
   // 6. Načtení nebo atomické zapsání dnešního krále/královny

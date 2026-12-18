@@ -3,8 +3,8 @@ import {
   Badge,
   Button,
   Checkbox,
+  Avatar,
   Group,
-  Image,
   Paper,
   ScrollArea,
   SegmentedControl,
@@ -24,8 +24,8 @@ import {
   useNewBingoBoard,
   useToggleBingoCell,
 } from './api'
-import coconutPng from './assets/coconut.png'
 import { TeacherQuoteForm } from './TeacherQuoteForm'
+import { PendingQuotes } from './PendingQuotes'
 import { HEADING_COLOR, MUTED_TEXT_COLOR } from './constants'
 
 const GRID_SIZES = [3, 4, 5, 6].map((size) => ({ value: String(size), label: `${size} × ${size}` }))
@@ -36,9 +36,9 @@ export function BingoPage() {
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<string[] | null>(null)
   const [teacherSearch, setTeacherSearch] = useState('')
   const [gridSize, setGridSize] = useState('4')
-  const { user } = useAuth()
+  const { user, hasRole } = useAuth()
   const teachersQuery = useBingoTeachers()
-  const boardQuery = useBingoBoard()
+  const boardQuery = useBingoBoard(user?.id)
   const dailyWinnerQuery = useDailyBingoWinner()
   const createBoard = useNewBingoBoard()
   const toggleCell = useToggleBingoCell()
@@ -81,6 +81,7 @@ export function BingoPage() {
 
   return (
     <Stack gap="xl">
+      {hasRole('admin') ? <PendingQuotes /> : null}
       <Stack gap={4} mb="md">
         <Title order={2} c={HEADING_COLOR}>
           Učitelské bingo
@@ -282,19 +283,21 @@ export function BingoPage() {
                     {visibleTeachers.map((teacher) => (
                       <Paper key={teacher.id} withBorder p="xs" radius={12}>
                         <Checkbox
+                          aria-label={teacher.name}
                           checked={activeTeacherIds.includes(teacher.id)}
                           onChange={() => toggleTeacher(teacher.id)}
                           label={
                             <Group gap="xs" wrap="nowrap" ml="xs">
-                              <Image
-                                src={coconutPng}
-                                alt=""
-                                w={32}
-                                h={32}
-                                fit="cover"
-                                radius="xl"
-                                flex="0 0 auto"
-                              />
+                              <Avatar name={teacher.name} radius="xl" size={32} color="brand">
+                                {teacher.name
+                                  .trim()
+                                  .split(/\s+/)
+                                  .filter((word) => !word.endsWith('.'))
+                                  .slice(0, 2)
+                                  .map((word) => word.charAt(0))
+                                  .join('')
+                                  .toLocaleUpperCase('cs')}
+                              </Avatar>
                               <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
                                 {teacher.name}
                               </Text>
