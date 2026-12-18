@@ -17,13 +17,13 @@ import {
 import { useState } from 'react'
 import { useAuth } from '@/shared/auth'
 import {
+  useBingoTeachers,
   useBingoBoard,
   useClaimDailyBingoWinner,
   useApproveTeacherQuote,
   useNewBingoBoard,
   usePendingQuotes,
   useRejectTeacherQuote,
-  useTeacherQuotes,
   useToggleBingoCell,
 } from './api'
 import coconutImage from './assets/coconut.jpg'
@@ -41,7 +41,7 @@ export function BingoPage() {
   const [gridSize, setGridSize] = useState('4')
   const { user, hasRole } = useAuth()
   const isAdmin = hasRole('admin')
-  const quotesQuery = useTeacherQuotes()
+  const teachersQuery = useBingoTeachers()
   const pendingQuotesQuery = usePendingQuotes(isAdmin)
   const approveQuote = useApproveTeacherQuote()
   const rejectQuote = useRejectTeacherQuote()
@@ -50,11 +50,7 @@ export function BingoPage() {
   const toggleCell = useToggleBingoCell()
   const claimDailyWinner = useClaimDailyBingoWinner()
 
-  const teachers = Array.from(
-    new Map(
-      (quotesQuery.data ?? []).map((quote) => [quote.teacherId, quote.teacherName] as const),
-    ).entries(),
-  ).map(([id, name]) => ({ id, name }))
+  const teachers = teachersQuery.data ?? []
   const activeTeacherIds = selectedTeacherIds ?? teachers.map((teacher) => teacher.id)
   const selectedTeachers = teachers.filter((teacher) => activeTeacherIds.includes(teacher.id))
   const normalizedSearch = teacherSearch.trim().toLocaleLowerCase('cs')
@@ -100,7 +96,7 @@ export function BingoPage() {
         </Text>
       </Stack>
 
-      {quotesQuery.isError || boardQuery.isError ? (
+      {teachersQuery.isError || boardQuery.isError ? (
         <Alert color={ERROR_COLOR} radius={12} title="Bingo se nepodařilo načíst">
           Obnovte stránku a zkuste to znovu.
         </Alert>
@@ -134,7 +130,7 @@ export function BingoPage() {
             <Button
               onClick={generateBoard}
               loading={createBoard.isPending}
-              disabled={activeTeacherIds.length === 0 || quotesQuery.isLoading}
+              disabled={activeTeacherIds.length === 0 || teachersQuery.isLoading}
               color={PRIMARY_BUTTON_COLOR}
               radius={12}
             >

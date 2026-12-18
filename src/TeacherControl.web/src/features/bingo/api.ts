@@ -12,6 +12,11 @@ import type {
   UserBingoStats,
 } from './types'
 
+interface BingoTeacher {
+  id: string
+  name: string
+}
+
 /** Query key konvence: [featura, typ, ...parametry]. */
 export const bingoKeys = {
   all: ['bingo'] as const,
@@ -21,6 +26,14 @@ export const bingoKeys = {
   quotes: (teacherId?: string) =>
     teacherId ? (['bingo', 'quotes', teacherId] as const) : (['bingo', 'quotes'] as const),
   pendingQuotes: () => ['bingo', 'quotes', 'pending'] as const,
+  teachers: () => ['bingo', 'teachers'] as const,
+}
+
+export function useBingoTeachers() {
+  return useQuery({
+    queryKey: bingoKeys.teachers(),
+    queryFn: () => fetchJson<BingoTeacher[]>('/bingo/teachers'),
+  })
 }
 
 /**
@@ -118,6 +131,7 @@ export function useApproveTeacherQuote() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: bingoKeys.pendingQuotes() })
       queryClient.invalidateQueries({ queryKey: bingoKeys.quotes() })
+      queryClient.invalidateQueries({ queryKey: bingoKeys.teachers() })
     },
   })
 }

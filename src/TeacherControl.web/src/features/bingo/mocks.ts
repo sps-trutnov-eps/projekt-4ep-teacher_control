@@ -324,6 +324,12 @@ function createNewBoard(
  * - Počítadlo bingo výher (Bingo counter)
  */
 export const bingoHandlers = [
+  http.get('*/api/bingo/teachers', () => {
+    const teachers = new Map(
+      teacherQuotes.map((quote) => [quote.teacherId, quote.teacherName] as const),
+    )
+    return HttpResponse.json(Array.from(teachers, ([id, name]) => ({ id, name })))
+  }),
   // 1. Získání aktuální aktivní desky přihlášeného uživatele (pokud nemá, vytvoří se nová)
   http.get('*/api/bingo/board', () => {
     const userId = getActiveUserId()
