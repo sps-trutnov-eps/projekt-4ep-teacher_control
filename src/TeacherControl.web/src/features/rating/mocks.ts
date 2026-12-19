@@ -68,6 +68,16 @@ export const ratingHandlers = [
     return new HttpResponse(null, { status: 404 })
   }),
 
+  // Průměrné hodnocení učitele podle GET /api/rating/teacher/{teacherId}/average
+  http.get('*/api/rating/teacher/:teacherId/average', ({ params }) => {
+    const id = Number(params.teacherId)
+    const teacher = teachers.find((t) => Number(t.id) === id)
+    if (teacher) {
+      return HttpResponse.json(Number(teacher.review) || 0)
+    }
+    return new HttpResponse(null, { status: 404 })
+  }),
+
   // Zpětná kompatibilita pro profil endpoint pokud by byl volán
   http.get('*/api/rating/teacher/:teacherId/profile', ({ params }) => {
     const id = Number(params.teacherId)

@@ -8,7 +8,6 @@ using TeacherControl.Api.Features.Rating.Services;
 
 namespace TeacherControl.Api.Features.Rating.Controllers;
 
-[Authorize]
 [ApiController]
 [Route("api/rating")]
 public class RatingController : ControllerBase
@@ -23,6 +22,7 @@ public class RatingController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize]
     [ProducesResponseType(typeof(ReviewResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -47,22 +47,30 @@ public class RatingController : ControllerBase
 
     /// <summary>Seznam všech učitelů (id, jméno, fotka, průměr recenzí).</summary>
     [HttpGet("teachers")]
+    [Authorize]
     [ProducesResponseType(typeof(List<TeacherListItemResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetTeachers()
     {
         var teachers = await _ratingService.GetTeachersAsync();
         return Ok(teachers);
     }
 
-    /// <summary>Doplňující údaje o učiteli (bio, abstence, bingovost, ocenění).</summary>
+    /// <summary>Doplňující údaje o učiteli pro přihlášeného uživatele.</summary>
     [HttpGet("teacher/{teacherId:int}")]
+    [Authorize]
     [ProducesResponseType(typeof(TeacherProfileResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetTeacherProfile(int teacherId)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+            return Unauthorized();
+
         try
         {
-            var profile = await _ratingService.GetTeacherProfileAsync(teacherId);
+            var profile = await _ratingService.GetTeacherProfileAsync(teacherId, userId);
             return Ok(profile);
         }
         catch (KeyNotFoundException ex)

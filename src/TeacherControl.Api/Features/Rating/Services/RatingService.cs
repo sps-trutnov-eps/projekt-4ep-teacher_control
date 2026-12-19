@@ -9,6 +9,7 @@ namespace TeacherControl.Api.Features.Rating.Services;
 public class RatingService
 {
     private const string PlaceholderImageUrl = "https://placeholder.img";
+    private const int MaxAwards = 5;
 
     private readonly AppDbContext _db;
 
@@ -16,6 +17,11 @@ public class RatingService
     {
         _db = db;
     }
+
+    // Odkazy vedou na stránky frontendu, upravte je podle jeho routování.
+    private static string BingoLink(int boardId) => $"/bingo/{boardId}";
+
+    private static string ReviewLink(int teacherId) => $"/rating/{teacherId}/review";
 
     public async Task<ReviewResponse> CreateReviewAsync(string studentId, CreateReviewRequest request)
     {
@@ -69,27 +75,34 @@ public class RatingService
                 Id = t.Id,
                 FullName = t.Name,
                 ImageUrl = string.IsNullOrWhiteSpace(t.PhotoUrl) ? PlaceholderImageUrl : t.PhotoUrl,
-                Review = RoundToInt(t.Average)
+                Review = Math.Clamp(RoundToInt(t.Average), 1, 5)
             })
             .ToList();
     }
 
-    public async Task<TeacherProfileResponse> GetTeacherProfileAsync(int teacherId)
+    public async Task<TeacherProfileResponse> GetTeacherProfileAsync(int teacherId, string userId)
     {
         var teacher = await _db.Teachers.FindAsync(teacherId);
         if (teacher is null)
             throw new KeyNotFoundException($"Teacher with id {teacherId} was not found.");
 
         var abstention = await CalculateAbstentionAsync(teacherId);
+        var longestLateArrival = await GetLongestLateArrivalAsync(teacherId);
         var binginess = await CalculateBinginessAsync(teacherId);
+        var bingoOfDay = await GetBingoOfDayAsync(teacherId, userId);
         var awards = await GetAwardsAsync(teacherId);
+        var userReviewed = await GetUserReviewAsync(teacherId, userId);
 
         return new TeacherProfileResponse
         {
             Bio = teacher.Description,
             Abstention = RoundToInt(abstention),
+            LongestLateArrival = longestLateArrival,
             Binginess = RoundToInt(binginess),
-            Awards = awards
+            BingoOfDay = bingoOfDay,
+            Mood = Math.Clamp(RoundToInt(teacher.Mood), 1, 5),
+            Awards = awards,
+            UserReviewed = userReviewed
         };
     }
 
@@ -117,13 +130,32 @@ public class RatingService
         return (float)(((double)mine / max - 1) * -5);
     }
 
+    private async Task<LongestLateArrivalResponse?> GetLongestLateArrivalAsync(int teacherId)
+    {
+        var longest = await _db.LateArrivals
+            .Where(a => a.TeacherId == teacherId)
+            .OrderByDescending(a => a.TimeSpan)
+            .Select(a => new { a.TimeSpan, a.Date })
+            .FirstOrDefaultAsync();
+
+        if (longest is null)
+            return null;
+
+        return new LongestLateArrivalResponse
+        {
+            Time = RoundToInt(longest.TimeSpan.TotalMinutes),
+            Date = longest.Date
+        };
+    }
+
     /// <summary>
     /// (odškrtnuté hlášky učitele / nejvíc odškrtnutých hlášek u jednoho učitele) * 5
     /// </summary>
     private async Task<float> CalculateBinginessAsync(int teacherId)
     {
-        var counts = await _db.BingoBoardQuoteMarks
-            .GroupBy(mark => mark.BingoBoardQuote.Quote.TeacherId)
+        var counts = await _db.BingoBoardQuotes
+            .Where(q => q.Marked)
+            .GroupBy(q => q.Quote.TeacherId)
             .Select(g => new { TeacherId = g.Key, Count = g.Count() })
             .ToListAsync();
 
@@ -136,7 +168,35 @@ public class RatingService
     }
 
     /// <summary>
+    /// Hláška učitele z dnešního bingo uživatele, odškrtnutá hláška má přednost.
+    /// </summary>
+    private async Task<BingoOfDayResponse> GetBingoOfDayAsync(int teacherId, string userId)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+
+        var entry = await _db.BingoBoardQuotes
+            .Where(q => q.BingoBoard.Date == today
+                && q.BingoBoard.StudentId == userId
+                && q.Quote.TeacherId == teacherId)
+            .OrderByDescending(q => q.Marked)
+            .ThenBy(q => q.Position)
+            .Select(q => new { q.BingoBoardId, Content = q.Quote.Quote })
+            .FirstOrDefaultAsync();
+
+        if (entry is null)
+            return new BingoOfDayResponse { Exists = false, Content = "", Link = "" };
+
+        return new BingoOfDayResponse
+        {
+            Exists = true,
+            Content = entry.Content,
+            Link = BingoLink(entry.BingoBoardId)
+        };
+    }
+
+    /// <summary>
     /// Ocenění = kategorie + pololetí, ve kterých má učitel nejvíc hlasů (při shodě ho dostanou všichni).
+    /// Vrací nejvýše <see cref="MaxAwards"/> nejnovějších.
     /// </summary>
     private async Task<List<TeacherAwardResponse>> GetAwardsAsync(int teacherId)
     {
@@ -149,6 +209,8 @@ public class RatingService
             .GroupBy(v => new { v.TeacherTitleId, v.Pololeti })
             .Where(g => g.Any(v => v.TeacherId == teacherId && v.Votes == g.Max(x => x.Votes)))
             .Select(g => g.Key)
+            .OrderByDescending(w => w.Pololeti)
+            .Take(MaxAwards)
             .ToList();
 
         if (won.Count == 0)
@@ -160,13 +222,34 @@ public class RatingService
             .ToDictionaryAsync(t => t.Id, t => t.Title);
 
         return won
-            .OrderByDescending(w => w.Pololeti)
             .Select(w => new TeacherAwardResponse
             {
                 Award = titles[w.TeacherTitleId],
                 Year = w.Pololeti // 0 = rok 2026
             })
             .ToList();
+    }
+
+    /// <summary>
+    /// Poslední hodnocení učitele od přihlášeného uživatele.
+    /// </summary>
+    private async Task<UserReviewResponse> GetUserReviewAsync(int teacherId, string userId)
+    {
+        var review = await _db.Reviews
+            .Where(r => r.TeacherId == teacherId && r.StudentId == userId)
+            .OrderByDescending(r => r.Id)
+            .Select(r => new { r.Rating })
+            .FirstOrDefaultAsync();
+
+        if (review is null)
+            return new UserReviewResponse { Did = false, Rating = 0, Link = "" };
+
+        return new UserReviewResponse
+        {
+            Did = true,
+            Rating = Math.Clamp(RoundToInt(review.Rating), 1, 5),
+            Link = ReviewLink(teacherId)
+        };
     }
 
     public async Task<ReviewResponse> UpdateReviewAsync(int reviewId, UpdateReviewRequest request)
