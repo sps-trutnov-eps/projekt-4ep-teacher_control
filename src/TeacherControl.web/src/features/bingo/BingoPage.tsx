@@ -3,7 +3,6 @@ import {
   Badge,
   Button,
   Checkbox,
-  Avatar,
   Group,
   Paper,
   ScrollArea,
@@ -16,8 +15,8 @@ import {
 } from '@mantine/core'
 import { useMemo, useState } from 'react'
 import { useAuth } from '@/shared/auth'
+import { TeacherAvatar, useTeachers } from '@/shared/teachers'
 import {
-  useBingoTeachers,
   useBingoBoard,
   useClaimDailyBingoWinner,
   useDailyBingoWinner,
@@ -25,7 +24,6 @@ import {
   useToggleBingoCell,
 } from './api'
 import { TeacherQuoteForm } from './TeacherQuoteForm'
-import { PendingQuotes } from './PendingQuotes'
 import { HEADING_COLOR, MUTED_TEXT_COLOR } from './constants'
 
 const GRID_SIZES = [3, 4, 5, 6].map((size) => ({ value: String(size), label: `${size} × ${size}` }))
@@ -36,8 +34,8 @@ export function BingoPage() {
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<string[] | null>(null)
   const [teacherSearch, setTeacherSearch] = useState('')
   const [gridSize, setGridSize] = useState('4')
-  const { user, hasRole } = useAuth()
-  const teachersQuery = useBingoTeachers()
+  const { user } = useAuth()
+  const teachersQuery = useTeachers()
   const boardQuery = useBingoBoard(user?.id)
   const dailyWinnerQuery = useDailyBingoWinner()
   const createBoard = useNewBingoBoard()
@@ -45,8 +43,10 @@ export function BingoPage() {
   const claimDailyWinner = useClaimDailyBingoWinner()
 
   const teachers = useMemo(() => teachersQuery.data ?? [], [teachersQuery.data])
-  const activeTeacherIds = selectedTeacherIds ?? teachers.map((teacher) => teacher.id)
-  const selectedTeachers = teachers.filter((teacher) => activeTeacherIds.includes(teacher.id))
+  const activeTeacherIds = selectedTeacherIds ?? teachers.map((teacher) => String(teacher.id))
+  const selectedTeachers = teachers.filter((teacher) =>
+    activeTeacherIds.includes(String(teacher.id)),
+  )
   const normalizedSearch = teacherSearch.trim().toLocaleLowerCase('cs')
   const visibleTeachers = teachers.filter((teacher) =>
     teacher.name.toLocaleLowerCase('cs').includes(normalizedSearch),
@@ -58,7 +58,7 @@ export function BingoPage() {
   }
 
   function toggleTeacher(teacherId: string) {
-    const currentSelection = selectedTeacherIds ?? teachers.map((teacher) => teacher.id)
+    const currentSelection = selectedTeacherIds ?? teachers.map((teacher) => String(teacher.id))
     setSelectedTeacherIds(
       currentSelection.includes(teacherId)
         ? currentSelection.filter((id) => id !== teacherId)
@@ -81,7 +81,6 @@ export function BingoPage() {
 
   return (
     <Stack gap="xl">
-      {hasRole('admin') ? <PendingQuotes /> : null}
       <Stack gap={4} mb="md">
         <Title order={2} c={HEADING_COLOR}>
           Učitelské bingo
@@ -284,20 +283,15 @@ export function BingoPage() {
                       <Paper key={teacher.id} withBorder p="xs" radius={12}>
                         <Checkbox
                           aria-label={teacher.name}
-                          checked={activeTeacherIds.includes(teacher.id)}
-                          onChange={() => toggleTeacher(teacher.id)}
+                          checked={activeTeacherIds.includes(String(teacher.id))}
+                          onChange={() => toggleTeacher(String(teacher.id))}
                           label={
                             <Group gap="xs" wrap="nowrap" ml="xs">
-                              <Avatar name={teacher.name} radius="xl" size={32} color="brand">
-                                {teacher.name
-                                  .trim()
-                                  .split(/\s+/)
-                                  .filter((word) => !word.endsWith('.'))
-                                  .slice(0, 2)
-                                  .map((word) => word.charAt(0))
-                                  .join('')
-                                  .toLocaleUpperCase('cs')}
-                              </Avatar>
+                              <TeacherAvatar
+                                name={teacher.name}
+                                photoUrl={teacher.photoUrl}
+                                size={32}
+                              />
                               <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
                                 {teacher.name}
                               </Text>
@@ -314,7 +308,12 @@ export function BingoPage() {
                   {teachers.length === 0 ? 'Seznam učitelů je prázdný.' : 'Žádný učitel nenalezen.'}
                 </Text>
               )}
-              <TeacherQuoteForm teachers={teachers} />
+              <TeacherQuoteForm
+                teachers={teachers.map((teacher) => ({
+                  id: String(teacher.id),
+                  name: teacher.name,
+                }))}
+              />
             </Stack>
           </Paper>
           <Paper withBorder p="md" radius={12}>

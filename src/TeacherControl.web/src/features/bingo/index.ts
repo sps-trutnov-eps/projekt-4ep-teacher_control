@@ -1,6 +1,7 @@
 export { BingoPage } from './BingoPage'
 export { DailyBingoWinnerCard } from './DailyBingoWinnerCard'
 export { PendingQuotes } from './PendingQuotes'
+export { TeacherQuotesSection } from './TeacherQuotesSection'
 export { default as coconut } from './assets/coconut.png'
 export * from './types'
 export * from './api'

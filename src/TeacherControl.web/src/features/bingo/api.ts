@@ -164,7 +164,12 @@ export function useRejectTeacherQuote() {
       const { data, response } = await api.POST('/api/bingo/quotes/{quoteId}/reject', {
         params: { path: { quoteId } },
       })
-      return requireApiData(data, response, 'POST /api/bingo/quotes/{quoteId}/reject')
+
+      if (!response.ok) {
+        throw new Error(`POST /api/bingo/quotes/{quoteId}/reject skončilo ${response.status}.`)
+      }
+
+      return data
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: bingoKeys.pendingQuotes() })

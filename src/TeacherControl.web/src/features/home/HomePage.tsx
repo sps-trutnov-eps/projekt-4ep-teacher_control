@@ -1,5 +1,6 @@
 import { Alert, Card, Group, Loader, SimpleGrid, Stack, Text } from '@mantine/core'
 import { Link, useNavigate } from 'react-router'
+import { DailyBingoWinnerCard } from '@/features/bingo'
 import { TeacherAvatar, TeacherSelect, teacherProfilePath, useTeachers } from '@/shared/teachers'
 import { PageHeader } from '@/shared/ui'
 
@@ -11,6 +12,7 @@ export function HomePage() {
   return (
     <Stack>
       <PageHeader title="Učitelé" />
+      <DailyBingoWinnerCard />
 
       <TeacherSelect
         label="Najít učitele"
