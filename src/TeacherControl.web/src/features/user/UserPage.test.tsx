@@ -47,6 +47,22 @@ describe('UserPage', () => {
     expect(screen.getAllByText('test.uzivatel@spstrutnov.cz').length).toBeGreaterThan(0)
     expect(screen.getByText('Student')).toBeDefined()
     expect(screen.getByText('u-test')).toBeDefined()
+    expect(screen.queryByText('Čekající hlášky')).toBeNull()
+  })
+
+  it('zobrazí čekající hlášky pouze správci', async () => {
+    renderPage({
+      user: {
+        id: 'u-admin',
+        displayName: 'Správce',
+        email: 'spravce@spstrutnov.cz',
+        roles: ['admin'],
+      },
+      roles: ['admin'],
+      hasRole: (role) => role === 'admin',
+    })
+
+    expect(await screen.findByText('Čekající hlášky')).toBeDefined()
   })
 
   it('vygeneruje školní e-mail i v případě, že uživatel nemá e-mail explicitně nastavený', () => {

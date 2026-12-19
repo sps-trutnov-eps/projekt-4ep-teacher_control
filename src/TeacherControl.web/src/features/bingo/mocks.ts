@@ -11,111 +11,113 @@ import type {
 } from './types'
 
 const DEFAULT_GRID_SIZE = 3
+type MockTeacherQuote = TeacherQuote & { createdAt?: string }
 
 /**
  * Databáze hlášek učitelů s jejich ID a jmény.
  */
-const defaultTeacherQuotes: TeacherQuote[] = [
+const defaultTeacherQuotes: MockTeacherQuote[] = [
   {
     id: 'q-1',
-    teacherId: 't-novak',
-    teacherName: 'Mgr. Jan Novák',
+    teacherId: '1',
+    teacherName: 'Jana Nováková',
     quote: 'Zvoní pro učitele, ne pro vás!',
   },
   {
     id: 'q-2',
-    teacherId: 't-dvorak',
-    teacherName: 'Ing. Petr Dvořák',
+    teacherId: '3',
+    teacherName: 'Eva Dvořáková',
     quote: 'Tohle byste měli znát už ze základní školy.',
   },
   {
     id: 'q-3',
-    teacherId: 't-svoboda',
-    teacherName: 'RNDr. Pavel Svoboda',
+    teacherId: '2',
+    teacherName: 'Petr Svoboda',
     quote: 'Vyndejte si papíry, dáme si rychlou pětiminutovku.',
   },
   {
     id: 'q-4',
-    teacherId: 't-cerna',
-    teacherName: 'Mgr. Eva Černá',
+    teacherId: '3',
+    teacherName: 'Eva Dvořáková',
     quote: 'Tady se někdo baví a já to nejsem.',
   },
   {
     id: 'q-5',
-    teacherId: 't-vesely',
-    teacherName: 'Ing. Martin Veselý',
+    teacherId: '4',
+    teacherName: 'Martin Černý',
     quote: 'Kdo to nemá odevzdané včas, má automaticky za 5.',
   },
   {
     id: 'q-6',
-    teacherId: 't-kral',
-    teacherName: 'Mgr. Tomáš Král',
+    teacherId: '1',
+    teacherName: 'Jana Nováková',
     quote: 'Ticho vzadu!',
   },
   {
     id: 'q-7',
-    teacherId: 't-prochazka',
-    teacherName: 'Ing. Aleš Procházka',
+    teacherId: '2',
+    teacherName: 'Petr Svoboda',
     quote: 'Příště už zkouším u tabule bez nápovědy.',
   },
   {
     id: 'q-8',
-    teacherId: 't-kucera',
-    teacherName: 'Mgr. Jiří Kučera',
+    teacherId: '3',
+    teacherName: 'Eva Dvořáková',
     quote: 'Já mám času dost, my to v klidu doženeme o prázdninách.',
   },
   {
     id: 'q-9',
-    teacherId: 't-moravec',
-    teacherName: 'Ing. Roman Moravec',
+    teacherId: '4',
+    teacherName: 'Martin Černý',
     quote: 'Tohle je přesně ta otázka, která bude u maturity.',
   },
   {
     id: 'q-10',
-    teacherId: 't-horak',
-    teacherName: 'Mgr. Libor Horák',
+    teacherId: '1',
+    teacherName: 'Jana Nováková',
     quote: 'Nezajímá mě, že vám nefunguje počítač.',
   },
   {
     id: 'q-11',
-    teacherId: 't-sedlacek',
-    teacherName: 'Ing. David Sedláček',
+    teacherId: '2',
+    teacherName: 'Petr Svoboda',
     quote: 'Smažte někdo tu tabuli, ať můžeme psát.',
   },
   {
     id: 'q-12',
-    teacherId: 't-urban',
-    teacherName: 'Mgr. Ondřej Urban',
+    teacherId: '3',
+    teacherName: 'Eva Dvořáková',
     quote: 'Dneska jste nějak podezřele potichu, co se děje?',
   },
   {
     id: 'q-13',
-    teacherId: 't-pokorny',
-    teacherName: 'Ing. Milan Pokorný',
+    teacherId: '4',
+    teacherName: 'Martin Černý',
     quote: 'Kdo nedává pozor, ten to teď vysvětlí celé třídě.',
   },
   {
     id: 'q-14',
-    teacherId: 't-kovar',
-    teacherName: 'Mgr. Michal Kovář',
+    teacherId: '1',
+    teacherName: 'Jana Nováková',
     quote: 'Mě nezajímá, co bylo včera, zajímá mě dnešek.',
   },
   {
     id: 'q-15',
-    teacherId: 't-blaha',
-    teacherName: 'Ing. Stanislav Bláha',
+    teacherId: '2',
+    teacherName: 'Petr Svoboda',
     quote: 'Tohle je naprosto triviální úloha na dvě minuty.',
   },
   {
     id: 'q-16',
-    teacherId: 't-valenta',
-    teacherName: 'Mgr. Václav Valenta',
+    teacherId: '3',
+    teacherName: 'Eva Dvořáková',
     quote: 'Mobil schovej do batohu, nebo ti ho do konce hodiny zabavím.',
   },
 ]
 
 interface PersistedBingoState {
-  teacherQuotes: TeacherQuote[]
+  teacherQuotes: MockTeacherQuote[]
+  pendingTeacherQuotes: MockTeacherQuote[]
   userBoards: [string, BingoBoard][]
   dailyWinner: DailyBingoWinner | null
 }
@@ -144,10 +146,17 @@ const persistedState = readPersistedState()
 if (persistedState.teacherQuotes && !Array.isArray(persistedState.teacherQuotes)) {
   throw new Error('Uložený seznam hlášek nemá platný formát.')
 }
+if (persistedState.pendingTeacherQuotes && !Array.isArray(persistedState.pendingTeacherQuotes)) {
+  throw new Error('Uložený seznam čekajících hlášek nemá platný formát.')
+}
 if (persistedState.userBoards && !Array.isArray(persistedState.userBoards)) {
   throw new Error('Uložené bingo desky nemají platný formát.')
 }
-let teacherQuotes = persistedState.teacherQuotes ?? defaultTeacherQuotes
+let teacherQuotes: MockTeacherQuote[] = persistedState.teacherQuotes ?? defaultTeacherQuotes
+let pendingTeacherQuotes: MockTeacherQuote[] =
+  persistedState.pendingTeacherQuotes && Array.isArray(persistedState.pendingTeacherQuotes)
+    ? persistedState.pendingTeacherQuotes
+    : []
 
 /**
  * Ukládání bingo desek jednotlivých uživatelů (klíčem je userId).
@@ -158,6 +167,7 @@ let dailyWinner = persistedState.dailyWinner ?? null
 function persistState(): void {
   const state: PersistedBingoState = {
     teacherQuotes,
+    pendingTeacherQuotes,
     userBoards: Array.from(userBoards.entries()),
     dailyWinner,
   }
@@ -309,7 +319,6 @@ export const bingoHandlers = [
     )
     return HttpResponse.json(Array.from(teachers, ([id, name]) => ({ id, name })))
   }),
-
   // 1. Získání aktuální aktivní desky přihlášeného uživatele (pokud nemá, vytvoří se nová)
   http.get('*/api/bingo/board', () => {
     const userId = getActiveUserId()
@@ -449,16 +458,51 @@ export const bingoHandlers = [
       )
     }
 
-    const newQuote: TeacherQuote = {
-      id: `q-${teacherQuotes.length + 1}`,
+    const newQuote: MockTeacherQuote = {
+      id: `q-${teacherQuotes.length + pendingTeacherQuotes.length + 1}`,
       teacherId: body.teacherId.trim(),
       teacherName: body.teacherName.trim(),
       quote: body.quote.trim(),
+      createdAt: new Date().toISOString(),
     }
 
-    teacherQuotes = [...teacherQuotes, newQuote]
+    pendingTeacherQuotes = [...pendingTeacherQuotes, newQuote]
     persistState()
     return HttpResponse.json(newQuote, { status: 201 })
+  }),
+
+  http.get('*/api/bingo/quotes/pending', () => {
+    return HttpResponse.json(pendingTeacherQuotes)
+  }),
+
+  http.post('*/api/bingo/quotes/:quoteId/approve', ({ params }) => {
+    const quoteId = String(params.quoteId)
+    const quote = pendingTeacherQuotes.find((item) => item.id === quoteId)
+    if (!quote) {
+      return HttpResponse.json(
+        { title: 'Čekající hláška nebyla nalezena', status: 404 },
+        { status: 404 },
+      )
+    }
+
+    pendingTeacherQuotes = pendingTeacherQuotes.filter((item) => item.id !== quoteId)
+    teacherQuotes = [...teacherQuotes, quote]
+    persistState()
+    return HttpResponse.json(quote)
+  }),
+
+  http.post('*/api/bingo/quotes/:quoteId/reject', ({ params }) => {
+    const quoteId = String(params.quoteId)
+    if (!pendingTeacherQuotes.some((item) => item.id === quoteId)) {
+      return HttpResponse.json(
+        { title: 'Čekající hláška nebyla nalezena', status: 404 },
+        { status: 404 },
+      )
+    }
+
+    pendingTeacherQuotes = pendingTeacherQuotes.filter((item) => item.id !== quoteId)
+    persistState()
+    return new HttpResponse(null, { status: 204 })
   }),
 
   // 6. Načtení nebo atomické zapsání dnešního krále/královny
