@@ -173,7 +173,7 @@ public class RatingService
     }
 
     /// <summary>
-    /// 1 až 5: ((zameškaná doba učitele letos / největší zameškaná doba letos) - 1) * -5.
+    /// 1 až 5: 5 - 4 * (zameškaná doba učitele letos / největší zameškaná doba letos).
     /// </summary>
     private async Task<int> CalculateAbstentionAsync(int teacherId, DateOnly from, DateOnly to)
     {
@@ -192,10 +192,10 @@ public class RatingService
             .Where(a => a.TeacherId == teacherId && a.Date >= from && a.Date < to)
             .SumAsync(a => a.TimeSpan.TotalSeconds);
 
-        return Math.Clamp(RoundToInt((1 - mySeconds / maxSeconds) * 5), 1, 5);
+        return Math.Clamp(RoundToInt(5 - 4 * (mySeconds / maxSeconds)), 1, 5);
     }
 
-    private async Task<LongestLateArrivalResponse?> GetLongestLateArrivalAsync(int teacherId)
+    private async Task<LongestLateArrivalResponse> GetLongestLateArrivalAsync(int teacherId)
     {
         var longest = await _db.LateArrivals
             .Where(a => a.TeacherId == teacherId)
@@ -205,7 +205,7 @@ public class RatingService
             .FirstOrDefaultAsync();
 
         if (longest is null)
-            return null;
+            return new LongestLateArrivalResponse { Time = 0, Date = null, Link = string.Empty };
 
         return new LongestLateArrivalResponse
         {
@@ -216,7 +216,8 @@ public class RatingService
     }
 
     /// <summary>
-    /// 0 až 5: (odškrtnuté hlášky učitele letos / nejvíc odškrtnutých hlášek u jednoho učitele letos) * 5.
+    /// 1 až 5: (odškrtnuté hlášky učitele letos / nejvíc odškrtnutých hlášek u jednoho učitele letos) * 5,
+    /// 1 pokud letos nikdo nebingoval.
     /// </summary>
     private async Task<int> CalculateBinginessAsync(int teacherId, DateOnly from, DateOnly to)
     {
@@ -229,7 +230,7 @@ public class RatingService
                 .FirstOrDefaultAsync());
 
         if (maxMarked <= 0)
-            return 0;
+            return 1;
 
         var myMarked = await _db.BingoBoardQuotes
             .CountAsync(q => q.Marks.Any()
@@ -237,7 +238,7 @@ public class RatingService
                 && q.BingoBoard.Date >= from
                 && q.BingoBoard.Date < to);
 
-        return RoundToInt(myMarked / maxMarked * 5);
+        return Math.Clamp(RoundToInt(myMarked / maxMarked * 5), 1, 5);
     }
 
     /// <summary>

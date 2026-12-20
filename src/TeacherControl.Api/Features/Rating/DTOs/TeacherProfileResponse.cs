@@ -17,13 +17,13 @@ public class TeacherProfileResponse
     [Range(1, 5)]
     public required int Abstention { get; set; }
 
-    /// <summary>Nejdelší pozdní příchod učitele, nebo null, pokud žádný nemá.</summary>
-    public LongestLateArrivalResponse? LongestLateArrival { get; set; }
+    /// <summary>Nejdelší pozdní příchod učitele, pokud žádný nemá, je Time 0, Date null a Link prázdný.</summary>
+    public required LongestLateArrivalResponse LongestLateArrival { get; set; }
 
     public required MoodResponse Mood { get; set; }
 
-    /// <summary>0-5, kolikrát byl učitel letos bingován oproti učiteli s nejvíce bingy, krát 5.</summary>
-    [Range(0, 5)]
+    /// <summary>1-5, kolikrát byl učitel letos bingován oproti učiteli s nejvíce bingy, krát 5 (1 pokud nikdo nebingoval).</summary>
+    [Range(1, 5)]
     public required int Binginess { get; set; }
 
     /// <summary>Nejbingovanější hláška učitele dnes.</summary>
@@ -31,58 +31,4 @@ public class TeacherProfileResponse
 
     /// <summary>Přesně 5 položek, nejnovější ocenění první, chybějící jsou doplněné prázdnými položkami.</summary>
     public required List<TeacherAwardResponse> Awards { get; set; }
-}
-
-public class UserReviewResponse
-{
-    public required bool Did { get; set; }
-
-    /// <summary>Hodnocení studenta 1-5, 0 pokud učitele nehodnotil.</summary>
-    public required int Rating { get; set; }
-
-    /// <summary>Odkaz na hodnocení, prázdný řetězec pokud učitele nehodnotil.</summary>
-    public required string Link { get; set; }
-}
-
-public class LongestLateArrivalResponse
-{
-    /// <summary>Délka pozdního příchodu v celých minutách.</summary>
-    public required int Time { get; set; }
-
-    public required DateOnly Date { get; set; }
-
-    public required string Link { get; set; }
-}
-
-public class MoodResponse
-{
-    /// <summary>Nálada učitele zaokrouhlená na celé číslo 1-5.</summary>
-    [Range(1, 5)]
-    public required int Content { get; set; }
-
-    public required string Link { get; set; }
-}
-
-public class BingoOfDayResponse
-{
-    public required bool Exists { get; set; }
-
-    /// <summary>Text hlášky, prázdný řetězec pokud dnes žádná odškrtnutá není.</summary>
-    public required string Content { get; set; }
-
-    /// <summary>Odkaz na hlášku, prázdný řetězec pokud dnes žádná odškrtnutá není.</summary>
-    public required string Link { get; set; }
-}
-
-public class TeacherAwardResponse
-{
-    /// <summary>Název ocenění, prázdný řetězec u doplněné prázdné položky.</summary>
-    public required string Award { get; set; }
-
-    /// <summary>Nezáporné číslo pololetí (TitleVoteEntity.Pololeti), 0 odpovídá roku 2026.</summary>
-    [Range(0, int.MaxValue)]
-    public required int Year { get; set; }
-
-    /// <summary>Odkaz na pololetí, prázdný řetězec u doplněné prázdné položky.</summary>
-    public required string Link { get; set; }
 }
