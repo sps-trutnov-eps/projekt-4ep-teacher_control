@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
+using TeacherControl.Api.Common.Teachers;
 using TeacherControl.Api.Data;
 using TeacherControl.Api.Entities;
 using TeacherControl.Api.Features.Pololeti.Models;
@@ -17,6 +18,7 @@ public class PololetiService
 
     public async Task<List<PololetiTeacherDto>> GetTeachersAsync()
         => await _context.Teachers
+            .Visible()
             .OrderBy(t => t.Name)
             .Select(t => new PololetiTeacherDto(t.Id, t.Name, t.PhotoUrl))
             .ToListAsync();
@@ -26,6 +28,7 @@ public class PololetiService
         var pololeti = GetCurrentPololeti(DateTime.Now);
 
         var teacher = await _context.Teachers
+            .Visible()
             .Where(t => t.Id == teacherId)
             .Select(t => new { t.Id, t.Name, t.PhotoUrl, t.Description })
             .FirstOrDefaultAsync();
@@ -69,7 +72,7 @@ public class PololetiService
     {
         var pololeti = GetCurrentPololeti(DateTime.Now);
 
-        var teacher = await _context.Teachers.FindAsync(teacherId);
+        var teacher = await _context.Teachers.Visible().FirstOrDefaultAsync(t => t.Id == teacherId);
         if (teacher is null)
             return new VoteResult(VoteOutcome.TeacherNotFound);
 

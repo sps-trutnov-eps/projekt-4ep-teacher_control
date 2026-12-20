@@ -51,6 +51,48 @@ Accept: application/json
 
 ###
 
+### Common: seznam učitelů včetně skrytých (jen Admin)
+GET {{TeacherControl.Api_HostAddress}}/api/teachers?includeHidden=true
+Accept: application/json
+
+###
+
+### Common: přidat učitele (jen Admin)
+POST {{TeacherControl.Api_HostAddress}}/api/teachers
+Content-Type: application/json
+
+{
+  "name": "Jan Novák",
+  "loginName": "novak",
+  "photoUrl": null,
+  "description": "Matematika"
+}
+
+###
+
+### Common: upravit učitele (jen Admin)
+PUT {{TeacherControl.Api_HostAddress}}/api/teachers/1
+Content-Type: application/json
+
+{
+  "name": "Jan Novák",
+  "loginName": "novak",
+  "photoUrl": null,
+  "description": "Matematika a fyzika"
+}
+
+###
+
+### Common: skrýt učitele (jen Admin; "isHidden": false ho zase zobrazí)
+PUT {{TeacherControl.Api_HostAddress}}/api/teachers/1/visibility
+Content-Type: application/json
+
+{
+  "isHidden": true
+}
+
+###
+
 ### Common: veřejný profil uživatele (authenticated)
 GET {{TeacherControl.Api_HostAddress}}/api/users/{{userId}}
 Accept: application/json
