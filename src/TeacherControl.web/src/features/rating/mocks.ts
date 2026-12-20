@@ -91,4 +91,3 @@ export const ratingHandlers = [
     return new HttpResponse(null, { status: 404 })
   }),
 ]
-
