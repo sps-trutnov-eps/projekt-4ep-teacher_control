@@ -27,8 +27,6 @@ import { TeacherQuoteForm } from './TeacherQuoteForm'
 import { HEADING_COLOR, MUTED_TEXT_COLOR } from './constants'
 
 const GRID_SIZES = [3, 4, 5, 6].map((size) => ({ value: String(size), label: `${size} × ${size}` }))
-const ERROR_COLOR = '#DC2626'
-const PRIMARY_BUTTON_COLOR = '#1655A3'
 
 export function BingoPage() {
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<string[] | null>(null)
@@ -91,12 +89,12 @@ export function BingoPage() {
       </Stack>
 
       {teachersQuery.isError || boardQuery.isError ? (
-        <Alert color={ERROR_COLOR} radius={12} title="Bingo se nepodařilo načíst">
+        <Alert color="red" radius={12} title="Bingo se nepodařilo načíst">
           Obnovte stránku a zkuste to znovu.
         </Alert>
       ) : null}
       {dailyWinnerQuery.isError ? (
-        <Alert color={ERROR_COLOR} radius={12} title="Denního vítěze se nepodařilo načíst">
+        <Alert color="red" radius={12} title="Denního vítěze se nepodařilo načíst">
           Zobrazení desky a označování políček můžete dál používat.
         </Alert>
       ) : null}
@@ -112,7 +110,11 @@ export function BingoPage() {
               Vaše deska
             </Title>
             {board ? (
-              <Badge color={Number(board.bingoCount) > 0 ? 'teal' : 'gray'} size="lg">
+              <Badge
+                color={Number(board.bingoCount) > 0 ? 'green' : 'brand'}
+                variant="light"
+                size="lg"
+              >
                 {board.bingoCount} {Number(board.bingoCount) === 1 ? 'bingo' : 'bing'}
               </Badge>
             ) : null}
@@ -123,21 +125,22 @@ export function BingoPage() {
               data={GRID_SIZES}
               value={gridSize}
               onChange={setGridSize}
-              color={PRIMARY_BUTTON_COLOR}
+              color="brand"
               radius={12}
+              styles={{ root: { backgroundColor: 'var(--mantine-color-brand-0)' } }}
             />
             <Button
               onClick={generateBoard}
               loading={createBoard.isPending}
               disabled={activeTeacherIds.length === 0 || teachersQuery.isLoading}
-              color={PRIMARY_BUTTON_COLOR}
+              color="brand"
               radius={12}
             >
               Nová deska
             </Button>
           </Group>
           {createBoard.isError ? (
-            <Alert color={ERROR_COLOR} radius={12} title="Desku se nepodařilo vytvořit">
+            <Alert color="red" radius={12} title="Desku se nepodařilo vytvořit">
               Zkuste změnit výběr učitelů a generování opakujte.
             </Alert>
           ) : null}
@@ -174,15 +177,15 @@ export function BingoPage() {
                       textAlign: 'center',
                       borderRight: '2px solid var(--mantine-color-dark-7)',
                       borderBottom: '2px solid var(--mantine-color-dark-7)',
-                      background: cell.isMarked ? 'var(--mantine-color-teal-0)' : undefined,
-                      color: cell.isMarked ? 'var(--mantine-color-teal-9)' : undefined,
+                      background: cell.isMarked ? 'var(--mantine-color-green-0)' : undefined,
+                      color: cell.isMarked ? 'var(--mantine-color-green-9)' : undefined,
                     }}
                   >
                     <Stack gap={4} align="center" justify="center" w="100%">
                       <Text
                         size="xs"
                         fw={700}
-                        c={cell.isMarked ? 'teal.8' : MUTED_TEXT_COLOR}
+                        c={cell.isMarked ? 'green.8' : MUTED_TEXT_COLOR}
                         style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}
                       >
                         {cell.quote.teacherName}
@@ -201,7 +204,7 @@ export function BingoPage() {
               </SimpleGrid>
               {toggleCell.isError ? (
                 <Alert
-                  color={ERROR_COLOR}
+                  color="red"
                   radius={12}
                   title="Políčko se nepodařilo změnit"
                   w="100%"
@@ -262,7 +265,7 @@ export function BingoPage() {
                     size="xs"
                     onClick={() => setSelectedTeacherIds([])}
                     disabled={activeTeacherIds.length === 0}
-                    color={PRIMARY_BUTTON_COLOR}
+                    color="brand"
                     radius={12}
                   >
                     Zrušit výběr
