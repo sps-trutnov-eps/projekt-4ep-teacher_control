@@ -70,9 +70,7 @@ test('umožňuje zrušit výběr všech učitelů', async () => {
 })
 
 test('zobrazí prázdný stav, pokud ještě není denní vítěz', async () => {
-  server.use(
-    http.get('*/api/bingo/daily-winner', () => new HttpResponse(null, { status: 204 })),
-  )
+  server.use(http.get('*/api/bingo/daily-winner', () => new HttpResponse(null, { status: 204 })))
   renderPage()
 
   expect(await screen.findByText('Dnes zatím nikdo bingo nesplnil.')).toBeDefined()
