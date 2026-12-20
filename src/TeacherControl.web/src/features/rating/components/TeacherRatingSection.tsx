@@ -1,19 +1,20 @@
 import { Alert, Anchor, Box, Group, Loader, Rating, Stack, Text, Title } from '@mantine/core'
 import { Link } from 'react-router'
 import type { TeacherSectionProps } from '@/shared/teachers'
-import { useTeacherAverageRating, useTeacherDetails } from '../api'
+import { useTeacherDetails, useTeachers } from '../api'
 import { formatAwardYear } from '../formatAwardYear'
 
 /** Sekce Hodnocení v profilu učitele (`/ucitel/<id>`). */
 export function TeacherRatingSection({ teacherId }: TeacherSectionProps) {
   const { data: details, isPending, isError } = useTeacherDetails(teacherId)
-  const { data: averageRating } = useTeacherAverageRating(teacherId)
+  const teachers = useTeachers()
 
-  if (isPending) {
+  if (isPending || teachers.isPending) {
     return <Loader size="sm" />
   }
 
-  if (isError || !details) {
+  const teacher = teachers.data?.find((item) => Number(item.id) === teacherId)
+  if (isError || !details || teachers.isError || !teacher) {
     return (
       <Alert color="red" title="Chyba">
         Hodnocení učitele se nepodařilo načíst.
@@ -21,7 +22,7 @@ export function TeacherRatingSection({ teacherId }: TeacherSectionProps) {
     )
   }
 
-  const reviewRating = averageRating ?? 0
+  const reviewRating = Number(teacher.review)
 
   return (
     <Stack gap="md">
@@ -39,7 +40,12 @@ export function TeacherRatingSection({ teacherId }: TeacherSectionProps) {
           <Text size="sm" c="dimmed">
             Recenze:
           </Text>
-          <Rating value={reviewRating} readOnly fractions={2} />
+          <Rating
+            aria-label={`Recenze: ${reviewRating} z 5`}
+            value={reviewRating}
+            readOnly
+            fractions={2}
+          />
         </Group>
         <Group justify="space-between" mb="xs">
           <Text size="sm" c="dimmed">
