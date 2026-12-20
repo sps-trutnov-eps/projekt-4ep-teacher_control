@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { MockAuthProvider } from '@/shared/auth'
 import { server } from '@/mocks/server'
+import { DevUserSwitcher, MockAuthProvider } from '@/shared/auth'
 import { BingoPage } from './BingoPage'
 
 beforeEach(() => {
@@ -16,6 +16,7 @@ beforeEach(() => {
       disconnect() {}
     },
   )
+  Element.prototype.scrollIntoView = vi.fn()
 })
 
 afterEach(() => {
@@ -29,6 +30,7 @@ function renderPage() {
     <MantineProvider>
       <QueryClientProvider client={queryClient}>
         <MockAuthProvider>
+          <DevUserSwitcher />
           <BingoPage />
         </MockAuthProvider>
       </QueryClientProvider>
