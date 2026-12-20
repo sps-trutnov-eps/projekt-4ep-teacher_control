@@ -4,20 +4,20 @@ import type { TeacherListItem, TeacherDetails } from './types'
 const teachers: TeacherListItem[] = [
   {
     id: 1,
-    full_name: 'Jan Novák',
-    image_url: '',
+    fullName: 'Jan Novák',
+    imageUrl: '',
     review: 4.5,
   },
   {
     id: 2,
-    full_name: 'Petr Svoboda',
-    image_url: '',
+    fullName: 'Petr Svoboda',
+    imageUrl: '',
     review: 5,
   },
   {
     id: 3,
-    full_name: 'Marie Dvořáková',
-    image_url: '',
+    fullName: 'Marie Dvořáková',
+    imageUrl: '',
     review: 0,
   },
 ]

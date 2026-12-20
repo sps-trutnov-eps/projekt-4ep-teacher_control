@@ -33,15 +33,15 @@ export function TeacherList({ teachers, selectedTeacherId, onSelect }: TeacherLi
           >
             <Group gap="sm" wrap="nowrap" align="center">
               <Avatar
-                src={teacher.image_url || DEFAULT_TEACHER_IMAGE}
-                name={teacher.full_name}
-                alt={teacher.full_name}
+                src={teacher.imageUrl || DEFAULT_TEACHER_IMAGE}
+                name={teacher.fullName}
+                alt={teacher.fullName}
                 radius="xl"
                 color="brand"
               />
               <Stack gap={4}>
                 <Text fw={600} size="md" lh={1.2} c="brand.8">
-                  {teacher.full_name}
+                  {teacher.fullName}
                 </Text>
                 <Group gap="xs">
                   <Text size="xs" c="dimmed" lh={1}>
