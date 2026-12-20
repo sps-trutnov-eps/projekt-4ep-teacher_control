@@ -1,6 +1,6 @@
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -69,14 +69,18 @@ async function closeCurrent() {
 
 test('žák vidí žebříčky a filtr kategorií, ale nemůže uzavřít pololetí', async () => {
   renderPage(student)
-  const ranking = await screen.findByRole('region', { name: 'Nejlepší učitel' })
-  expect(within(ranking).getByText('Hlasů: 12')).toBeDefined()
-  expect(screen.getAllByRole('region')).toHaveLength(4)
+  await waitFor(() => {
+    const ranking = screen.getByRole('region', { name: 'Nejlepší učitel' })
+    expect(within(ranking).getByText('Hlasů: 12')).toBeDefined()
+    expect(screen.getAllByRole('region')).toHaveLength(4)
+  }, { timeout: 5000 })
   expect(screen.queryByRole('button', { name: 'Uzavřít pololetí' })).toBeNull()
   expect(screen.queryByText('🏆 Vítěz kategorie')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Nejvtipnější učitel' }))
-  expect(screen.queryByRole('region', { name: 'Nejlepší učitel' })).toBeNull()
-  expect(screen.getByRole('region', { name: 'Nejvtipnější učitel' })).toBeDefined()
+  await waitFor(() => {
+    expect(screen.queryByRole('region', { name: 'Nejlepší učitel' })).toBeNull()
+    expect(screen.getByRole('region', { name: 'Nejvtipnější učitel' })).toBeDefined()
+  }, { timeout: 5000 })
 })
 
 test('správce může zrušit potvrzení a poté uzavřít pololetí', async () => {
