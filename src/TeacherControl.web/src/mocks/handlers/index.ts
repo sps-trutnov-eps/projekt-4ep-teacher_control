@@ -3,7 +3,10 @@
 import { vzorHandlers } from '@/features/vzor/mocks'
 import { bingoHandlers } from '@/features/bingo/mocks'
 import { abstenceHandlers } from '@/features/abstence/mocks'
+import { pololetiHandlers } from '@/features/pololeti/mocks'
 import { ratingHandlers } from '@/features/rating/mocks'
+import { authHandlers } from '@/features/auth/mocks'
+import { recenzeHandlers } from '@/features/recenze/mocks'
 import { versionHandlers } from './version'
 
 /** Skládá MSW handlery z featur. Svoje handlery si každá featura drží ve svém mocks.ts. */
@@ -13,4 +16,7 @@ export const handlers = [
   ...bingoHandlers,
   ...abstenceHandlers,
   ...ratingHandlers,
+  ...authHandlers,
+  ...pololetiHandlers,
+  ...recenzeHandlers,
 ]

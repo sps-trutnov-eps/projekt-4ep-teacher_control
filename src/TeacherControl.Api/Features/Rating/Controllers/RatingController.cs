@@ -8,6 +8,7 @@ using TeacherControl.Api.Features.Rating.Services;
 
 namespace TeacherControl.Api.Features.Rating.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/rating")]
 public class RatingController : ControllerBase
@@ -22,7 +23,6 @@ public class RatingController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize]
     [ProducesResponseType(typeof(ReviewResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
