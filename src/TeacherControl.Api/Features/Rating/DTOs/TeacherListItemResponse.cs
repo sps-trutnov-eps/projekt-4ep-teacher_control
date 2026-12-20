@@ -1,23 +1,18 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 
-namespace TeacherControl.Api.Features.Rating.DTOs;
+namespace TeacherControl.Api.Features.Rating.Models;
 
 /// <summary>Položka seznamu učitelů.</summary>
 public class TeacherListItemResponse
 {
-    [JsonPropertyName("id")]
     public required int Id { get; set; }
 
-    [JsonPropertyName("full_name")]
     public required string FullName { get; set; }
 
-    /// <summary>Adresa fotky, nebo zástupný obrázek, pokud ji učitel nemá.</summary>
-    [JsonPropertyName("image_url")]
+    /// <summary>Adresa fotky, prázdný řetězec pokud ji učitel nemá.</summary>
     public required string ImageUrl { get; set; }
 
-    /// <summary>Průměr recenzí zaokrouhlený na celé číslo a omezený na 1 až 5.</summary>
-    [JsonPropertyName("review")]
-    [Range(1, 5)]
+    /// <summary>Průměr recenzí zaokrouhlený na celé číslo a omezený na 1 až 5, 0 pokud učitel nemá žádnou recenzi.</summary>
+    [Range(0, 5)]
     public required int Review { get; set; }
 }
