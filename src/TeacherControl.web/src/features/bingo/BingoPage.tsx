@@ -4,7 +4,6 @@ import {
   Button,
   Checkbox,
   Group,
-  Image,
   Paper,
   ScrollArea,
   SegmentedControl,
@@ -16,38 +15,36 @@ import {
 } from '@mantine/core'
 import { useMemo, useState } from 'react'
 import { useAuth } from '@/shared/auth'
+import { TeacherAvatar, useTeachers } from '@/shared/teachers'
 import {
-  useBingoTeachers,
   useBingoBoard,
   useClaimDailyBingoWinner,
   useDailyBingoWinner,
   useNewBingoBoard,
   useToggleBingoCell,
 } from './api'
-import coconutPng from './assets/coconut.png'
 import { TeacherQuoteForm } from './TeacherQuoteForm'
+import { HEADING_COLOR, MUTED_TEXT_COLOR } from './constants'
 
 const GRID_SIZES = [3, 4, 5, 6].map((size) => ({ value: String(size), label: `${size} × ${size}` }))
-const MUTED_TEXT_COLOR = '#64748B'
-const ERROR_COLOR = '#DC2626'
-const PRIMARY_BUTTON_COLOR = '#1655A3'
-const HEADING_COLOR = '#173B70'
 
 export function BingoPage() {
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<string[] | null>(null)
   const [teacherSearch, setTeacherSearch] = useState('')
   const [gridSize, setGridSize] = useState('4')
   const { user } = useAuth()
-  const teachersQuery = useBingoTeachers()
-  const boardQuery = useBingoBoard()
+  const teachersQuery = useTeachers()
+  const boardQuery = useBingoBoard(user?.id)
   const dailyWinnerQuery = useDailyBingoWinner()
   const createBoard = useNewBingoBoard()
   const toggleCell = useToggleBingoCell()
   const claimDailyWinner = useClaimDailyBingoWinner()
 
   const teachers = useMemo(() => teachersQuery.data ?? [], [teachersQuery.data])
-  const activeTeacherIds = selectedTeacherIds ?? teachers.map((teacher) => teacher.id)
-  const selectedTeachers = teachers.filter((teacher) => activeTeacherIds.includes(teacher.id))
+  const activeTeacherIds = selectedTeacherIds ?? teachers.map((teacher) => String(teacher.id))
+  const selectedTeachers = teachers.filter((teacher) =>
+    activeTeacherIds.includes(String(teacher.id)),
+  )
   const normalizedSearch = teacherSearch.trim().toLocaleLowerCase('cs')
   const visibleTeachers = teachers.filter((teacher) =>
     teacher.name.toLocaleLowerCase('cs').includes(normalizedSearch),
@@ -59,7 +56,7 @@ export function BingoPage() {
   }
 
   function toggleTeacher(teacherId: string) {
-    const currentSelection = selectedTeacherIds ?? teachers.map((teacher) => teacher.id)
+    const currentSelection = selectedTeacherIds ?? teachers.map((teacher) => String(teacher.id))
     setSelectedTeacherIds(
       currentSelection.includes(teacherId)
         ? currentSelection.filter((id) => id !== teacherId)
@@ -92,16 +89,15 @@ export function BingoPage() {
       </Stack>
 
       {teachersQuery.isError || boardQuery.isError ? (
-        <Alert color={ERROR_COLOR} radius={12} title="Bingo se nepodařilo načíst">
+        <Alert color="red" radius={12} title="Bingo se nepodařilo načíst">
           Obnovte stránku a zkuste to znovu.
         </Alert>
       ) : null}
       {dailyWinnerQuery.isError ? (
-        <Alert color={ERROR_COLOR} radius={12} title="Denního vítěze se nepodařilo načíst">
+        <Alert color="red" radius={12} title="Denního vítěze se nepodařilo načíst">
           Zobrazení desky a označování políček můžete dál používat.
         </Alert>
       ) : null}
-
       <SimpleGrid
         cols={{ base: 1, lg: 2 }}
         spacing="xl"
@@ -114,7 +110,11 @@ export function BingoPage() {
               Vaše deska
             </Title>
             {board ? (
-              <Badge color={Number(board.bingoCount) > 0 ? 'teal' : 'gray'} size="lg">
+              <Badge
+                color={Number(board.bingoCount) > 0 ? 'green' : 'brand'}
+                variant="light"
+                size="lg"
+              >
                 {board.bingoCount} {Number(board.bingoCount) === 1 ? 'bingo' : 'bing'}
               </Badge>
             ) : null}
@@ -125,21 +125,22 @@ export function BingoPage() {
               data={GRID_SIZES}
               value={gridSize}
               onChange={setGridSize}
-              color={PRIMARY_BUTTON_COLOR}
+              color="brand"
               radius={12}
+              styles={{ root: { backgroundColor: 'var(--mantine-color-brand-0)' } }}
             />
             <Button
               onClick={generateBoard}
               loading={createBoard.isPending}
               disabled={activeTeacherIds.length === 0 || teachersQuery.isLoading}
-              color={PRIMARY_BUTTON_COLOR}
+              color="brand"
               radius={12}
             >
               Nová deska
             </Button>
           </Group>
           {createBoard.isError ? (
-            <Alert color={ERROR_COLOR} radius={12} title="Desku se nepodařilo vytvořit">
+            <Alert color="red" radius={12} title="Desku se nepodařilo vytvořit">
               Zkuste změnit výběr učitelů a generování opakujte.
             </Alert>
           ) : null}
@@ -176,15 +177,15 @@ export function BingoPage() {
                       textAlign: 'center',
                       borderRight: '2px solid var(--mantine-color-dark-7)',
                       borderBottom: '2px solid var(--mantine-color-dark-7)',
-                      background: cell.isMarked ? 'var(--mantine-color-teal-0)' : undefined,
-                      color: cell.isMarked ? 'var(--mantine-color-teal-9)' : undefined,
+                      background: cell.isMarked ? 'var(--mantine-color-green-0)' : undefined,
+                      color: cell.isMarked ? 'var(--mantine-color-green-9)' : undefined,
                     }}
                   >
                     <Stack gap={4} align="center" justify="center" w="100%">
                       <Text
                         size="xs"
                         fw={700}
-                        c={cell.isMarked ? 'teal.8' : MUTED_TEXT_COLOR}
+                        c={cell.isMarked ? 'green.8' : MUTED_TEXT_COLOR}
                         style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}
                       >
                         {cell.quote.teacherName}
@@ -203,7 +204,7 @@ export function BingoPage() {
               </SimpleGrid>
               {toggleCell.isError ? (
                 <Alert
-                  color={ERROR_COLOR}
+                  color="red"
                   radius={12}
                   title="Políčko se nepodařilo změnit"
                   w="100%"
@@ -264,7 +265,7 @@ export function BingoPage() {
                     size="xs"
                     onClick={() => setSelectedTeacherIds([])}
                     disabled={activeTeacherIds.length === 0}
-                    color={PRIMARY_BUTTON_COLOR}
+                    color="brand"
                     radius={12}
                   >
                     Zrušit výběr
@@ -284,18 +285,15 @@ export function BingoPage() {
                     {visibleTeachers.map((teacher) => (
                       <Paper key={teacher.id} withBorder p="xs" radius={12}>
                         <Checkbox
-                          checked={activeTeacherIds.includes(teacher.id)}
-                          onChange={() => toggleTeacher(teacher.id)}
+                          aria-label={teacher.name}
+                          checked={activeTeacherIds.includes(String(teacher.id))}
+                          onChange={() => toggleTeacher(String(teacher.id))}
                           label={
                             <Group gap="xs" wrap="nowrap" ml="xs">
-                              <Image
-                                src={coconutPng}
-                                alt=""
-                                w={32}
-                                h={32}
-                                fit="cover"
-                                radius="xl"
-                                flex="0 0 auto"
+                              <TeacherAvatar
+                                name={teacher.name}
+                                photoUrl={teacher.photoUrl}
+                                size={32}
                               />
                               <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
                                 {teacher.name}
@@ -313,7 +311,12 @@ export function BingoPage() {
                   {teachers.length === 0 ? 'Seznam učitelů je prázdný.' : 'Žádný učitel nenalezen.'}
                 </Text>
               )}
-              <TeacherQuoteForm teachers={teachers} />
+              <TeacherQuoteForm
+                teachers={teachers.map((teacher) => ({
+                  id: String(teacher.id),
+                  name: teacher.name,
+                }))}
+              />
             </Stack>
           </Paper>
           <Paper withBorder p="md" radius={12}>

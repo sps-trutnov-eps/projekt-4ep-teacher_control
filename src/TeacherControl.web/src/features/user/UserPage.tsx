@@ -16,6 +16,7 @@ import {
 import { Link, useNavigate } from 'react-router'
 import { useAuth, type Role } from '@/shared/auth'
 import { PageHeader } from '@/shared/ui'
+import { PendingQuotes } from '@/features/bingo'
 
 const ROLE_METADATA: Record<Role, { label: string; color: string }> = {
   student: { label: 'Student', color: 'blue' },
@@ -28,7 +29,7 @@ const ROLE_METADATA: Record<Role, { label: string; color: string }> = {
  * Zobrazuje jméno, školní e-mail, role a další podrobnosti přihlášeného uživatele.
  */
 export function UserPage() {
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, logout, hasRole } = useAuth()
   const navigate = useNavigate()
 
   if (!isAuthenticated || !user) {
@@ -64,6 +65,7 @@ export function UserPage() {
         title="Uživatelský profil"
         description="Přehled vašeho účtu, kontaktního e-mailu a oprávnění v systému."
       />
+      {hasRole('admin') ? <PendingQuotes /> : null}
 
       <Card withBorder shadow="sm" radius="md" p="xl">
         <Group gap="lg" align="center" wrap="nowrap">

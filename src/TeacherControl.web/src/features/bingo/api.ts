@@ -6,9 +6,12 @@ import type { ClaimDailyBingoWinnerRequest, CreateQuoteRequest, QuoteFilters } f
 export const bingoKeys = {
   all: ['bingo'] as const,
   teachers: () => ['bingo', 'teachers'] as const,
-  board: () => ['bingo', 'board'] as const,
-  stats: () => ['bingo', 'stats'] as const,
+  board: (userId?: string) =>
+    userId ? (['bingo', 'board', userId] as const) : (['bingo', 'board'] as const),
+  stats: (userId?: string) =>
+    userId ? (['bingo', 'stats', userId] as const) : (['bingo', 'stats'] as const),
   dailyWinner: () => ['bingo', 'daily-winner'] as const,
+  pendingQuotes: () => ['bingo', 'pending-quotes'] as const,
   quotes: (teacherId?: string) =>
     teacherId ? (['bingo', 'quotes', teacherId] as const) : (['bingo', 'quotes'] as const),
 }
@@ -37,9 +40,9 @@ export function useBingoTeachers() {
 /**
  * Načte aktuální aktivní bingo desku přihlášeného uživatele.
  */
-export function useBingoBoard() {
+export function useBingoBoard(userId?: string) {
   return useQuery({
-    queryKey: bingoKeys.board(),
+    queryKey: bingoKeys.board(userId),
     queryFn: async ({ signal }) => {
       const { data, response } = await api.GET('/api/bingo/board', { signal })
       return requireApiData(data, response, 'GET /api/bingo/board')
@@ -119,6 +122,57 @@ export function useCreateTeacherQuote() {
     onSuccess: () => {
       // Invaliduje všechny dotazy na hlášky (filtrované i celkové)
       queryClient.invalidateQueries({ queryKey: bingoKeys.quotes() })
+      queryClient.invalidateQueries({ queryKey: bingoKeys.pendingQuotes() })
+    },
+  })
+}
+
+export function usePendingTeacherQuotes() {
+  return useQuery({
+    queryKey: bingoKeys.pendingQuotes(),
+    queryFn: async ({ signal }) => {
+      const { data, response } = await api.GET('/api/bingo/quotes/pending', { signal })
+      return requireApiData(data, response, 'GET /api/bingo/quotes/pending')
+    },
+  })
+}
+
+export function useApproveTeacherQuote() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (quoteId: string) => {
+      const { data, response } = await api.POST('/api/bingo/quotes/{quoteId}/approve', {
+        params: { path: { quoteId } },
+      })
+      return requireApiData(data, response, 'POST /api/bingo/quotes/{quoteId}/approve')
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: bingoKeys.pendingQuotes() })
+      queryClient.invalidateQueries({ queryKey: bingoKeys.quotes() })
+      queryClient.invalidateQueries({ queryKey: bingoKeys.teachers() })
+      queryClient.invalidateQueries({ queryKey: bingoKeys.board() })
+    },
+  })
+}
+
+export function useRejectTeacherQuote() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (quoteId: string) => {
+      const { data, response } = await api.POST('/api/bingo/quotes/{quoteId}/reject', {
+        params: { path: { quoteId } },
+      })
+
+      if (!response.ok) {
+        throw new Error(`POST /api/bingo/quotes/{quoteId}/reject skončilo ${response.status}.`)
+      }
+
+      return data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: bingoKeys.pendingQuotes() })
     },
   })
 }
@@ -126,9 +180,9 @@ export function useCreateTeacherQuote() {
 /**
  * Načte statistiky a bingo counter uživatele.
  */
-export function useBingoStats() {
+export function useBingoStats(userId?: string) {
   return useQuery({
-    queryKey: bingoKeys.stats(),
+    queryKey: bingoKeys.stats(userId),
     queryFn: async ({ signal }) => {
       const { data, response } = await api.GET('/api/bingo/stats', { signal })
       return requireApiData(data, response, 'GET /api/bingo/stats')
@@ -144,6 +198,10 @@ export function useDailyBingoWinner() {
     queryKey: bingoKeys.dailyWinner(),
     queryFn: async ({ signal }) => {
       const { data, response } = await api.GET('/api/bingo/daily-winner', { signal })
+      if (response.status === 204) {
+        return null
+      }
+
       return requireApiData(data, response, 'GET /api/bingo/daily-winner')
     },
   })

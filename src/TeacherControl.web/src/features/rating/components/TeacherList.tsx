@@ -1,5 +1,6 @@
-import { UnstyledButton, Text, Group, Avatar, Stack, Rating } from '@mantine/core'
+import { UnstyledButton, Text, Group, Stack, Rating } from '@mantine/core'
 import { DEFAULT_TEACHER_IMAGE, type TeacherListItem } from '../types'
+import { TeacherAvatar } from '@/shared/teachers'
 
 interface TeacherListProps {
   teachers: TeacherListItem[]
@@ -32,12 +33,9 @@ export function TeacherList({ teachers, selectedTeacherId, onSelect }: TeacherLi
             }}
           >
             <Group gap="sm" wrap="nowrap" align="center">
-              <Avatar
-                src={teacher.image_url || DEFAULT_TEACHER_IMAGE}
+              <TeacherAvatar
                 name={teacher.full_name}
-                alt={teacher.full_name}
-                radius="xl"
-                color="brand"
+                photoUrl={teacher.image_url || DEFAULT_TEACHER_IMAGE}
               />
               <Stack gap={4}>
                 <Text fw={600} size="md" lh={1.2} c="brand.8">
