@@ -11,7 +11,7 @@ interface TeacherDetailProps {
 }
 
 export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) {
-  const imageUrl = teacher.image_url || DEFAULT_TEACHER_IMAGE
+  const imageUrl = teacher.imageUrl || DEFAULT_TEACHER_IMAGE
 
   return (
     <Card h="100%" p={0} style={{ overflow: 'hidden' }}>
@@ -32,7 +32,7 @@ export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) 
         <Image
           src={imageUrl}
           fallbackSrc={DEFAULT_TEACHER_IMAGE}
-          alt={teacher.full_name}
+          alt={teacher.fullName}
           h="100%"
           w="100%"
           fit="cover"
@@ -42,7 +42,7 @@ export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) 
       <Box p="lg">
         <Stack gap="lg">
           <Group justify="space-between" align="center">
-            <Title order={2}>{teacher.full_name}</Title>
+            <Title order={2}>{teacher.fullName}</Title>
             <Button
               component={Link}
               to={teacherProfilePath(Number(teacher.id))}

@@ -4,50 +4,62 @@ import type { TeacherListItem, TeacherDetails } from './types'
 const teachers: TeacherListItem[] = [
   {
     id: 1,
-    full_name: 'Jan Novák',
-    image_url: '',
-    review: 4.5,
+    fullName: 'Jan Novák',
+    imageUrl: 'https://images.unsplash.com/photo-1591880765528-4f5630af786c?w=160',
+    review: 4,
   },
   {
     id: 2,
-    full_name: 'Petr Svoboda',
-    image_url: '',
+    fullName: 'Petr Svoboda',
+    imageUrl: '',
     review: 5,
   },
   {
     id: 3,
-    full_name: 'Marie Dvořáková',
-    image_url: '',
+    fullName: 'Marie Dvořáková',
+    imageUrl: '',
     review: 0,
   },
 ]
 
+const profileDefaults = {
+  userReviewed: { did: false, rating: 0, link: '' },
+  longestLateArrival: { time: 0, date: null, link: '' },
+  mood: { content: 3, link: '' },
+  bingoOfDay: { exists: false, content: '', link: '' },
+}
+
+const awardDefaults = { link: '/pololeti', year: 0 }
+
 const teacherDetails: Record<number, TeacherDetails> = {
   1: {
+    ...profileDefaults,
     bio: 'Informace o učitelovi. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
     abstention: 5,
     binginess: 3,
     awards: [
       {
+        ...awardDefaults,
         award: 'Pololetí jenž učitel vyhrál.',
-        year: 0, // 0 odpovídá roku 2026
       },
     ],
   },
   2: {
+    ...profileDefaults,
     bio: 'Informace o dalším učiteli...',
     abstention: 4,
     binginess: 5,
     awards: [],
   },
   3: {
+    ...profileDefaults,
     bio: 'Další popis učitelky...',
     abstention: 3,
     binginess: 2,
     awards: [
       {
+        ...awardDefaults,
         award: 'Nejlepší učitel druhého pololetí.',
-        year: 0,
       },
     ],
   },
@@ -64,16 +76,6 @@ export const ratingHandlers = [
     const details = teacherDetails[id]
     if (details) {
       return HttpResponse.json(details)
-    }
-    return new HttpResponse(null, { status: 404 })
-  }),
-
-  // Průměrné hodnocení učitele podle GET /api/rating/teacher/{teacherId}/average
-  http.get('*/api/rating/teacher/:teacherId/average', ({ params }) => {
-    const id = Number(params.teacherId)
-    const teacher = teachers.find((t) => Number(t.id) === id)
-    if (teacher) {
-      return HttpResponse.json(Number(teacher.review) || 0)
     }
     return new HttpResponse(null, { status: 404 })
   }),
