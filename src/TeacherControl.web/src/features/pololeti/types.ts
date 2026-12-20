@@ -38,3 +38,59 @@ export interface TeacherCard {
   pololetiText: TeacherCardDto['pololetiText']
   titles: TitleVotes[]
 }
+
+/**
+ * Přehled kategorií a toho, kde přihlášený žák hlasoval. Endpoint `GET /api/pololeti/categories`
+ * zatím není v OpenAPI (návrh tvaru čeká na potvrzení s backendem), proto je tvar popsaný ručně
+ * a volá se přes `fetchJson`. Až bude ve schématu, tenhle typ zahodit.
+ */
+export interface CategoryOverviewItem {
+  teacherTitleId: number
+  title: string
+  /** Učitel, kterému žák v kategorii hlasoval. Null = ještě nehlasoval. */
+  myVote: { teacherId: number; teacherName: string } | null
+}
+
+export interface PololetiOverview {
+  pololeti: number
+  pololetiText: string
+  categories: CategoryOverviewItem[]
+}
+
+// Dočasné DTO pro D4.3: endpointy ještě nejsou v OpenAPI.
+export interface Semester {
+  pololeti: number
+  pololetiText: string
+  isClosed: boolean
+}
+
+export interface RankingEntry {
+  teacherId: number
+  name: string
+  photoUrl: string | null
+  votes: number
+  rank: number
+}
+
+export interface CategoryResult {
+  teacherTitleId: number
+  title: string
+  ranking: RankingEntry[]
+  winnerTeacherIds: number[]
+}
+
+export interface SemesterResults extends Semester {
+  categories: CategoryResult[]
+}
+
+export interface TeacherAward {
+  teacherTitleId: number
+  title: string
+  pololeti: number
+  pololetiText: string
+}
+
+export interface CloseSemesterResponse {
+  closedPololeti: number
+  currentPololeti: number
+}
