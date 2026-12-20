@@ -13,11 +13,11 @@ using TeacherControl.Api.Features.Abstence.Services;
 namespace TeacherControl.Api.Tests.Abstence;
 
 /// <summary>
-/// Controller nad skutečnou službou a skutečnou databází — ověřuje validaci vstupu a mapování
+/// Controller nad skutečnou službou a databází (PostgreSQL, jinak in-memory) — ověřuje validaci vstupu a mapování
 /// výsledků na HTTP odpovědi (400/401/404/429 + Retry-After).
 /// </summary>
-[Collection(PostgresCollection.Name)]
-public class AbstenceControllerTests(PostgresFixture db)
+[Collection(AbstenceCollection.Name)]
+public class AbstenceControllerTests(AbstenceDbFixture db)
 {
     private AbstenceController CreateController(string? userId)
     {
@@ -96,50 +96,6 @@ public class AbstenceControllerTests(PostgresFixture db)
     }
 
     [Fact]
-    public async Task SubmitLateArrival_Valid_ReturnsOkWithUpdatedTeacher()
-    {
-        var teacher = await db.SeedTeacherAsync();
-        var student = await db.SeedStudentAsync();
-
-        var result = await CreateController(student.Id).SubmitLateArrival(teacher.Id, new SubmitLateArrivalRequest(15));
-
-        var dto = Assert.IsType<TeacherAbstenceDto>(Assert.IsType<OkObjectResult>(result.Result).Value);
-        Assert.Equal(15, dto.LateArrivalMinutesToday);
-    }
-
-    [Fact]
-    public async Task SubmitLateArrival_SecondSubmissionByAnotherStudent_Returns429WithRetryAfter()
-    {
-        var teacher = await db.SeedTeacherAsync();
-        var studentA = await db.SeedStudentAsync();
-        var studentB = await db.SeedStudentAsync();
-        await CreateController(studentA.Id).SubmitLateArrival(teacher.Id, new SubmitLateArrivalRequest(10));
-
-        var controller = CreateController(studentB.Id);
-        var result = await controller.SubmitLateArrival(teacher.Id, new SubmitLateArrivalRequest(10));
-
-        var response = Assert.IsType<ObjectResult>(result.Result);
-        Assert.Equal(StatusCodes.Status429TooManyRequests, response.StatusCode);
-        Assert.Equal(AbstenceController.CooldownMessage, response.Value);
-        var retryAfter = int.Parse(controller.Response.Headers.RetryAfter.ToString());
-        Assert.InRange(retryAfter, 29 * 60, 30 * 60);
-    }
-
-    [Fact]
-    public async Task SubmitMood_SecondSubmissionWithinCooldown_Returns429WithRetryAfter()
-    {
-        var teacher = await db.SeedTeacherAsync();
-        var student = await db.SeedStudentAsync();
-        await CreateController(student.Id).SubmitMood(teacher.Id, new SubmitMoodRequest(4));
-
-        var controller = CreateController(student.Id);
-        var result = await controller.SubmitMood(teacher.Id, new SubmitMoodRequest(2));
-
-        Assert.Equal(StatusCodes.Status429TooManyRequests, Assert.IsType<ObjectResult>(result.Result).StatusCode);
-        Assert.False(string.IsNullOrEmpty(controller.Response.Headers.RetryAfter));
-    }
-
-    [Fact]
     public async Task SubmitLateArrival_UnknownTeacher_ReturnsNotFound()
     {
         var student = await db.SeedStudentAsync();
@@ -167,7 +123,51 @@ public class AbstenceControllerTests(PostgresFixture db)
         Assert.IsType<NotFoundResult>(result.Result);
     }
 
-    [Fact]
+    [PostgresFact]
+    public async Task SubmitLateArrival_Valid_ReturnsOkWithUpdatedTeacher()
+    {
+        var teacher = await db.SeedTeacherAsync();
+        var student = await db.SeedStudentAsync();
+
+        var result = await CreateController(student.Id).SubmitLateArrival(teacher.Id, new SubmitLateArrivalRequest(15));
+
+        var dto = Assert.IsType<TeacherAbstenceDto>(Assert.IsType<OkObjectResult>(result.Result).Value);
+        Assert.Equal(15, dto.LateArrivalMinutesToday);
+    }
+
+    [PostgresFact]
+    public async Task SubmitLateArrival_SecondSubmissionByAnotherStudent_Returns429WithRetryAfter()
+    {
+        var teacher = await db.SeedTeacherAsync();
+        var studentA = await db.SeedStudentAsync();
+        var studentB = await db.SeedStudentAsync();
+        await CreateController(studentA.Id).SubmitLateArrival(teacher.Id, new SubmitLateArrivalRequest(10));
+
+        var controller = CreateController(studentB.Id);
+        var result = await controller.SubmitLateArrival(teacher.Id, new SubmitLateArrivalRequest(10));
+
+        var response = Assert.IsType<ObjectResult>(result.Result);
+        Assert.Equal(StatusCodes.Status429TooManyRequests, response.StatusCode);
+        Assert.Equal(AbstenceController.CooldownMessage, response.Value);
+        var retryAfter = int.Parse(controller.Response.Headers.RetryAfter.ToString());
+        Assert.InRange(retryAfter, 29 * 60, 30 * 60);
+    }
+
+    [PostgresFact]
+    public async Task SubmitMood_SecondSubmissionWithinCooldown_Returns429WithRetryAfter()
+    {
+        var teacher = await db.SeedTeacherAsync();
+        var student = await db.SeedStudentAsync();
+        await CreateController(student.Id).SubmitMood(teacher.Id, new SubmitMoodRequest(4));
+
+        var controller = CreateController(student.Id);
+        var result = await controller.SubmitMood(teacher.Id, new SubmitMoodRequest(2));
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, Assert.IsType<ObjectResult>(result.Result).StatusCode);
+        Assert.False(string.IsNullOrEmpty(controller.Response.Headers.RetryAfter));
+    }
+
+    [PostgresFact]
     public async Task GetLateArrivals_ReturnsRecordsAndNotFoundForUnknownTeacher()
     {
         var teacher = await db.SeedTeacherAsync();

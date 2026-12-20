@@ -5,8 +5,8 @@ using TeacherControl.Api.Features.Abstence.Services;
 
 namespace TeacherControl.Api.Tests.Abstence;
 
-[Collection(PostgresCollection.Name)]
-public class AbstenceServiceTests(PostgresFixture db)
+[Collection(AbstenceCollection.Name)]
+public class AbstenceServiceTests(AbstenceDbFixture db)
 {
     private static readonly TimeSpan Cooldown = TimeSpan.FromMinutes(30);
 
@@ -37,7 +37,7 @@ public class AbstenceServiceTests(PostgresFixture db)
 
     // ---------- pozdní příchod ----------
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrival_IsStoredAndReturnedInDto()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -53,7 +53,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.NotNull((await StoredTeacherAsync(teacher.Id)).LastLateArrivalSubmissionAt);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrival_AnotherStudentWithinCooldown_IsRejectedAndNotStored()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -70,7 +70,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(studentA.Id, stored.StudentId);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrival_SameStudentWithinCooldown_IsRejected()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -83,7 +83,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Single(await StoredArrivalsAsync(teacher.Id));
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrival_DoesNotLockOtherTeachers()
     {
         var teacherA = await db.SeedTeacherAsync();
@@ -96,7 +96,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(AbstenceWriteOutcome.Success, other.Outcome);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrival_AfterCooldownExpired_IsAcceptedAndMinutesAreSummed()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -111,7 +111,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(2, (await StoredArrivalsAsync(teacher.Id)).Count);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrival_JustInsideCooldown_IsStillRejected()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -123,7 +123,6 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(AbstenceWriteOutcome.TooSoon, result.Outcome);
         Assert.InRange(result.RetryAfter!.Value, TimeSpan.Zero, TimeSpan.FromMinutes(1));
     }
-
     [Fact]
     public async Task LateArrival_UnknownTeacher_ReturnsNotFound()
     {
@@ -134,7 +133,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(AbstenceWriteOutcome.TeacherNotFound, result.Outcome);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrival_UnknownStudent_ReturnsInternalErrorAndDoesNotConsumeCooldown()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -147,7 +146,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(AbstenceWriteOutcome.Success, valid.Outcome);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrival_ConcurrentSubmissions_OnlyOneIsStored()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -160,10 +159,9 @@ public class AbstenceServiceTests(PostgresFixture db)
         var stored = Assert.Single(await StoredArrivalsAsync(teacher.Id));
         Assert.Equal(TimeSpan.FromMinutes(10), stored.TimeSpan);
     }
-
     // ---------- nálada ----------
 
-    [Fact]
+    [PostgresFact]
     public async Task Mood_IsStoredAndReturnedInDto()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -178,7 +176,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.NotNull(stored.LastMoodSubmissionAt);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Mood_AnotherStudentWithinCooldown_IsRejectedAndKeepsOriginalValue()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -193,7 +191,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(5f, (await StoredTeacherAsync(teacher.Id)).Mood);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Mood_AfterCooldownExpired_IsAccepted()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -207,7 +205,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(2f, (await StoredTeacherAsync(teacher.Id)).Mood);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Mood_OutOfRangeValue_IsRejectedByDatabaseConstraint()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -221,7 +219,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Null(stored.LastMoodSubmissionAt);
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Mood_ConcurrentSubmissions_OnlyOneWinsAndItsValueIsStored()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -235,9 +233,10 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(winner.Teacher!.Mood, (await StoredTeacherAsync(teacher.Id)).Mood);
     }
 
+
     // ---------- nezávislost typů zápisu ----------
 
-    [Fact]
+    [PostgresFact]
     public async Task LateArrivalAndMood_HaveIndependentCooldowns()
     {
         var teacher = await db.SeedTeacherAsync();
@@ -251,6 +250,7 @@ public class AbstenceServiceTests(PostgresFixture db)
         Assert.Equal(AbstenceWriteOutcome.TooSoon, (await LateArrivalAsync(teacher.Id, student.Id, 1)).Outcome);
         Assert.Equal(AbstenceWriteOutcome.TooSoon, (await MoodAsync(teacher.Id, student.Id, 1)).Outcome);
     }
+
 
     // ---------- čtení ----------
 
