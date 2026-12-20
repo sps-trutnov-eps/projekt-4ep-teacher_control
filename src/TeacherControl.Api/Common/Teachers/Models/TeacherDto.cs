@@ -13,4 +13,7 @@ public class TeacherDto
     public double? AverageRating { get; set; }
 
     public required int RatingCount { get; set; }
+
+    /// <summary>Skrytý učitel; <c>true</c> vidí jen správce (běžné výpisy skryté učitele vůbec nevrací).</summary>
+    public required bool IsHidden { get; set; }
 }

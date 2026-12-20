@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
+using TeacherControl.Api.Common.Teachers;
 using TeacherControl.Api.Data;
 using TeacherControl.Api.Entities;
 using TeacherControl.Api.Features.Rating.DTOs;
@@ -19,7 +20,7 @@ public class RatingService
 
     public async Task<ReviewResponse> CreateReviewAsync(string studentId, CreateReviewRequest request)
     {
-        var teacherExists = await _db.Teachers.AnyAsync(t => t.Id == request.TeacherId);
+        var teacherExists = await _db.Teachers.Visible().AnyAsync(t => t.Id == request.TeacherId);
         if (!teacherExists)
             throw new KeyNotFoundException($"Teacher with id {request.TeacherId} was not found.");
 
@@ -53,14 +54,9 @@ public class RatingService
     public async Task<List<TeacherListItemResponse>> GetTeachersAsync()
     {
         var teachers = await _db.Teachers
+            .Visible()
             .OrderBy(t => t.Name)
-            .Select(t => new
-            {
-                t.Id,
-                t.Name,
-                t.PhotoUrl,
-                Average = t.Reviews.Average(r => (double?)r.Rating) ?? 0
-            })
+            .Select(t => new { t.Id, t.Name, t.PhotoUrl, Average = t.Reviews.Average(r => (double?)r.Rating) ?? 0 })
             .ToListAsync();
 
         return teachers
@@ -76,7 +72,7 @@ public class RatingService
 
     public async Task<TeacherProfileResponse> GetTeacherProfileAsync(int teacherId)
     {
-        var teacher = await _db.Teachers.FindAsync(teacherId);
+        var teacher = await _db.Teachers.Visible().FirstOrDefaultAsync(t => t.Id == teacherId);
         if (teacher is null)
             throw new KeyNotFoundException($"Teacher with id {teacherId} was not found.");
 

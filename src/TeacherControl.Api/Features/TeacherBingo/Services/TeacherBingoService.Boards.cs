@@ -37,8 +37,9 @@ public sealed partial class TeacherBingoService
             }
         }
 
+        // Hlášky skrytých učitelů se do nových tabulek nedávají, už vygenerované tabulky zůstávají beze změny.
         var quotesQuery = db.TeacherQuotes
-            .Where(quote => quote.IsActive);
+            .Where(quote => quote.IsActive && !quote.Teacher.IsHidden);
         if (teacherIds is not null)
             quotesQuery = quotesQuery.Where(quote => selectedTeacherIds.Contains(quote.TeacherId));
 
@@ -77,8 +78,8 @@ public sealed partial class TeacherBingoService
 
         var boardQuote = await db.BingoBoardQuotes
             .Include(item => item.BingoBoard)
-                .ThenInclude(board => board.Quotes)
-                    .ThenInclude(quote => quote.Marks.Where(mark => mark.StudentId == studentId))
+            .ThenInclude(board => board.Quotes)
+            .ThenInclude(quote => quote.Marks.Where(mark => mark.StudentId == studentId))
             .Where(item => item.Id == boardQuoteId)
             .FirstOrDefaultAsync(cancellationToken);
         if (boardQuote is null)
@@ -124,10 +125,10 @@ public sealed partial class TeacherBingoService
         return db.BingoBoards
             .AsNoTracking()
             .Include(board => board.Quotes)
-                .ThenInclude(item => item.Quote)
-                    .ThenInclude(quote => quote.Teacher)
+            .ThenInclude(item => item.Quote)
+            .ThenInclude(quote => quote.Teacher)
             .Include(board => board.Quotes)
-                .ThenInclude(item => item.Marks.Where(mark => mark.StudentId == studentId))
+            .ThenInclude(item => item.Marks.Where(mark => mark.StudentId == studentId))
             .Where(board => board.Date == today)
             .OrderByDescending(board => board.Id);
     }
@@ -140,10 +141,10 @@ public sealed partial class TeacherBingoService
         var board = await db.BingoBoards
             .AsNoTracking()
             .Include(item => item.Quotes)
-                .ThenInclude(item => item.Quote)
-                    .ThenInclude(quote => quote.Teacher)
+            .ThenInclude(item => item.Quote)
+            .ThenInclude(quote => quote.Teacher)
             .Include(item => item.Quotes)
-                .ThenInclude(item => item.Marks.Where(mark => mark.StudentId == studentId))
+            .ThenInclude(item => item.Marks.Where(mark => mark.StudentId == studentId))
             .FirstOrDefaultAsync(item => item.Id == boardId, cancellationToken);
         return board is null ? null : BingoBoardMapper.Map(board, studentId);
     }

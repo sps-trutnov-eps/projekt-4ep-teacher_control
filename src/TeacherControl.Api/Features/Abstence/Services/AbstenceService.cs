@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 
 using Microsoft.EntityFrameworkCore;
 
+using TeacherControl.Api.Common.Teachers;
 using TeacherControl.Api.Data;
 using TeacherControl.Api.Entities;
 using TeacherControl.Api.Features.Abstence.Models;
@@ -24,6 +25,7 @@ public class AbstenceService
         var today = DateOnly.FromDateTime(DateTime.Now);
 
         return await _context.Teachers
+            .Visible()
             .Select(BuildDtoProjection(today))
             .ToListAsync();
     }
@@ -33,6 +35,7 @@ public class AbstenceService
         var today = DateOnly.FromDateTime(DateTime.Now);
 
         return await _context.Teachers
+            .Visible()
             .Where(t => t.Id == teacherId)
             .Select(BuildDtoProjection(today))
             .FirstOrDefaultAsync();
@@ -44,6 +47,7 @@ public class AbstenceService
         var today = DateOnly.FromDateTime(now);
 
         var teacher = await _context.Teachers
+            .Visible()
             .Include(t => t.Reviews)
             .Include(t => t.LateArrivals.Where(a => a.Date == today))
             .FirstOrDefaultAsync(t => t.Id == teacherId);
@@ -81,6 +85,7 @@ public class AbstenceService
         var today = DateOnly.FromDateTime(now);
 
         var teacher = await _context.Teachers
+            .Visible()
             .Include(t => t.Reviews)
             .Include(t => t.LateArrivals.Where(a => a.Date == today))
             .FirstOrDefaultAsync(t => t.Id == teacherId);

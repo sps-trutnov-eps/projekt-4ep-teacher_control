@@ -38,22 +38,23 @@ public static class DatabaseSeeder
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        var existingTeachers = await db.Teachers.ToListAsync();
-        foreach (var (name, mood, quote) in Teachers)
+        // Výchozí učitelé (a jejich hlášky) se seedují jen do prázdné DB. Dál je spravuje správce přes
+        // /api/teachers, takže seeder nesmí přejmenovaného učitele vytvořit znovu pod původním jménem.
+        if (!await db.Teachers.AnyAsync())
         {
-            var teacher = existingTeachers.FirstOrDefault(item => item.Name == name);
-            if (teacher is null)
+            foreach (var (name, mood, quote) in Teachers)
             {
-                teacher = new TeacherEntity { Name = name, Mood = mood };
+                var teacher = new TeacherEntity { Name = name, Mood = mood };
                 db.Teachers.Add(teacher);
-                existingTeachers.Add(teacher);
-            }
-
-            if (await db.TeacherQuotes.AnyAsync(item => item.Teacher == teacher && item.Quote == quote)) continue;
-            if (quote is not null)
-            {
-                db.TeacherQuotes.Add(
-                    new TeacherQuoteEntity { TeacherId = teacher.Id, Teacher = teacher, Quote = quote });
+                if (quote is not null)
+                {
+                    db.TeacherQuotes.Add(new TeacherQuoteEntity
+                    {
+                        TeacherId = teacher.Id,
+                        Teacher = teacher,
+                        Quote = quote
+                    });
+                }
             }
         }
 

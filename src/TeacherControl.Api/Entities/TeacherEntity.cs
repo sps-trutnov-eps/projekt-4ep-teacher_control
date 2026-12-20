@@ -4,15 +4,16 @@ namespace TeacherControl.Api.Entities;
 
 public class TeacherEntity
 {
-    [Key]
-    public int Id { get; set; }
-    [MaxLength(100)]
-    public required string Name { get; set; }
-    [MaxLength(100)]
-    public string? PhotoUrl { get; set; }
-    [MaxLength(25)]
-    public string? LoginName { get; set; }
+    [Key] public int Id { get; set; }
+
+    [MaxLength(100)] public required string Name { get; set; }
+
+    [MaxLength(100)] public string? PhotoUrl { get; set; }
+
+    [MaxLength(25)] public string? LoginName { get; set; }
+
     public string Description { get; set; } = "";
+
     // public ICollection<AwardEntity> Awards { get; set; } = new List<AwardEntity>(); <-- TBD
     public ICollection<ReviewEntity> Reviews { get; set; } = new List<ReviewEntity>();
     public ICollection<LateArrivalEntity> LateArrivals { get; set; } = new List<LateArrivalEntity>();
@@ -30,4 +31,11 @@ public class TeacherEntity
     // každý typ, Abstence tím vynucuje 30minutovou prodlevu mezi odesláními téhož typu.
     public DateTime? LastLateArrivalSubmissionAt { get; set; }
     public DateTime? LastMoodSubmissionAt { get; set; }
+
+    /// <summary>
+    ///     Skrytý učitel (soft hide) se nezobrazuje v běžných výpisech ani detailech a nejde k němu nic přidávat,
+    ///     ale jeho data (recenze, hlasy, hlášky, pozdní příchody) zůstávají. Skrývá / zobrazuje ho správce
+    ///     přes <c>PUT /api/teachers/{id}/visibility</c>. Ve featurách filtrujte přes <c>.Visible()</c>.
+    /// </summary>
+    public bool IsHidden { get; set; }
 }
