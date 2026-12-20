@@ -144,6 +144,10 @@ export function useDailyBingoWinner() {
     queryKey: bingoKeys.dailyWinner(),
     queryFn: async ({ signal }) => {
       const { data, response } = await api.GET('/api/bingo/daily-winner', { signal })
+      if (response.status === 204) {
+        return null
+      }
+
       return requireApiData(data, response, 'GET /api/bingo/daily-winner')
     },
   })
