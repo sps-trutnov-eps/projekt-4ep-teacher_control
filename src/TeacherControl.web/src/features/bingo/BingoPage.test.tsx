@@ -1,7 +1,9 @@
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { server } from '@/mocks/server'
 import { DevUserSwitcher, MockAuthProvider } from '@/shared/auth'
 import { BingoPage } from './BingoPage'
 
@@ -65,6 +67,14 @@ test('umožňuje zrušit výběr všech učitelů', async () => {
   expect((screen.getByRole('button', { name: 'Zrušit výběr' }) as HTMLButtonElement).disabled).toBe(
     true,
   )
+})
+
+test('zobrazí prázdný stav, pokud ještě není denní vítěz', async () => {
+  server.use(http.get('*/api/bingo/daily-winner', () => new HttpResponse(null, { status: 204 })))
+  renderPage()
+
+  expect(await screen.findByText('Dnes zatím nikdo bingo nesplnil.')).toBeDefined()
+  expect(screen.queryByText('Denního vítěze se nepodařilo načíst')).toBeNull()
 })
 
 test('odešle novou hlášku vybraného učitele', async () => {
