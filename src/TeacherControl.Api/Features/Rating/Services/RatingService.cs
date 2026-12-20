@@ -222,7 +222,7 @@ public class RatingService
     {
         var maxMarked = await GetCachedMaxAsync($"max-marked-quotes:{from.Year}", async () =>
             (double)await _db.BingoBoardQuotes
-                .Where(q => q.Marked && q.BingoBoard.Date >= from && q.BingoBoard.Date < to)
+                .Where(q => q.Marks.Any() && q.BingoBoard.Date >= from && q.BingoBoard.Date < to)
                 .GroupBy(q => q.Quote.TeacherId)
                 .Select(g => g.Count())
                 .OrderByDescending(count => count)
@@ -232,7 +232,7 @@ public class RatingService
             return 0;
 
         var myMarked = await _db.BingoBoardQuotes
-            .CountAsync(q => q.Marked
+            .CountAsync(q => q.Marks.Any()
                 && q.Quote.TeacherId == teacherId
                 && q.BingoBoard.Date >= from
                 && q.BingoBoard.Date < to);
@@ -246,7 +246,7 @@ public class RatingService
     private async Task<BingoOfDayResponse> GetBingoOfDayAsync(int teacherId, DateOnly today)
     {
         var top = await _db.BingoBoardQuotes
-            .Where(q => q.Marked && q.Quote.TeacherId == teacherId && q.BingoBoard.Date == today)
+            .Where(q => q.Marks.Any() && q.Quote.TeacherId == teacherId && q.BingoBoard.Date == today)
             .GroupBy(q => new { q.QuoteId, q.Quote.Quote })
             .Select(g => new { g.Key.QuoteId, Content = g.Key.Quote, Count = g.Count() })
             .OrderByDescending(x => x.Count)
