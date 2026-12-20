@@ -69,18 +69,24 @@ async function closeCurrent() {
 
 test('žák vidí žebříčky a filtr kategorií, ale nemůže uzavřít pololetí', async () => {
   renderPage(student)
-  await waitFor(() => {
-    const ranking = screen.getByRole('region', { name: 'Nejlepší učitel' })
-    expect(within(ranking).getByText('Hlasů: 12')).toBeDefined()
-    expect(screen.getAllByRole('region')).toHaveLength(4)
-  }, { timeout: 5000 })
+  await waitFor(
+    () => {
+      const ranking = screen.getByRole('region', { name: 'Nejlepší učitel' })
+      expect(within(ranking).getByText('Hlasů: 12')).toBeDefined()
+      expect(screen.getAllByRole('region')).toHaveLength(4)
+    },
+    { timeout: 5000 },
+  )
   expect(screen.queryByRole('button', { name: 'Uzavřít pololetí' })).toBeNull()
   expect(screen.queryByText('🏆 Vítěz kategorie')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Nejvtipnější učitel' }))
-  await waitFor(() => {
-    expect(screen.queryByRole('region', { name: 'Nejlepší učitel' })).toBeNull()
-    expect(screen.getByRole('region', { name: 'Nejvtipnější učitel' })).toBeDefined()
-  }, { timeout: 5000 })
+  await waitFor(
+    () => {
+      expect(screen.queryByRole('region', { name: 'Nejlepší učitel' })).toBeNull()
+      expect(screen.getByRole('region', { name: 'Nejvtipnější učitel' })).toBeDefined()
+    },
+    { timeout: 5000 },
+  )
 })
 
 test('správce může zrušit potvrzení a poté uzavřít pololetí', async () => {
