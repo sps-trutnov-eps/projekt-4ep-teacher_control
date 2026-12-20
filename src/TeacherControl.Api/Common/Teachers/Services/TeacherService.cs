@@ -62,7 +62,10 @@ public class TeacherService
 
         return new TeacherListDto
         {
-            PageNumber = pageNumber, PageSize = pageSize, TotalCount = totalCount, Teachers = teachers
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            Teachers = teachers
         };
     }
 

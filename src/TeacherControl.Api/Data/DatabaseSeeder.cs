@@ -50,7 +50,9 @@ public static class DatabaseSeeder
                 {
                     db.TeacherQuotes.Add(new TeacherQuoteEntity
                     {
-                        TeacherId = teacher.Id, Teacher = teacher, Quote = quote
+                        TeacherId = teacher.Id,
+                        Teacher = teacher,
+                        Quote = quote
                     });
                 }
             }

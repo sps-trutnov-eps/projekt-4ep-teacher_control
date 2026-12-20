@@ -81,17 +81,17 @@ public sealed class ReviewsService
 
         var review = new TextReviewEntity
         {
-            TeacherId = teacherId, AuthorId = userId, Content = content.Trim(), CreatedAt = DateTime.UtcNow
+            TeacherId = teacherId,
+            AuthorId = userId,
+            Content = content.Trim(),
+            CreatedAt = DateTime.UtcNow
         };
         _db.TextReviews.Add(review);
         try
         {
             await _db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
-                                           {
-                                               SqlState: PostgresErrorCodes.UniqueViolation
-                                           })
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             return new ReviewWriteResult(ReviewWriteOutcome.AlreadyExists);
         }

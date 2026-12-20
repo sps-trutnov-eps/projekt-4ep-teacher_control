@@ -159,7 +159,8 @@ public class RatingService
             .OrderByDescending(w => w.Pololeti)
             .Select(w => new TeacherAwardResponse
             {
-                Award = titles[w.TeacherTitleId], Year = w.Pololeti // 0 = rok 2026
+                Award = titles[w.TeacherTitleId],
+                Year = w.Pololeti // 0 = rok 2026
             })
             .ToList();
     }
