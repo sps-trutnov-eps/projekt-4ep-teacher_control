@@ -63,7 +63,10 @@ public class SmtpEmailServiceTests
         var logger = new ListLogger();
         var service = new SmtpEmailService(Options.Create(new EmailOptions
         {
-            Host = "127.0.0.1", Port = port, EnableSsl = false, From = "noreply@spstrutnov.cz"
+            Host = "127.0.0.1",
+            Port = port,
+            EnableSsl = false,
+            From = "noreply@spstrutnov.cz"
         }), logger);
 
         await service.SendConfirmationCodeAsync("student@spstrutnov.cz", "123456");
@@ -97,7 +100,10 @@ public class SmtpEmailServiceTests
         var logger = new ListLogger();
         var service = new SmtpEmailService(Options.Create(new EmailOptions
         {
-            Host = "127.0.0.1", Port = port, EnableSsl = false, From = "noreply@spstrutnov.cz"
+            Host = "127.0.0.1",
+            Port = port,
+            EnableSsl = false,
+            From = "noreply@spstrutnov.cz"
         }), logger);
 
         await service.SendConfirmationCodeAsync("student@spstrutnov.cz", "111222");
