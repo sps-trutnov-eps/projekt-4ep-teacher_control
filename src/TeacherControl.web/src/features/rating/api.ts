@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api'
-import type { TeacherDetails, TeacherListItem } from './types'
+import { readTeacher, type TeacherDetails } from './types'
 
 /**
  * API klient pro rating:
@@ -24,7 +24,7 @@ export function useTeachers() {
         throw new Error(`Nepodařilo se načíst seznam učitelů (${response.status})`)
       }
 
-      return data as TeacherListItem[]
+      return data.map(readTeacher)
     },
   })
 }

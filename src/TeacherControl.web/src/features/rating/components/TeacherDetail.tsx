@@ -1,5 +1,8 @@
-import { Box, Title, Text, Stack, Group, Rating, Button, Image, Card } from '@mantine/core'
+import { Box, Title, Text, Stack, Group, Rating, Button, Image, Card, Anchor } from '@mantine/core'
+import { Link } from 'react-router'
+import { teacherProfilePath } from '@/shared/teachers'
 import { DEFAULT_TEACHER_IMAGE, type TeacherDetails, type TeacherListItem } from '../types'
+import { formatAwardYear } from '../formatAwardYear'
 
 interface TeacherDetailProps {
   teacher: TeacherListItem
@@ -8,7 +11,7 @@ interface TeacherDetailProps {
 }
 
 export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) {
-  const imageUrl = teacher.image_url || DEFAULT_TEACHER_IMAGE
+  const imageUrl = teacher.imageUrl || DEFAULT_TEACHER_IMAGE
 
   return (
     <Card h="100%" p={0} style={{ overflow: 'hidden' }}>
@@ -29,7 +32,7 @@ export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) 
         <Image
           src={imageUrl}
           fallbackSrc={DEFAULT_TEACHER_IMAGE}
-          alt={teacher.full_name}
+          alt={teacher.fullName}
           h="100%"
           w="100%"
           fit="cover"
@@ -38,9 +41,17 @@ export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) 
 
       <Box p="lg">
         <Stack gap="lg">
-          <Title order={2} ta="center">
-            {teacher.full_name}
-          </Title>
+          <Group justify="space-between" align="center">
+            <Title order={2}>{teacher.fullName}</Title>
+            <Button
+              component={Link}
+              to={teacherProfilePath(Number(teacher.id))}
+              variant="outline"
+              size="xs"
+            >
+              Otevřít profil
+            </Button>
+          </Group>
 
           <Text size="md" ta="justify" style={{ lineHeight: 1.6 }}>
             {details.bio}
@@ -76,17 +87,19 @@ export function TeacherDetail({ teacher, details, onBack }: TeacherDetailProps) 
             </Title>
             {details.awards.length > 0 ? (
               details.awards.map((item, idx) => {
-                const yearNum = Number(item.year)
-                const displayYear = !isNaN(yearNum)
-                  ? yearNum < 1000
-                    ? 2026 + yearNum
-                    : yearNum
-                  : null
+                const displayYear = formatAwardYear(item.year)
                 return (
-                  <Text key={idx} size="md" mb="xs">
+                  <Anchor
+                    key={idx}
+                    component={Link}
+                    to="/pololeti"
+                    size="md"
+                    display="block"
+                    mb="xs"
+                  >
                     {item.award}
                     {displayYear !== null ? ` (${displayYear})` : ''}
-                  </Text>
+                  </Anchor>
                 )
               })
             ) : (
